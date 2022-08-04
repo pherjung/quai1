@@ -151,7 +151,7 @@ def retrieve_ungiven_leaves(request):
                     continue
                 keeped_date[day[3]].append(day[1])
         except Shift.DoesNotExist:
-            keeped_date.append(day[1])
+            keeped_date[day[3]].append(day[1])
 
     for i in requester_ids:
         given_leaves[i[0]] = AcceptDeclineDateForm(
