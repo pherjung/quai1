@@ -24,8 +24,7 @@ def gifts(request):
         given=False,
     ).values_list(
         'shift',
-        'shift__date',
-    ).exclude(shift__date__lt=(datetime.now()))
+        'shift__date')
     gifts_form = {}
     for item in gifted_leaves:
         gifts_form[item[0]] = DeleteForm(leave_id=item[0])
@@ -109,7 +108,7 @@ def retrieve_ungiven_leaves(request):
     request_leaves = Request_leave.objects.filter(
         giver_shift__date__gte=date,
         giver_shift_id__owner__username=request.user,
-        user_shift__date__gt=(datetime.now()),
+        user_shift__date=date,
     ).values_list(
         'user_shift__shift_name',
         'user_shift__start_hour',
@@ -387,6 +386,7 @@ def helping(request):
     # Given shifts
     accepted_shifts = Request_shift.objects.filter(
         giver_shift_id__owner__username=request.user,
+        request__date=date,
         accepted=True,
     ).values_list(
         'user_shift__shift_name',
@@ -395,8 +395,7 @@ def helping(request):
         'user_shift__end_hour',
         'user_shift__owner__first_name',
         'user_shift__owner__last_name',
-        'note',
-    ).exclude(user_shift__date__lt=(datetime.now()))
+        'note')
 
     context = {'accepted_leaves': accepted_leaves,
                'accepted_shifts': accepted_shifts}
