@@ -89,6 +89,7 @@ def monthly_calendar(request):
                                                       confirmed=True)
                         # Check if swap is applied
                         if validated_shift:
+                            top_div =  'give' if ok_shift_giver else 'received'
                             accepted = 'fa-arrow-right-arrow-left'
                             hours = work.filter(request__date=day,
                                                 confirmed=True)
@@ -111,9 +112,9 @@ def monthly_calendar(request):
                         if validated_leave:
                             accepted = 'fa-arrow-right-arrow-left'
                             swaped_leave = validated_leave[0][1] in ['RT', 'CT', 'CTT', 'RTT', 'CTS']
+                            top_div = 'give' if ok_leave_giver else 'received'
 
                     validated = validated_shift or validated_leave
-                    top_div = 'wish_accepted' if validated else top_div
                     swaped = 'green' if swaped_shift or swaped_leave else 'red'
                     if len(ok_shift_giver) > 0:
                         if not ok_shift_giver[0][0]:

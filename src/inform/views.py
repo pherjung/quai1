@@ -401,3 +401,35 @@ def helping(request):
     context = {'accepted_leaves': accepted_leaves,
                'accepted_shifts': accepted_shifts}
     return render(request, 'inform/helping.html', context)
+
+
+def summary_received(request):
+    date = datetime.strptime(json.loads(request.body), '%A %d %B %Y')
+    # Given leaves
+    accepted_leaves = Request_leave.objects.filter(
+        user_shift__owner__username=request.user,
+        giver_shift__date=date,
+        accepted=True,
+    ).values_list(
+        'request__date',
+        'giver_shift__owner__first_name',
+        'giver_shift__owner__last_name',
+        'note',
+        'given_shift__date')
+    # Given shifts
+    accepted_shifts = Request_shift.objects.filter(
+        user_shift__owner__username=request.user,
+        request__date=date,
+        accepted=True,
+    ).values_list(
+        'giver_shift__shift_name',
+        'request__date',
+        'giver_shift__start_hour',
+        'giver_shift__end_hour',
+        'giver_shift__owner__first_name',
+        'giver_shift__owner__last_name',
+        'note')
+
+    context = {'accepted_leaves': accepted_leaves,
+               'accepted_shifts': accepted_shifts}
+    return render(request, 'inform/summary.html', context)

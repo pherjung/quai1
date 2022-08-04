@@ -116,6 +116,12 @@ function displayBlock(obj, id) {
   var clicked_date = new Date(full_date);
   if (shift_name === 'F' || clicked_date <= NOW) return;
   switchResponsive('box', obj);
+  if (class_div === 'give' || class_div === 'helping') {
+    exchanges(full_date, '/calendar/helping/');
+  }
+  if (class_div === 'received') {
+    exchanges(full_date, '/calendar/summary_received/');
+  }
   gifted = shift.closest('td').querySelector('i');
   if (gifted?.className === 'fa-solid fa-gift') {
     exchanges(full_date, '/calendar/gifts/');
@@ -126,9 +132,6 @@ function displayBlock(obj, id) {
   }
   if (swap.className === 'swap') {
     exchanges(full_date, '/calendar/exchanges');
-  }
-  if (class_div === 'helping') {
-    exchanges(full_date, '/calendar/helping/');
   }
 
   var validate = shift.closest('td').querySelector('.date > i');
