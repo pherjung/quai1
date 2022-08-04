@@ -18,7 +18,7 @@ def get_item(dictionary, key):
 
 def gifts(request):
     date = datetime.strptime(json.loads(request.body), '%A %d %B %Y')
-    gifts = Give_leave.objects.filter(
+    gifted_leaves = Give_leave.objects.filter(
         shift__owner__username=request.user,
         shift__date=date,
         given=False,
@@ -27,10 +27,10 @@ def gifts(request):
         'shift__date',
     ).exclude(shift__date__lt=(datetime.now()))
     gifts_form = {}
-    for item in gifts:
+    for item in gifted_leaves:
         gifts_form[item[0]] = DeleteForm(leave_id=item[0])
 
-    context = {'gifts': gifts,
+    context = {'gifts': gifted_leaves,
                'gifts_form': gifts_form}
     return render(request, 'inform/gifts.html', context)
 
