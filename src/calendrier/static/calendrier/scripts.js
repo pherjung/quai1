@@ -42,33 +42,6 @@ function printForms(element, obj) {
   element.className += " responsive";
   var box = document.getElementById('box');
   col.appendChild(box);
-  // Get the full date
-  var full_date = obj.className.replace(/_/g, ' ');
-  document.getElementById("full_date").innerHTML = full_date;
-  var dates = document.getElementsByName('date');
-  // Set date to all forms (ask for a leave or for a swap)
-  for (let u = 0; u < dates.length; u++) {
-    dates[u].setAttribute('value', full_date);
-  }
-
-  // Choose right form
-  forms = document.getElementsByTagName('form');
-  const leaves = ['RT', 'CT', 'CTT', 'RTT', 'CTS'];
-  if (leaves.includes(shift.className)) {
-    var form = 'leave_form';
-  } else if (shift.className != 'F') {
-    var form = 'shift_form';
-  }
-
-  if (shift.className != 'F') {
-    //Set type=hidden to all children
-    for (let i = 0; i < forms.length; i++) {
-      forms[i].style.display = "none";
-    }
-    //Show wished input
-    document.getElementById(form).style.display = ""
-  }
-
   hide()
 }
 
@@ -141,7 +114,32 @@ function displayBlock(obj, id) {
   }
 }
 
-function hide() {
+function hide(obj) {
+  // Get the full date
+  var full_date = obj.className.replace(/_/g, ' ');
+  document.getElementById("full_date").innerHTML = full_date;
+  var dates = document.getElementsByName('date');
+  // Set date to all forms (ask for a leave or for a swap)
+  for (let u = 0; u < dates.length; u++) {
+    dates[u].setAttribute('value', full_date);
+  }
+
+  // Choose right form
+  forms = document.getElementsByTagName('form');
+  const leaves = ['RT', 'CT', 'CTT', 'RTT', 'CTS'];
+  if (leaves.includes(shift.className)) {
+    var form = 'leave_form';
+  } else {
+    var form = 'shift_form';
+  }
+
+  //Set type=hidden to all children
+  for (let i = 0; i < forms.length; i++) {
+    forms[i].style.display = "none";
+  }
+  //Display relevant form
+  document.getElementById(form).style.display = ""
+
   form = document.getElementById("id_request_leave").value
   if (form == "request_leave") {
     document.getElementById("schedule").style.display = "none";
