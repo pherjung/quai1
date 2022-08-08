@@ -25,7 +25,7 @@ class RequestLeaveForms(forms.Form):
                                       choices=OPTIONS,
                                       required=True,
                                       widget=forms.Select(
-                                          attrs={'onchange': 'hide()'})
+                                          attrs={'onchange': 'displayRelevantForms()'})
                                       )
     start = forms.BooleanField(label="Entrée de service",
                                label_suffix="",

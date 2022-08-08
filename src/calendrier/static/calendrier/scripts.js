@@ -42,7 +42,7 @@ function printForms(element, obj) {
   element.className += " responsive";
   var box = document.getElementById('box');
   col.appendChild(box);
-  hide()
+  displayRelevantForm(obj);
 }
 
 function switchDisplay(id, obj) {
@@ -114,7 +114,7 @@ function displayBlock(obj, id) {
   }
 }
 
-function hide(obj) {
+function displayRelevantForm(obj) {
   // Get the full date
   var full_date = obj.className.replace(/_/g, ' ');
   document.getElementById("full_date").innerHTML = full_date;
