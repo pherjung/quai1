@@ -72,7 +72,7 @@ function printForms(element, obj) {
   hide()
 }
 
-function switchResponsive(id, obj) {
+function switchDisplay(id, obj) {
   var element = document.getElementById(id);
   if (element.className === id) {
     printForms(element, obj)
@@ -115,7 +115,7 @@ function displayBlock(obj, id) {
   const NOW = new Date();
   var clicked_date = new Date(full_date);
   if (shift_name === 'F' || clicked_date <= NOW) return;
-  switchResponsive('box', obj);
+  switchDisplay('box', obj);
   if (class_div === 'give' || class_div === 'helping') {
     exchanges(full_date, '/calendar/helping/');
   }
