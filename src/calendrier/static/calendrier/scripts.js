@@ -142,6 +142,7 @@ function displayBlock(obj, id) {
 }
 
 function displayRelevantForm(obj) {
+  var shift_class = obj.querySelector("#shift").className;
   // Get the full date
   var full_date = obj.className.replace(/_/g, ' ');
   document.getElementById("full_date").innerHTML = full_date;
@@ -154,7 +155,7 @@ function displayRelevantForm(obj) {
   // Choose right form
   forms = document.getElementsByTagName('form');
   const leaves = ['RT', 'CT', 'CTT', 'RTT', 'CTS'];
-  if (leaves.includes(shift.className)) {
+  if (leaves.includes(shift_class)) {
     var form = 'leave_form';
   } else {
     var form = 'shift_form';
