@@ -46,6 +46,13 @@ function printForms(obj) {
   col_th.appendChild(xmark);
   // Insert a row with all forms
   var row_forms = table.insertRow(index+1);
+  // Hide forms if necessary
+  if (['give', 'received', 'wish'].includes(class_div)) {
+    row_forms.className = "info hidden";
+  } else {
+    row_forms.className = 'info';
+  }
+
   var col_td = document.createElement('td');
   col_td.setAttribute('colspan', '7');
   row_forms.appendChild(col_td);

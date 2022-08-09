@@ -82,6 +82,10 @@ body {
     margin-bottom: 10px;
   }
 
+  .info.hidden {
+    display: none;
+  }
+
   .xmark.responsive {
     display: block;
     color: black;
