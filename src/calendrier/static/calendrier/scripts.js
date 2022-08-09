@@ -72,7 +72,10 @@ function switchDisplay(obj) {
     parent.append(forms);
     // Remove all elements with the class info
     $('.info').remove();
-    if (obj.localName === 'td') {
+    // Open once again if user clicked on a day.
+    const date_cal = obj.className.replace(/_/g, ' ')
+    const date_form = forms.querySelector('#full_date').textContent
+    if (obj.localName === 'td' && date_cal != date_form) {
       printForms(obj);
     }
   }
