@@ -29,34 +29,51 @@ function next_month(){
   return false;
 }
 
-function printForms(element, obj) {
+function printForms(obj) {
   var shift = obj.querySelector("#shift");
   var class_div = shift.closest('div').className;
   var table = shift.closest('table');
   var index = shift.closest('tr').rowIndex+1;
-  var row = table.insertRow(index);
-  row.setAttribute('class', 'info');
-  var col = document.createElement('td');
-  col.setAttribute('colspan', '7');
-  row.appendChild(col);
-  element.className += " responsive";
+  // Insert a row with a cross
+  var row_cross = table.insertRow(index);
+  row_cross.className = 'info';
+  col_th = document.createElement('th');
+  col_th.setAttribute('colspan', '7');
+  row_cross.appendChild(col_th);
+  var xmark = document.getElementById('xmark');
+  xmark.className += " responsive"
+  table.appendChild(xmark);
+  col_th.appendChild(xmark);
+  // Insert a row with all forms
+  var row_forms = table.insertRow(index+1);
+  var col_td = document.createElement('td');
+  col_td.setAttribute('colspan', '7');
+  row_forms.appendChild(col_td);
   var box = document.getElementById('box');
-  col.appendChild(box);
+  box.className += " responsive";
+  col_td.appendChild(box);
   displayRelevantForm(obj);
 }
 
-function switchDisplay(id, obj) {
-  var element = document.getElementById(id);
-  if (element.className === id) {
-    printForms(element, obj)
+function switchDisplay(obj) {
+  var element = document.getElementById('xmark');
+  var forms = document.getElementById('box');
+  test = document.getElementById('box');
+  if (element.className === 'xmark') {
+    printForms(obj)
   } else {
-    element.className = id;
+    // Copy xmark outside the calendar
+    element.className = 'xmark';
+    forms.className = 'box';
     var box_index = element.closest('tr').rowIndex;
     var parent = document.getElementById('parent');
+    // Copy cross and forms outside the calendar
     parent.append(element);
+    parent.append(forms);
+    // Remove all elements with the class info
     $('.info').remove();
     if (obj.localName === 'td') {
-      printForms(element, obj);
+      printForms(obj);
     }
   }
 
@@ -88,7 +105,7 @@ function displayBlock(obj, id) {
   const NOW = new Date();
   var clicked_date = new Date(full_date);
   if (shift_name === 'F' || clicked_date <= NOW) return;
-  switchDisplay('box', obj);
+  switchDisplay(obj);
   if (class_div === 'give' || class_div === 'helping') {
     exchanges(full_date, '/calendar/helping/');
   }
