@@ -1,0 +1,81 @@
+[
+  {
+    "model": "login.Depot",
+    "pk": "1",
+    "fields": {
+      "name": "Genève",
+      "region": "Ouest"
+    }
+  },
+  {
+    "model": "login.Depot",
+    "pk": "2",
+    "fields": {
+      "name": "Lausanne",
+      "region": "Ouest"
+    }
+  },
+  {
+    "model": "login.Depot",
+    "pk": "3",
+    "fields": {
+      "name": "Vallorbe",
+      "region": "Ouest"
+    }
+  },
+  {
+    "model": "login.Depot",
+    "pk": "4",
+    "fields": {
+      "name": "Payerne",
+      "region": "Ouest"
+    }
+  },
+  {
+    "model": "login.Depot",
+    "pk": "5",
+    "fields": {
+      "name": "St-Maurice",
+      "region": "Ouest"
+    }
+  },
+  {
+    "model": "login.Depot",
+    "pk": "6",
+    "fields": {
+      "name": "Biel/Bienne",
+      "region": "Ouest"
+    }
+  },
+  {
+    "model": "login.Depot",
+    "pk": "7",
+    "fields": {
+      "name": "Neuchâtel",
+      "region": "Ouest"
+    }
+  },
+  {
+    "model": "login.Depot",
+    "pk": "8",
+    "fields": {
+      "name": "Delémont",
+      "region": "Ouest"
+    }
+  },
+  {
+    "model": "login.Depot",
+    "pk": "9",
+    "fields": {
+      "name": "Bern",
+      "region": "Ouest"
+    }
+  },
+  {
+    "model": "login.Depot",
+    "pk": "10",
+    "fields": {
+      "name": "Misc"
+    }
+  }
+]

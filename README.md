@@ -26,6 +26,11 @@ python3 manage.py makemigrations
 python3 manage.py migrate
 ```
 
+### Create all depots
+```
+python3 manage.py loaddata depots.json
+```
+
 ### Run server
 ```
 python3 manage.py runserver

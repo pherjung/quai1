@@ -6,7 +6,8 @@ from django.db import models
 class Depot(models.Model):
     name = models.CharField('Dépôt',
                             max_length=20)
-    region = models.CharField(max_length=10)
+    region = models.CharField(max_length=10,
+                              null=True)
 
     def __str__(self):
         return self.name
