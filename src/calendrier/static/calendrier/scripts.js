@@ -65,7 +65,6 @@ function printForms(obj) {
 function switchDisplay(obj) {
   var element = document.getElementById('xmark');
   var forms = document.getElementById('box');
-  test = document.getElementById('box');
   if (element.className === 'xmark') {
     printForms(obj)
   } else {
