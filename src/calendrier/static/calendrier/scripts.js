@@ -141,14 +141,18 @@ function displayBlock(obj, id) {
 }
 
 function displayRelevantForm(obj) {
-  var shift_class = obj.querySelector("#shift").className;
-  // Get the full date
-  var full_date = obj.className.replace(/_/g, ' ');
-  document.getElementById("full_date").innerHTML = full_date;
-  var dates = document.getElementsByName('date');
-  // Set date to all forms (ask for a leave or for a swap)
-  for (let u = 0; u < dates.length; u++) {
-    dates[u].setAttribute('value', full_date);
+  if (obj?.id === 'id_request_leave') {
+    var shift_class = obj.name;
+  } else {
+    var shift_class = obj.querySelector("#shift").className;
+    var full_date = obj.className.replace(/_/g, ' ');
+    // Get the full date
+    document.getElementById("full_date").innerHTML = full_date;
+    var dates = document.getElementsByName('date');
+    // Set date to all forms (ask for a leave or for a swap)
+    for (let u = 0; u < dates.length; u++) {
+      dates[u].setAttribute('value', full_date);
+    }
   }
 
   // Choose right form
