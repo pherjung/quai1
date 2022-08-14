@@ -58,7 +58,10 @@ def write_data(user):
             ende = end if isinstance(end, datetime) else None
             place = re.search(regex, entry.getChildValue('description'))
             # Happens dispatchers mistakenly allocate shifts from other depot
-            depot = depots.get(name=place.group(1)) if place else None
+            try:
+                depot = depots.get(name=place.group(1)) if place else None
+            except Depot.DoesNotExist:
+                depot = depots.get(name="Misc")
 
             values = {'shift_name': shift_name,
                       'depot': depot,
