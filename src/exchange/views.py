@@ -40,13 +40,11 @@ def modify_shift(request):
                                            owner=request.user)
             note = form.cleaned_data['note']
             if form.cleaned_data['request_leave'] == 'request_leave':
-                wishes, created = Request_leave_log.objects.update_or_create(
+                wishes = Request_leave_log.objects.create(
                     user=request.user, date=form_date,
-                    defaults={'note': note,
-                              'active': True},
+                    note=note, active=True
                 )
-                if created:
-                    write_legal_leaves(request.user, wishes, user_shift)
+                write_legal_leaves(request.user, wishes, user_shift)
             elif form.cleaned_data['request_leave'] == 'schedule':
                 query = search_shifts(request.user, form, form_date, True)
                 # Shift starting from range start_hour_1 +/- tolerance
