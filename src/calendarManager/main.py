@@ -30,6 +30,33 @@ def lang(url_raw):
     return request
 
 
+def write_missing_data(today, user):
+    """
+    Insert missing shift with default values
+    today->datetime.datetime
+    user->login.models.CustomUser
+    """
+    shifts = Shift.objects.filter(date__gte=today, owner=user
+                                  ).values_list('date').order_by('date')
+    # Find missing dates
+    missing_dates = []
+    for date in shifts:
+        while True:
+            if today.date() != date[0]:
+                missing_dates.append(today.date())
+                today += timedelta(days=1)
+            else:
+                break
+        today += timedelta(days=1)
+
+    # Fill the gap
+    if missing_dates:
+        missed_shifts = (
+            Shift(shift_name='200', start_hour=None, end_hour=None,
+                  owner=user, date=f'{i}') for i in missing_dates)
+        Shift.objects.bulk_create(missed_shifts, len(missing_dates))
+
+
 def write_data(user):
     """
     Update or create calendar
@@ -85,6 +112,7 @@ def write_data(user):
                                          'start_hour',
                                          'end_hour'],
                                         match_field=['date', 'owner'])
+    write_missing_data(today, user)
 
 
 def update_shifts(user, request_shift_logs):
