@@ -19,7 +19,10 @@
         <p>{{ accept.4 }}</p>
         <p>{{ accept.5 }}</p>
       </td>
-      <td>{{ accept.6|default_if_none:'-' }}</td>
+      <td>
+        <strong>Remarque</strong>
+        <p>{{ accept.6|default_if_none:'-' }}</p>
+      </td>
       <td colspan="5">
         <strong>En échange</strong>
         {% if accept.7 %}
