@@ -113,7 +113,7 @@ function displayBlock(obj, id) {
   var shift_name = shift.className;
   const NOW = new Date();
   var clicked_date = new Date(full_date);
-  if (shift_name === 'F' || clicked_date <= NOW) return;
+  if (['F', 'K'].includes(shift_name) || clicked_date <= NOW) return;
   switchDisplay(obj);
   if (class_div === 'give' || class_div === 'helping') {
     exchanges(full_date, '/calendar/helping/');
