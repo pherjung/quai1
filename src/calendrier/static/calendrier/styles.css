@@ -124,10 +124,7 @@ body {
   height: 100px;
 }
 
-.calendar p {
-  margin: auto;
-  text-align: center;
-}
+.calendar p {margin: auto;}
 
 .month {
   position: absolute;
@@ -163,6 +160,7 @@ body {
   height: 60%;
   border: 1px solid black;
   padding-top: 15px;
+  text-align: center;
 }
 .wish, .helping {background-color: yellow;}
 .give, .received {background-color: lightgreen;}
