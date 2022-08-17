@@ -89,7 +89,7 @@ def monthly_calendar(request):
                                                       confirmed=True)
                         # Check if swap is applied
                         if validated_shift:
-                            top_div =  'give' if ok_shift_giver else 'received'
+                            top_div = 'give' if ok_shift_giver else 'received'
                             accepted = 'fa-arrow-right-arrow-left'
                             hours = work.filter(request__date=day,
                                                 confirmed=True)
