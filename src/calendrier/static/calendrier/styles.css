@@ -120,14 +120,11 @@ body {
 
 .calendar td {
   vertical-align: top;
-  width: 110px;
+  width: 100px;
   height: 100px;
 }
 
-.calendar p {
-  margin: auto;
-  text-align: center;
-}
+.calendar p {margin: auto;}
 
 .month {
   position: absolute;
@@ -138,8 +135,7 @@ body {
 }
 
 .date {
-  display: block ruby;
-  width: 100%;
+  height: 30%;
   background-color: grey;
   border: 1px solid black;
 }
@@ -147,7 +143,7 @@ body {
   text-align: left;
   padding-top: 10px;
   padding-bottom: 5px;
-  padding-left: 5px;
+  padding-left: 15px;
 }
 
 #red, #green {
@@ -160,9 +156,10 @@ body {
 
 .default, .wish, .received, .give, .helping {
   width: 100%;
-  height: 60%;
+  height: 100%;
   border: 1px solid black;
   padding-top: 15px;
+  text-align: center;
 }
 .wish, .helping {background-color: yellow;}
 .give, .received {background-color: lightgreen;}
@@ -174,15 +171,6 @@ body {
 }
 .swap {background-color: green;}
 .default-swap {background-color: lightgrey;}
-
-button {
-  position: relative;
-  text-align: center;
-  display: block;
-  width: 100px;
-  margin: auto;
-}
-
 
 .table {
   margin: auto;
