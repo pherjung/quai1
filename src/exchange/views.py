@@ -18,10 +18,6 @@ def save_leave(request):
             if form.is_valid():
                 cleaned_date = form.cleaned_data['date']
                 form_date = datetime.strptime(cleaned_date, "%A %d %B %Y")
-                Request_leave.objects.filter(
-                    giver_shift__owner__username=request.user,
-                    giver_shift__date=form_date,
-                ).update(validated=True)
                 give = Shift.objects.get(date=form_date, owner=request.user)
                 Give_leave.objects.create(shift=give)
         except IntegrityError:
