@@ -57,17 +57,18 @@ def write_missing_data(today, user):
         Shift.objects.bulk_create(missed_shifts, len(missing_dates))
 
 
-def write_data(user):
+def write_data(user, past):
     """
     Update or create calendar
-    user->dict
+    user->login.models.CustomUser
+    past->Boolean
     """
     request = lang(user.url)
     request.encoding = request.apparent_encoding
     cal = vobject.readOne(request.text)
     events = cal.getSortedChildren()
     regex = re.compile(r"Dépôt\s+:\s(\D+)\n")
-    today = datetime.now()
+    date = datetime.now()-timedelta(days=30) if past else datetime.now()
     batch = []
 
     for entry in events:
@@ -77,7 +78,7 @@ def write_data(user):
                             month=start.month,
                             day=start.day)
             # Do not apply events before today
-            if dtst < today:
+            if dtst < date:
                 continue
             end = entry.getChildValue('dtend')
             shift_name = entry.getChildValue('summary').split(': ')[1]
@@ -112,7 +113,7 @@ def write_data(user):
                                          'start_hour',
                                          'end_hour'],
                                         match_field=['date', 'owner'])
-    write_missing_data(today, user)
+    write_missing_data(date, user)
 
 
 def update_shifts(user, request_shift_logs):
