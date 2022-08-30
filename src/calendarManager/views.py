@@ -7,7 +7,7 @@ from calendarManager import main
 def save_calendar(request):
     users = CustomUser.objects.all()
     user = users.last()
-    main.write_data(user)
+    main.write_data(user, True)
     for person in users:
         main.apply(person)
 
