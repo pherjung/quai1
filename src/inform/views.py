@@ -225,12 +225,19 @@ def accept(request):
                         ).update(accepted=False)
             elif status == 'Accept':
                 match dates:
-                    case 'À discuter':
-                        # Nouveau formulaire avec plusieurs dates
+                    case 'default':
+                        selected_dates = form.cleaned_data['datepicker'].split(',')
+                        selected_dates.sort()
+                        dates_objs = []
+                        for choice in selected_dates:
+                            date = datetime.strptime(choice, '%d/%m/%Y')
+                            dates_objs.append(date)
+                        dates_objs.sort()
                         Request_leave.objects.filter(
                             user_shift=shift,
                             giver_shift__owner__username=request.user,
-                        ).update(accepted=True)
+                        ).update(accepted=True,
+                                 wished_dates=dates_objs)
                     # Date is choosen -> accept leave
                     case str():
                         Request_leave.objects.filter(

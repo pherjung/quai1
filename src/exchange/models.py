@@ -1,3 +1,4 @@
+from django.contrib.postgres.fields import ArrayField
 from django.db import models
 from calendrier.models import Shift
 from login.models import CustomUser
@@ -52,6 +53,11 @@ class Request_leave(models.Model):
     note = models.TextField(null=True)
     accepted = models.BooleanField(null=True)
     validated = models.BooleanField()
+    wished_dates = ArrayField(
+        models.DateField(null=True,
+                         blank=True),
+        null=True,
+        size=None)
     given_shift = models.ForeignKey(Shift,
                                     null=True,
                                     on_delete=models.DO_NOTHING)
