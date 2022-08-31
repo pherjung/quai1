@@ -10,7 +10,15 @@ services:
     volumes:
       - postgres:/var/lib/postgresql/data
     environment:
+      POSTGRES_DB: 'quai1-test'
       POSTGRES_USER: admin
+      POSTGRES_PASSWORD: test12345
+
+  adminer:
+    image: adminer
+    restart: always
+    ports:
+      - 8080:8080
 
 volumes:
   postgres:

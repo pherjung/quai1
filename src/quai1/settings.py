@@ -82,6 +82,10 @@ WSGI_APPLICATION = 'quai1.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql_psycopg2',
+        'NAME': 'quai1-test',
+        'USER': 'admin',
+        'PASSWORD': 'test12345',
+        'HOST': 'localhost',
         'PORT': '',
     }
 }
