@@ -181,3 +181,6 @@ body {
 .td-bottom td {
   border-bottom: 1px solid #ddd;
 }
+
+#dates-hidden {display: none;}
+#dates {display: flex;}

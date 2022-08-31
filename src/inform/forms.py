@@ -19,7 +19,18 @@ class AcceptDeclineDateForm(forms.Form):
 
     accept_decline_date = forms.ChoiceField(label="",
                                             required=False,
-                                            choices=[])
+                                            choices=[],
+                                            widget=forms.Select(
+                                                attrs={'onchange':
+                                                       'toggle_datepicker()'}
+                                            ))
+    datepicker = forms.CharField(label="",
+                                 required=False,
+                                 widget=forms.TextInput(attrs={
+                                     'id': 'dates',
+                                     'class': 'form-control',
+                                     'placeholder': 'Date(s) à sélectionner'
+                                 }))
 
 
 class DeleteForm(forms.Form):

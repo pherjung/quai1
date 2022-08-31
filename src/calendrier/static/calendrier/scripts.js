@@ -100,6 +100,15 @@ function exchanges(date, url) {
     success: function(data){
       index.after("<tr id='info' class='info'></tr>");
       $('#info').last().replaceWith(data);
+      if (url === '/calendar/exchanges') {
+        $('#dates').datepicker({
+          weekStart: 1,
+          multidate: true,
+          format: 'dd/mm/yyyy',
+          toggleActive: true
+        });
+        toggle_datepicker();
+      }
     }
   })
   return false;
@@ -178,6 +187,12 @@ function displayRelevantForm(obj) {
     document.getElementById("schedule").style.display = "";
   }
 
+}
+
+function toggle_datepicker() {
+  var dates = $('#id_accept_decline_date').val()
+  var attr = (dates === 'default') ? 'dates' : 'dates-hidden'
+  $("input[name='datepicker']").attr('id', attr);
 }
 
 function start_now(name) {
