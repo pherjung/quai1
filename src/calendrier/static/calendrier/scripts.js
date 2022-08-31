@@ -133,7 +133,7 @@ function displayBlock(obj, id) {
     exchanges(full_date, '/calendar/exchanges');
   }
 
-  var validate = shift.closest('td').querySelector('.date > i');
+  var validate = shift.closest('td').querySelector('#accepted');
   if (validate?.className === 'fa-solid fa-envelope') {
     exchanges(full_date, '/calendar/to_accept_leave');
     exchanges(full_date, '/calendar/to_accept_shift');
