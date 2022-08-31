@@ -13,20 +13,13 @@
         </p>
       </td>
       <td>
-        <strong>Congé échangé</strong>
-        {% if not leave.3 %}
-          <p>À discuter</p>
-        {% else %}
-          <p>{{ leave.3|date:"l d.m.y" }}</p>
-        {% endif %}
-      </td>
-      <td colspan='3'>
-        <form onclick="validate('{{ leave.5 }}', 'Échanges congé', '{{ leave.0 }}', '{{ leave.3 }}')" action="confirm_leave/" method="post">
-          {% csrf_token %}
-          {{ leave_forms|get_item:leave.4 }}
-          <input value="{{ leave.4 }}" name="id" type="hidden">
-          <input value="Valider" name="status" type="submit"></input>
-        </form>
+        <strong>Congé en échange</strong>
+          <form onclick="validate('{{ leave.5 }}', 'Échanges congé', '{{ leave.0 }}', '{{ leave.3 }}')" action="confirm_leave/" method="post">
+            {% csrf_token %}
+            {{ leave_forms|get_item:leave.5 }}
+            <input value="{{ leave.5 }}" name="id" type="hidden">
+            <input value="Valider" name="status" type="submit"></input>
+          </form>
       </td>
     </tr>
   {% endfor %}

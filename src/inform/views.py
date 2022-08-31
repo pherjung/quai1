@@ -8,7 +8,7 @@ from django.db.models import Q
 from exchange.models import Request_leave, Request_leave_log, Give_leave, Request_shift, Request_shift_log
 from exchange import rest_time
 from calendrier.models import Shift
-from .forms import AcceptDeclineDateForm, AcceptDeclineForm, DeleteForm, ValidateForm
+from .forms import AcceptDeclineDateForm, AcceptDeclineForm, DeleteForm, ValidateForm, ValidateLeaveForm
 
 
 @register.filter
@@ -275,12 +275,17 @@ def to_accept_leave(request):
         'giver_shift__owner__first_name',
         'giver_shift__owner__last_name',
         'given_shift__date',
+        'wished_dates',
         'id',
         'giver_shift__owner__email')
     leave_forms = {}
     for leave in accepted_leaves:
-        leave_forms[leave[4]] = ValidateForm(request_leave=leave[4],
-                                             exchange=leave[3])
+        dates = []
+        dates.extend(leave[4]) if leave[4] else False
+        dates.append(leave[3]) if leave[3] else False
+        form = ValidateLeaveForm(request_leave=leave[5],
+                                 dates=dates)
+        leave_forms[leave[5]] = form.as_p()
     context = {'accepted_leaves': accepted_leaves,
                'leave_forms': leave_forms}
     return render(request, 'inform/wishes.html', context)

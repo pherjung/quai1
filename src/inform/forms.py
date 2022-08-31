@@ -64,3 +64,22 @@ class ValidateForm(forms.Form):
                                     widget=forms.HiddenInput())
     exchange = forms.CharField(label="",
                                widget=forms.HiddenInput())
+
+
+class ValidateLeaveForm(forms.Form):
+    """Validated leave"""
+    def __init__(self, *args, **kwargs):
+        self.request_leave = kwargs.pop('request_leave')
+        self.dates = kwargs.pop('dates')
+        self.choices = []
+        for i in self.dates:
+            self.choices.append((i, i))
+        super().__init__(*args, **kwargs)
+        self.fields['request_leave'].initial = self.request_leave
+        self.fields['return_date'].choices = self.choices
+
+    request_leave = forms.CharField(label="",
+                                    widget=forms.HiddenInput())
+    return_date = forms.ChoiceField(label="",
+                                    choices=[],
+                                    widget=forms.Select())

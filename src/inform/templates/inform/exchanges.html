@@ -15,7 +15,7 @@
         {{ data.3|default_if_none:'' }}
       </td>
       <td colspan='3'>
-        <strong>Congés</strong>
+        <strong>Congés en échange</strong>
         <form id="leave" action="exchanges/accept/" method="post">
           {% csrf_token %}
           {{ given_leaves|get_item:data.4 }}
