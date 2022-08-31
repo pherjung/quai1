@@ -157,8 +157,8 @@ function displayRelevantForm(obj) {
 
   // Choose right form
   forms = document.getElementsByTagName('form');
-  const leaves = ['RT', 'CT', 'CTT', 'RTT', 'CTS'];
-  if (leaves.includes(shift_class)) {
+  var reg_leaves = /(C|R)T*/
+  if (reg_leaves.test(shift_class)) {
     var form = 'leave_form';
   } else {
     var form = 'shift_form';
