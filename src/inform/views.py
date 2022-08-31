@@ -294,13 +294,13 @@ def to_accept_leave(request):
 def confirm_leave(request):
     if request.method == 'POST':
         validate_data = request.POST['request_leave']
-        exchange = request.POST['exchange']
-        form = ValidateForm(request.POST,
-                            request_leave=validate_data,
-                            exchange=exchange)
+        date = datetime.strptime(request.POST['return_date'], '%Y-%m-%d')
+        form = ValidateLeaveForm(request.POST,
+                                 request_leave=validate_data,
+                                 dates=[date.date()])
         if form.is_valid():
             validate_data = form.cleaned_data['request_leave']
-            exchanged_date = form.cleaned_data['exchange']
+            exchanged_date = form.cleaned_data['return_date']
             shift = Shift.objects.get(date=exchanged_date,
                                       owner__username=request.user)
             request_leave = Request_leave.objects.get(id=validate_data)
