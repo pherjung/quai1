@@ -37,6 +37,7 @@ body {
 .xmark {display: none;}
 .xmark a.icon {color: black;}
 
+#start, #end, #all {display: none;}
 #wish_label {text-align: left;}
 
 @media screen and (max-width: 600px) {
