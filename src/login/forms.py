@@ -4,6 +4,10 @@ from .models import CustomUser, Depot
 
 
 class CustomUserCreationForm(UserCreationForm):
+    depot = forms.ModelMultipleChoiceField(
+        queryset=Depot.objects.all(),
+        widget=forms.CheckboxSelectMultiple,
+    )
 
     class Meta:
         model = CustomUser
@@ -14,23 +18,20 @@ class CustomUserCreationForm(UserCreationForm):
                   'email',
                   'phone_nb',
                   'url',)
-        depot = forms.ModelMultipleChoiceField(
-            queryset=Depot.objects.all(),
-            widget=forms.CheckboxSelectMultiple,
-        )
 
 
 class CustomUserChangeForm(UserChangeForm):
+    depot = forms.ModelMultipleChoiceField(
+        queryset=Depot.objects.all(),
+        widget=forms.CheckboxSelectMultiple,
+    )
 
     class Meta:
         model = CustomUser
         fields = ('username',
                   'first_name',
                   'last_name',
+                  'depot',
                   'email',
                   'phone_nb',
                   'url',)
-        depot = forms.ModelMultipleChoiceField(
-            queryset=Depot.objects.all(),
-            widget=forms.CheckboxSelectMultiple(),
-        )
