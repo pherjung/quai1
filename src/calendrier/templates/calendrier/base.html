@@ -1,6 +1,6 @@
 {% load static %}
 
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
@@ -14,11 +14,13 @@
     <title>Quai1 ++</title>
     <link rel="stylesheet" href="{% static 'calendrier/styles.css' %}">
     <link rel="stylesheet" href="{% static 'calendrier/fontawesome-web/css/all.css' %}">
+    <link rel="stylesheet" href="{% static 'calendrier/bootstrap-4.6.2-dist/css/bootstrap.min.css' %}">
   </head>
   <body>
     {% include 'calendrier/header.html' %}
     {% block content %}{% endblock %}
     <script src="{% static 'calendrier/scripts.js' %}"></script>
     <script src="{% static 'calendrier/jquery-3.6.0.min.js' %}"></script>
+    <script src="{% static 'calendrier/bootstrap-4.6.2-dist/js/bootstrap.min.js' %}"></script>
   </body>
 </html>
