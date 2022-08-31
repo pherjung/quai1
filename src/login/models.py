@@ -15,7 +15,9 @@ class Depot(models.Model):
 
 class CustomUser(AbstractUser):
     pass
+    url_regex = RegexValidator(regex=r"\S+kalender-api\S+")
     url = models.URLField('URL du calendrier SOPREweb',
+                          validators=[url_regex],
                           max_length=150)
     depot = models.ManyToManyField(Depot)
     phoneNbRegex = RegexValidator(regex=r"^\+?1?[\s|\d]{8,25}$")
