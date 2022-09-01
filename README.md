@@ -2,10 +2,18 @@
 Bourse d'échange de journées de travail
 
 ## How to install
-Install python3 and pip on your computer. Download project:
+Requirements:
+```
+* python3
+* pip
+* postgresql
+* docker
+* docker-compose
+```
+
+Download project:
 ```
 git clone https://github.com/pherjung/quai1
-
 ```
 
 ### Set up virtual environment:
@@ -21,6 +29,7 @@ pip install -r requirements.txt
 
 ### Migrate Database
 ```
+docker-compose -f db.yml up
 cd src
 python3 manage.py makemigrations
 python3 manage.py migrate
