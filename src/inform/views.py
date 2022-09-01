@@ -293,30 +293,30 @@ def to_accept_leave(request):
 
 def confirm_leave(request):
     if request.method == 'POST':
-        validate_data = request.POST['request_leave']
+        leave_log_id = request.POST['request_leave']  # better key name
         date = datetime.strptime(request.POST['return_date'], '%Y-%m-%d')
         form = ValidateLeaveForm(request.POST,
-                                 request_leave=validate_data,
+                                 request_leave=int(leave_log_id),
                                  dates=[date.date()])
         if form.is_valid():
-            validate_data = form.cleaned_data['request_leave']
+            leave_log_id = form.cleaned_data['request_leave']
             exchanged_date = form.cleaned_data['return_date']
             shift = Shift.objects.get(date=exchanged_date,
                                       owner__username=request.user)
-            request_leave = Request_leave.objects.get(id=validate_data)
+            request_leave = Request_leave.objects.get(id=leave_log_id)
             Give_leave.objects.update_or_create(
                 shift=shift,
                 defaults={'given': True,
                           'who': request_leave.giver_shift.owner},
             )
             Request_leave.objects.filter(
-                id=validate_data
+                id=leave_log_id
             ).update(validated=True, given_shift=shift)
             Request_leave.objects.filter(
                 Q(user_shift__owner__username=request.user)
                 | Q(giver_shift__owner=request_leave.giver_shift.owner),
                 user_shift__date=request_leave.user_shift.date,
-            ).exclude(id=validate_data).delete()
+            ).exclude(id=leave_log_id).delete()
             Request_leave_log.objects.filter(
                 user=request.user,
                 id=request_leave.request.id,
