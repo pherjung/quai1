@@ -228,16 +228,17 @@ function from_between(name) {
 
 }
 
-function validate(copyaddress, subject, date1, date2) {
-  to = "repartition@sbb.ch"
-  cc = copyaddress
-  if (date2) {
-    subj = subject + " " + date1 + " - " + date2
-    msg = "Bonjour, j'échange mon tour du " + date1 + " contre le congé de mon collègue. En échange, je lui donne mon congé du " + date2 + "."
+function validate(cc, subject, obj) {
+  var to = "repartition@sbb.ch";
+  var date1 = obj.closest('tr').querySelector('p').textContent;
+  if (subject === 'Échanges congé') {
+    var date2 = obj.closest('tr').querySelector('select').value
+    var subj = subject + " " + date1 + " - " + date2
+    var msg = "Bonjour, j'échange mon tour du " + date1 + " contre le congé de mon collègue en échange de mon congé du " + date2 + "."
 
   } else {
-    subj = subject + " " + date1
-    msg = "Bonjour, j'échange mon tour du " + date1 + " avec celui de mon collègue."
+    var subj = subject + " " + date1
+    var msg = "Bonjour, j'échange mon tour du " + date1 + " avec celui de mon collègue."
 
   }
 

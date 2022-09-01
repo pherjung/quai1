@@ -14,11 +14,11 @@
       </td>
       <td>
         <strong>Congé en échange</strong>
-          <form onclick="validate('{{ leave.5 }}', 'Échanges congé', '{{ leave.0 }}', '{{ leave.3 }}')" action="confirm_leave/" method="post">
+          <form action="confirm_leave/" method="post">
             {% csrf_token %}
             {{ leave_forms|get_item:leave.5 }}
             <input value="{{ leave.5 }}" name="id" type="hidden">
-            <input value="Valider" name="status" type="submit"></input>
+            <input onclick="validate('{{ leave.6 }}', 'Échanges congé', this)" value="Valider" name="status" type="submit"></input>
           </form>
       </td>
     </tr>
@@ -45,7 +45,7 @@
         <p>{{ shift.4|time:"H:i" }}</p>
       </td>
       <td colspan='3'>
-        <form onclick="validate('{{ shift.8 }}', 'Échange le tour du', '{{ shift.0 }}')" action="confirm_shift/" method="post">
+        <form onclick="validate('{{ shift.8 }}', 'Échange le tour du', this)" action="confirm_shift/" method="post">
           {% csrf_token %}
           {{ shift_forms|get_item:shift.7 }}
           <input value="{{ shift.7 }}" name="id" type="hidden">
