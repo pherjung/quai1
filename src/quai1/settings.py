@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'exchange',
     'inform',
     'calendarManager',
+    'skills',
 ]
 
 MIDDLEWARE = [
