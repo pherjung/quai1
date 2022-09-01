@@ -189,7 +189,7 @@ try:
     depots = Depot.objects.all()
     # First update all calendars
     for who in users:
-        write_data(who)
+        write_data(who, False)
 
     # Then check if there are differences
     for who in users:
