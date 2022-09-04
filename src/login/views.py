@@ -12,9 +12,7 @@ def SignUpView(request):
         form = CustomUserCreationForm(request.POST)
         if form.is_valid():
             user = form.save()
-            depots = form.cleaned_data['depot']
-            for depot in depots:
-                user.depot.add(depot)
+            [user.depot.add(depot) for depot in form.cleaned_data['depot']]
             login(request, user)
             return HttpResponseRedirect(reverse('update'))
     return render(request, template_name, context={'form': form})
