@@ -3,7 +3,7 @@
   {% for week in events %}
   <tr>
     {% for shifts, accepted, validated, swaped, gifted, top_div, bottom_div in week %}
-      <td class="{{ shifts.date|date:"l_d_F_Y" }}" onclick="displayBlock(this, 'calendar')">
+      <td id="{{ shifts.date|date:"Y-m-d" }}"class="{{ shifts.date|date:"l_d_F_Y" }}" onclick="displayBlock(this, 'calendar')">
         <div class="container {{ shifts|yesno:'date,None' }}">
           <div class='row'>
             <div class='col-sm-1'>{{ shifts.date|date:"j" }}</div>

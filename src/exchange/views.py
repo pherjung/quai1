@@ -17,7 +17,7 @@ def save_leave(request):
         try:
             if form.is_valid():
                 cleaned_date = form.cleaned_data['date']
-                form_date = datetime.strptime(cleaned_date, "%A %d %B %Y")
+                form_date = datetime.strptime(cleaned_date, "%Y-%m-%d")
                 give = Shift.objects.get(date=form_date, owner=request.user)
                 Give_leave.objects.create(shift=give)
         except IntegrityError:
@@ -30,7 +30,7 @@ def modify_shift(request):
         form = RequestLeaveForms(request.POST)
         if form.is_valid():
             requested_date = form.cleaned_data['date']
-            form_date = datetime.strptime(requested_date, "%A %d %B %Y")
+            form_date = datetime.strptime(requested_date, "%Y-%m-%d")
             hour_range = start_end_hour(form_date.date(), request.user)
             user_shift = Shift.objects.get(date=form_date,
                                            owner=request.user)

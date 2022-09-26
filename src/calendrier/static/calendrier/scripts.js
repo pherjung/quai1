@@ -120,9 +120,9 @@ function displayBlock(obj, id) {
   var shift = obj.querySelector("#shift");
   var class_div = shift.closest('div').className;
   var shift_name = shift.className;
-  const NOW = new Date();
-  var clicked_date = new Date(full_date);
-  if (['F', 'K', ''].includes(shift_name) || clicked_date <= NOW ) return;
+  var now = new Date();
+  var clicked_date = new Date(obj.id);
+  if (['F', 'K', ''].includes(shift_name) || clicked_date <= now ) return;
   switchDisplay(obj);
   if (class_div === 'give' || class_div === 'helping') {
     exchanges(full_date, '/calendar/helping/');
@@ -160,7 +160,7 @@ function displayRelevantForm(obj) {
     var dates = document.getElementsByName('date');
     // Set date to all forms (ask for a leave or for a swap)
     for (let u = 0; u < dates.length; u++) {
-      dates[u].setAttribute('value', full_date);
+      dates[u].setAttribute('value', obj.id);
     }
   }
 
