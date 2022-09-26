@@ -166,7 +166,7 @@ function displayRelevantForm(obj) {
 
   // Choose right form
   forms = document.getElementsByTagName('form');
-  var reg_leaves = /(C|R)T*/
+  var reg_leaves = /^(C|R)T*/
   if (reg_leaves.test(shift_class)) {
     var form = 'leave_form';
   } else {
