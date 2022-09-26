@@ -12,7 +12,6 @@ from .models import Shift
 def monthly_calendar(request):
     events = []
     datum = get_date(request.GET.get('month', None))
-    today = datetime.now()
     month_days = Calendar(0).monthdatescalendar(datum.year, datum.month)
     shifts = Shift.objects.filter(owner=request.user,
                                   date__range=[month_days[0][0],
