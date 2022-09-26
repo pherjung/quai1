@@ -67,12 +67,10 @@ def monthly_calendar(request):
                     # User can help
                     swap_shift = work.filter(request__date=day,
                                              giver_shift__owner=request.user,
-                                             accepted=None
-                                             ).exclude(request__date__lte=today)
+                                             accepted=None)
                     swap_leave = leaves.filter(request__date=day,
                                                giver_shift__owner=request.user,
-                                               accepted=None
-                                               ).exclude(request__date__lte=today)
+                                               accepted=None)
                     bottom_div = 'swap' if swap_shift or swap_leave else 'default-swap'
                     # Accepted swap offer - shift
                     ok_shift_asker = work.filter(request__date=day,
