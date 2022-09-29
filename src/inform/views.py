@@ -17,7 +17,7 @@ def get_item(dictionary, key):
 
 
 def gifts(request):
-    date = datetime.strptime(json.loads(request.body), '%A %d %B %Y')
+    date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
     gifted_leaves = Give_leave.objects.filter(
         shift__owner=request.user,
         shift__date=date,
@@ -35,7 +35,7 @@ def gifts(request):
 
 
 def wishes(request):
-    date = datetime.strptime(json.loads(request.body), '%A %d %B %Y')
+    date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
     user_wishes = Request_leave_log.objects.filter(
         user=request.user,
         active=True,
@@ -103,7 +103,7 @@ def delete_wish(request):
 
 
 def retrieve_ungiven_leaves(request):
-    date = datetime.strptime(json.loads(request.body), '%A %d %B %Y')
+    date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
     # Recover all the leave the connected user can exchange
     request_leaves = Request_leave.objects.filter(
         giver_shift__date=date,
@@ -165,7 +165,7 @@ def recover_ungiven_shift(request):
     """
     Recover all shifts the connected user can exchange
     """
-    date = datetime.strptime(json.loads(request.body), '%A %d %B %Y')
+    date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
     req = Request_shift.objects.filter(
         giver_shift_id__owner=request.user,
         user_shift__date=date,
@@ -263,9 +263,10 @@ def accept(request):
     return HttpResponseRedirect(reverse('calendar'))
 
 
+# Should be renamed to_confirm_leave
 def to_accept_leave(request):
     """Show accepted leaves"""
-    date = datetime.strptime(json.loads(request.body), '%A %d %B %Y')
+    date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
     accepted_leaves = Request_leave.objects.filter(
         user_shift__owner=request.user,
         user_shift__date=date,
@@ -329,7 +330,7 @@ def confirm_leave(request):
 
 def to_accept_shift(request):
     """Show accepted shifts"""
-    date = datetime.strptime(json.loads(request.body), '%A %d %B %Y')
+    date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
     # Show accepted shifts
     accepted_shifts = Request_shift.objects.filter(
         user_shift__owner=request.user,
@@ -381,7 +382,7 @@ def confirm_shift(request):
 
 
 def helping(request):
-    date = datetime.strptime(json.loads(request.body), '%A %d %B %Y')
+    date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
     # Given leaves
     accepted_leaves = Request_leave.objects.filter(
         giver_shift_id__owner=request.user,
@@ -416,7 +417,7 @@ def helping(request):
 
 
 def summary_received(request):
-    date = datetime.strptime(json.loads(request.body), '%A %d %B %Y')
+    date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
     # Given leaves
     accepted_leaves = Request_leave.objects.filter(
         user_shift__owner=request.user,
