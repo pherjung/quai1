@@ -1,0 +1,20 @@
+{
+        email patrick.hervieux+quai1@pherjung.ch
+        # acme_ca https://acme-staging-v02.api.letsencrypt.org/directory
+}
+
+# 
+# www.quai1.pherjung.ch {
+#     redir https://quai1.pherjung.ch{uri}
+# }
+
+localhost {
+        handle_path /static/* {
+                root * /srv/static
+                file_server
+        }
+        handle {
+                reverse_proxy django:8000
+        }
+        tls internal
+}

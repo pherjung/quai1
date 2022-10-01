@@ -1,0 +1,59 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:bullseye
+    container_name: postgres_db
+    restart: always
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: 'quai1-test'
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: test12345
+    networks:
+      - internal
+  caddy:
+    image: caddy:2.6.1
+    container_name: caddy_https
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443' 
+    volumes:
+      - $PWD/Caddyfile:/etc/caddy/Caddyfile
+      - $PWD/src:/srv
+      - caddy_data:/data
+      - caddy_config:/config
+      - logs:/var/log
+    networks:
+      - web
+      - internal
+  django:
+    build: .
+    command: gunicorn quai1.wsgi --bind 0.0.0.0:8000
+    volumes:
+      - $PWD/src:/srv
+    environment:
+      - POSTGRES_NAME=quai1-test
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=test12345
+    depends_on:
+      - db
+    networks:
+      - internal
+
+volumes:
+  postgres:
+  caddy_data:
+  caddy_config:
+  logs:
+
+networks:
+  web:
+    external: true
+  internal:
+    external: false
+    driver: bridge

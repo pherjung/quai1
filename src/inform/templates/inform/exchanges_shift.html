@@ -1,0 +1,31 @@
+{% if request_shifts %}
+  {% for shift in request_shifts %}
+    <tr id="info" class="info">
+      <td>
+        <strong>Tour</strong>
+        </br>{{ shift.user_shift.shift_name }} - {{ shift.user_shift.depot }}
+      </td>
+      <td>
+        <strong>Horaire</strong>
+        <p>{{ shift.user_shift.start_hour|time:"H:i" }}</p>
+        <p>{{ shift.user_shift.end_hour|time:"H:i" }}</p>
+      </td>
+      <td>
+        <strong>Remarque</strong>
+        {{ shift.note|default_if_none:'' }}
+      </td>
+      {% with know=skills|get_item:shift.request.id %}
+        {% include 'inform/skills.html' %}
+      {% endwith %}
+      <td colspan='3'>
+        <form id="shift" action="exchanges/accept/" method="post">
+          {% csrf_token %}
+          {{ request_shifts_forms|get_item:shift.user_shift }}
+          <input value="{{ shift.user_shift }}" name="id" type="hidden">
+          <input value="Accept" name="status" type="submit"></input>
+          <input value="Decline" name="status" type="submit"></input>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+{% endif %}

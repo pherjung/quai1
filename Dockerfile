@@ -1,0 +1,15 @@
+FROM python:3.10
+
+ENV PYTHONUNBUFFERED 1
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends \
+    postgresql-client \
+  && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /srv
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+COPY ./src/ .
+
+EXPOSE 8000
+CMD ["python", "manage.py", "collectstatic"]
