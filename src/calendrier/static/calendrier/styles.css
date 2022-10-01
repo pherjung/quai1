@@ -165,12 +165,14 @@ body {
 .wish, .helping {background-color: yellow;}
 .give, .received {background-color: lightgreen;}
 
-.none-swap, .swap, .default-swap {
+.default.selected {background-color: lightblue;}
+
+.none-swap, .swap-shift, .swap-leave, .default-swap {
   width: 100%;
   height: 20%;
   border: 1px solid black;
 }
-.swap {background-color: green;}
+.swap-shift, .swap-leave {background-color: green;}
 .default-swap {background-color: lightgrey;}
 
 .table {

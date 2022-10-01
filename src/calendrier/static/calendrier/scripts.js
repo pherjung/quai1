@@ -62,7 +62,17 @@ function printForms(obj) {
   displayRelevantForm(obj);
 }
 
+function toggleSelected(obj) {
+  var div = obj.querySelector('#main');
+  if (div.className === 'default') {
+      div.className += ' selected'
+  } else {
+      div.className = 'default'
+  }
+}
+
 function switchDisplay(obj) {
+  //toggleSelected(obj);
   var element = document.getElementById('xmark');
   var forms = document.getElementById('box');
   if (element.className === 'xmark') {
@@ -100,14 +110,17 @@ function exchanges(date, url) {
     success: function(data){
       index.after("<tr id='info' class='info'></tr>");
       $('#info').last().replaceWith(data);
-      if (url === '/calendar/exchanges') {
-        $('#dates').datepicker({
-          weekStart: 1,
-          multidate: true,
-          format: 'dd/mm/yyyy',
-          toggleActive: true
-        });
-        toggle_datepicker();
+      if (url === '/calendar/exchanges_leave') {
+        cal_forms = $('.form-control');
+        for (let a = 0; a < cal_forms.length; a++) {
+          $(cal_forms[a]).datepicker({
+            weekStart: 1,
+            multidate: true,
+            format: 'dd/mm/yyyy',
+            toggleActive: true
+          });
+          toggle_datepicker(cal_forms[a].closest('td').querySelector('#id_accept_decline_date'));
+        }
       }
     }
   })
@@ -138,8 +151,11 @@ function displayBlock(obj, id) {
   if (class_div === 'wish') {
     exchanges(full_date, '/calendar/wishes/');
   }
-  if (swap.className === 'swap') {
-    exchanges(full_date, '/calendar/exchanges');
+  if (swap.className === 'swap-shift') {
+    exchanges(full_date, '/calendar/exchanges_shift');
+  }
+  if (swap.className === 'swap-leave') {
+    exchanges(full_date, '/calendar/exchanges_leave');
   }
 
   var validate = shift.closest('td').querySelector('#accepted');
@@ -189,15 +205,15 @@ function displayRelevantForm(obj) {
 
 }
 
-function toggle_datepicker() {
-  var dates = $('#id_accept_decline_date').val()
+function toggle_datepicker(form) {
+  var dates = form.value
   var attr = (dates === 'default') ? 'dates' : 'dates-hidden'
-  $("input[name='datepicker']").attr('id', attr);
+  form.closest('td').querySelector("input[name='datepicker']").id = attr;
 }
 
 function start_now(name) {
   if (document.querySelector('#id_'+name).checked == true) {
-    document.getElementById(name).style.display = "";
+    document.getElementById(name).style.display = "block";
 
   } else {
     document.getElementById(name).style.display = "none";

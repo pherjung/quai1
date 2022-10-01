@@ -12,6 +12,7 @@ from .rest_time import start_end_hour
 
 
 def save_leave(request):
+    "Gift a leave"
     if request.method == 'POST':
         form = LeaveForms(request.POST)
         try:
@@ -26,6 +27,7 @@ def save_leave(request):
 
 
 def modify_shift(request):
+    "Ask for a leave or to change the shift"
     if request.method == 'POST':
         form = RequestLeaveForms(request.POST)
         if form.is_valid():

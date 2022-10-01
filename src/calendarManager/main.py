@@ -1,10 +1,11 @@
 import sys
 import os
 from datetime import datetime, timedelta
+from threading import Thread
+import re
 import django
 import vobject
 import requests
-import re
 
 sys.path.append('./../../quai1')
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'quai1.settings')
@@ -189,7 +190,8 @@ try:
     depots = Depot.objects.all()
     # First update all calendars
     for who in users:
-        write_data(who, False)
+        thread = Thread(target=write_data, args=(who, True))
+        thread.start()
 
     # Then check if there are differences
     for who in users:

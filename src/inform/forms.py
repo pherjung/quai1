@@ -1,4 +1,6 @@
 from django import forms
+from calendrier.models import Shift
+from exchange.models import Request_leave
 
 
 class AcceptDeclineDateForm(forms.Form):
@@ -22,7 +24,7 @@ class AcceptDeclineDateForm(forms.Form):
                                             choices=[],
                                             widget=forms.Select(
                                                 attrs={'onchange':
-                                                       'toggle_datepicker()'}
+                                                       'toggle_datepicker(this)'}
                                             ))
     datepicker = forms.CharField(label="",
                                  required=False,
@@ -52,7 +54,9 @@ class AcceptDeclineForm(forms.Form):
     shift = forms.CharField(label="",
                             widget=forms.HiddenInput())
 
+
 class ValidateForm(forms.Form):
+    """Validated shift or leave"""
     def __init__(self, *args, **kwargs):
         self.request_leave = kwargs.pop('request_leave')
         self.exchange = kwargs.pop('exchange')
@@ -73,7 +77,15 @@ class ValidateLeaveForm(forms.Form):
         self.dates = kwargs.pop('dates')
         self.choices = []
         for i in self.dates:
-            self.choices.append((i, i))
+            if not isinstance(i, Shift):
+                user = Request_leave.objects.get(
+                    id=self.request_leave).giver_shift.owner
+                a = Shift.objects.get(date=i, owner=user)
+            else:
+                a = i
+            depot = a.depot.name if a.depot else '-'
+            data = f"{a.date}, {depot}, {a.shift_name}"
+            self.choices.append((a.date, data))
         super().__init__(*args, **kwargs)
         self.fields['request_leave'].initial = self.request_leave
         self.fields['return_date'].choices = self.choices

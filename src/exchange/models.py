@@ -53,11 +53,8 @@ class Request_leave(models.Model):
     note = models.TextField(null=True)
     accepted = models.BooleanField(null=True)
     validated = models.BooleanField()
-    wished_dates = ArrayField(
-        models.DateField(null=True,
-                         blank=True),
-        null=True,
-        size=None)
+    wished_dates = models.ManyToManyField(Shift,
+                                          related_name='wished_dates')
     given_shift = models.ForeignKey(Shift,
                                     null=True,
                                     on_delete=models.DO_NOTHING)

@@ -3,23 +3,26 @@
     <tr id="info" class="info">
       <td>
         <strong>Date</strong>
-        <p>{{ leave.0|date:"l d.m.y" }}</p>
+        <p>{{ leave.user_shift.date|date:"l d.m.y" }}</p>
       </td>
       <td>
         <strong>Collègue</strong>
         <p>
-          {{ leave.1 }}</br>
-          {{ leave.2 }}
+          {{ leave.giver_shift.owner.first_name }}</br>
+          {{ leave.giver_shift.owner.last_name }}
         </p>
       </td>
-      <td>
-        <strong>Congé en échange</strong>
+      <td colspan="3">
+        <strong>Je travaille en échange</strong>
           <form action="confirm_leave/" method="post">
             {% csrf_token %}
-            {{ leave_forms|get_item:leave.5 }}
-            <input value="{{ leave.5 }}" name="id" type="hidden">
-            <input onclick="validate('{{ leave.6 }}', 'Échanges congé', this)" value="Valider" name="status" type="submit"></input>
+            {{ leave_forms|get_item:leave.id }}
+            <input value="{{ leave.id }}" name="id" type="hidden">
+            <input onclick="validate('{{ leave.giver_shift.owner.email }}', 'Échanges congé', this)" value="Valider" name="status" type="submit"></input>
           </form>
+      </td>
+      <td>
+        <a href="https://leaprint.sbb.ch" target="_blank">Vérifier la comptabilité</a>
       </td>
     </tr>
   {% endfor %}

@@ -35,7 +35,7 @@ def write_legal_leaves(user, log_id, user_shift):
     """
     gifts, available_leaves = search_leaves(user, log_id)
     # Exclude unchangeable leaves
-    to_remove = exclude_illegal(user_shift, available_leaves)
+    to_remove = exclude_illegal(user, available_leaves)
     Request_leave.objects.filter(giver_shift_id__in=to_remove).delete()
     [available_leaves.remove(illegal) for illegal in to_remove]
     # Save shifts
@@ -121,17 +121,26 @@ def search_shifts(user, form, form_date, switch):
     return query
 
 
-def exclude_illegal(user_shift, shifts):
+def exclude_illegal(user, shifts, dates=False, me=False):
     """
-    Keep only legal shifts
-    user_shift->Shift object
+    Return shifts to be removed
+    user->CustomUser
     shifts->QuerySet
+    dates->Boolean. Set True if shifts has various dates
+    me->Boolean. Set True if asker give a leave back
     return only legal shifts
     """
     remove = set()
+    if not dates and shifts:
+        user_shift = Shift.objects.get(owner=user, date=shifts[0].date)
     for tour in list(shifts):
         # Check if my shift is legal for tour.owner
-        time_range = start_end_hour(user_shift.date, tour.owner.username)
+        owner = user if me else tour.owner.username
+        if dates:
+            user_shift = Shift.objects.get(date=tour.date,
+                                           owner=user)
+
+        time_range = start_end_hour(tour.date, owner)
         if user_shift.start_hour and user_shift.start_hour < time_range['start_hour']:
             remove.add(tour)
         if user_shift.end_hour and user_shift.end_hour > time_range['end_hour']:
@@ -148,8 +157,8 @@ def write_legal_shifts(user_shift, shifts, note, log):
     note->str
     log->Request_shift_log object
     """
+    to_remove = exclude_illegal(user_shift.owner, shifts)
     users_shifts = list(shifts)
-    to_remove = exclude_illegal(user_shift, shifts)
     Request_shift.objects.filter(giver_shift_id__in=to_remove).delete()
     [users_shifts.remove(illegal) for illegal in to_remove]
     shift_it = 0
