@@ -7,7 +7,8 @@ import django
 import vobject
 import requests
 
-sys.path.append('./../../quai1')
+QUAI1 = os.path.join(__file__, os.pardir, os.pardir)
+sys.path.append(os.path.abspath(QUAI1))
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'quai1.settings')
 django.setup()
 
@@ -185,16 +186,17 @@ def apply(user):
     update_leave(user, leaves_log)
 
 
-try:
-    users = CustomUser.objects.all()
-    depots = Depot.objects.all()
-    # First update all calendars
-    for who in users:
-        thread = Thread(target=write_data, args=(who, True))
-        thread.start()
+if __name__ == '__main__':
+    try:
+        users = CustomUser.objects.all()
+        depots = Depot.objects.all()
+        # First update all calendars
+        for who in users:
+            thread = Thread(target=write_data, args=(who, True))
+            thread.start()
 
-    # Then check if there are differences
-    for who in users:
-        apply(who)
-except OperationalError:
-    pass
+        # Then check if there are differences
+        for who in users:
+            apply(who)
+    except OperationalError:
+        pass
