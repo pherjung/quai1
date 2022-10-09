@@ -78,14 +78,15 @@ body {
 
 @media screen and (min-width: 600px) {
   .parent {
-    width: 960px;
+    width: 985px;
     margin: auto;
   }
 
   .calendar {
-    width: 940px;
+    width: 800px;
     margin-top: 10px;
     margin-bottom: 10px;
+    margin-left: 45px;
   }
 
   .info.hidden {
@@ -115,14 +116,14 @@ body {
   position: sticky;
   top: 0;
   padding-top: 10px;
-  margin-left: 25%;
-  width: 940px;
+  width: 805px;
+  margin: auto;
 }
 
 .calendar td {
   vertical-align: top;
   width: 100px;
-  height: 100px;
+  height: 150px;
 }
 
 .calendar p {margin: auto;}
@@ -130,13 +131,16 @@ body {
 .month {
   position: absolute;
   margin-top: 10px;
-  left: 22%;
   font-size: 25px;
-  writing-mode: sideways-lr;
+  writing-mode: vertical-lr;
+  transform: rotate(180deg);
+  width: 40px;
+  height: max-content;
 }
 
 .date {
-  height: 30%;
+  padding-top: 5%;
+  padding-bottom: 5%;
   background-color: grey;
   border: 1px solid black;
 }
@@ -156,10 +160,9 @@ body {
 
 
 .default, .wish, .received, .give, .helping {
-  width: 100%;
-  height: 100%;
+  height: 55%;
   border: 1px solid black;
-  padding-top: 15px;
+  padding-top: 5px;
   text-align: center;
 }
 .wish, .helping {background-color: yellow;}
@@ -168,7 +171,6 @@ body {
 .default.selected {background-color: lightblue;}
 
 .none-swap, .swap-shift, .swap-leave, .default-swap {
-  width: 100%;
   height: 20%;
   border: 1px solid black;
 }
@@ -186,3 +188,7 @@ body {
 
 #dates-hidden {display: none;}
 #dates {display: flex;}
+
+#button {
+  padding-bottom: 10px;
+}
