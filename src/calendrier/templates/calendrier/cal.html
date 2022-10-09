@@ -25,7 +25,9 @@
           </div>
         </div>
         <div id="main" class="{{ top_div }}">
-          <p id='shift' class="{{ shifts.shift_name }}">{{ shifts.shift_name|truncatechars:5 }}</p>
+          <strong>
+            <p id='shift' class="{{ shifts.shift_name }}">{{ shifts.shift_name|truncatechars:5 }}</p>
+          </strong>
           <p>{{ shifts.start_hour.time|default_if_none:"" }}</p>
           <p>{{ shifts.end_hour.time|default_if_none:"" }}</p>
         </div>
