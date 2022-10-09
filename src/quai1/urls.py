@@ -16,6 +16,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from django.contrib.auth import views as auth_views
+from quai1 import views as quai1
 from calendrier import views
 from calendarManager import views as cal
 
@@ -28,5 +29,6 @@ urlpatterns = [
     path('calendar/', include('exchange.urls')),
     path('calendar/', include('inform.urls')),
     path('calendar/calendar', views.values, name='value'),
+    path('info/', quai1.info, name='info'),
     path('update/', cal.save_calendar, name='update'),
 ]

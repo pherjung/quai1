@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'bulk_update_or_create',
+    'quai1',
     'calendrier',
     'login',
     'exchange',

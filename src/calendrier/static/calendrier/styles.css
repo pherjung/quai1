@@ -33,6 +33,12 @@ body {
   display: none;
 }
 
+#info {
+  margin-top: 10px;
+  margin-left: 20%;
+  margin-right: 20%;
+}
+
 .box {display: none;}
 .xmark {display: none;}
 .xmark a.icon {color: black;}
