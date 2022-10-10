@@ -43,7 +43,7 @@
     "model": "skills.Route",
     "pk": "6",
     "fields": {
-      "name": "111",
+      "name": "111/a",
       "full_name": "Genève Aéroport - Coppet - Nyon - Allaman"
     }
   },
@@ -51,7 +51,7 @@
     "model": "skills.Route",
     "pk": "7",
     "fields": {
-      "name": "111/a",
+      "name": "111/b",
       "full_name": "Allaman - Lausanne"
     }
   },
@@ -59,7 +59,7 @@
     "model": "skills.Route",
     "pk": "8",
     "fields": {
-      "name": "121",
+      "name": "121/a",
       "full_name": "Lausanne - La Conversion - Palézieux"
     }
   },
@@ -67,7 +67,7 @@
     "model": "skills.Route",
     "pk": "9",
     "fields": {
-      "name": "121",
+      "name": "121/b",
       "full_name": "Palézieux - Bümpliz Süd - Bern/Holligen Laupen - Flamatt"
     }
   },
@@ -115,7 +115,7 @@
     "model": "skills.Route",
     "pk": "15",
     "fields": {
-      "name": "201",
+      "name": "201/a",
       "full_name": "Lausanne - Cossonay-P. - Vallorbe"
     }
   },
@@ -123,7 +123,7 @@
     "model": "skills.Route",
     "pk": "16",
     "fields": {
-      "name": "201/a",
+      "name": "201/b",
       "full_name": "Vallorbe - Frasne"
     }
   },
@@ -155,7 +155,7 @@
     "model": "skills.Route",
     "pk": "20",
     "fields": {
-      "name": "221",
+      "name": "221/a",
       "full_name": "Sion - Brig"
     }
   },
@@ -163,7 +163,7 @@
     "model": "skills.Route",
     "pk": "21",
     "fields": {
-      "name": "221/a",
+      "name": "221/b",
       "full_name": "Brig - Simplon-Tunnel - Domodossola"
     }
   },
@@ -211,7 +211,7 @@
     "model": "skills.Route",
     "pk": "27",
     "fields": {
-      "name": "252",
+      "name": "252/a",
       "full_name": "Kerzers - Lyss - Büren a.A."
     }
   },
@@ -275,7 +275,7 @@
     "model": "skills.Route",
     "pk": "35",
     "fields": {
-      "name": "301",
+      "name": "301/a",
       "full_name": "Lausanne - Grandson"
     }
   },
@@ -283,7 +283,7 @@
     "model": "skills.Route",
     "pk": "36",
     "fields": {
-      "name": "301",
+      "name": "301/b",
       "full_name": "Grandson - Tüscherz - Biel/Bienne"
     }
   },
