@@ -67,6 +67,7 @@ def write_data(user, past):
     """
     request = lang(user.url)
     request.encoding = request.apparent_encoding
+    depots = Depot.objects.all()
     cal = vobject.readOne(request.text)
     events = cal.getSortedChildren()
     regex = re.compile(r"Dépôt\s+:\s(\D+)\n")
@@ -189,7 +190,6 @@ def apply(user):
 if __name__ == '__main__':
     try:
         users = CustomUser.objects.all()
-        depots = Depot.objects.all()
         # First update all calendars
         for who in users:
             thread = Thread(target=write_data, args=(who, True))
