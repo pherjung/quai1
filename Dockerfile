@@ -13,3 +13,6 @@ COPY ./src/ .
 
 EXPOSE 8000
 CMD ["python", "manage.py", "collectstatic"]
+cmd ["python", "manage.py", "makemigration"]
+cmd ["python", "manage.py", "migrate"]
+cmd ["python", "manage.py", "loaddata", "routes.json", "vehicles.json", "depots.json"]
