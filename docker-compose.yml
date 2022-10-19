@@ -17,9 +17,9 @@ services:
     secrets:
       - pgsql_password
     environment:
-      POSTGRES_DB: 'quai1-test'
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD_FILE: /run/secrets/pgsql_password
+      - POSTGRES_DB
+      - POSTGRES_USER
+      - POSTGRES_PASSWORD_FILE=/run/secrets/pgsql_password
     networks:
       - internal
   caddy:
@@ -30,7 +30,7 @@ services:
       - '80:80'
       - '443:443' 
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile
+      - ./${CADDY_FILE}:/etc/caddy/Caddyfile
       - ./src:/srv
       - caddy_data:/data
       - caddy_config:/config
@@ -42,9 +42,11 @@ services:
     container_name: django
     restart: always
     environment:
-      - 'POSTGRES_DB=quai1-test'
-      - 'POSTGRES_USER=admin'
-      - 'POSTGRES_HOST=db'
+      - POSTGRES_DB
+      - POSTGRES_USER
+      - POSTGRES_HOST
+      - DEBUG
+      - ALLOWED_HOSTS
     secrets:
       - django_password
       - pgsql_password
