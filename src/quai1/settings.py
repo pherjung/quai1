@@ -13,6 +13,16 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/4.0/ref/settings/
 """
 
+
+def get_secret(key):
+    'return secret'
+    file_name = f"/run/secrets/{key}"
+    if os.path.isfile(file_name):
+        with open(file_name, 'r', encoding='utf8') as f:
+            secret = f.read()
+            return secret.splitlines()[0]
+
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
