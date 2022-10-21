@@ -133,6 +133,7 @@ USE_TZ = False
 # https://docs.djangoproject.com/en/4.0/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = '/srv/static/'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.0/ref/settings/#default-auto-field
@@ -146,3 +147,8 @@ LOGIN_REDIRECT_URL = 'calendar'
 LOGOUT_REDIRECT_URL = 'home'
 
 AUTH_USER_MODEL = 'login.CustomUser'
+SECURE_SSL_HOST = True
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+CSRF_TRUSTED_ORIGIN = [os.getenv('CSRF_TRUSTED_ORIGIN')]
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

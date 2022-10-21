@@ -47,6 +47,7 @@ services:
       - POSTGRES_HOST
       - DEBUG
       - ALLOWED_HOSTS
+      - CSRF_TRUSTED_ORIGIN
     secrets:
       - django_password
       - pgsql_password
