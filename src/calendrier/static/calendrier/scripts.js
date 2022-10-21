@@ -254,11 +254,11 @@ function validate(cc, subject, obj) {
   if (subject === 'Échanges congé') {
     var date2 = obj.closest('tr').querySelector('select').value
     var subj = subject + " " + date1 + " - " + date2
-    var msg = "Bonjour, j'échange avec " + cc + " mon tour du " + date1 + " en échange de mon congé du " + date2 + "."
+    var msg = "Bonjour, j'échange avec " + cc + " mon tour du " + date1 + " en échange de mon congé du " + date2;
 
   } else {
     var subj = subject + " " + date1
-    var msg = "Bonjour, j'échange avec " + cc " mon tour du " + date1 + "."
+    var msg = "Bonjour, j'échange avec " + cc + " mou tour du " + date1;
 
   }
 
