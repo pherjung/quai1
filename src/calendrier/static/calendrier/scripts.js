@@ -14,6 +14,7 @@ function getCookie(name) {
 }
 
 function next_month(){
+  $('button').attr('disabled', 'disabled');
   const csrftoken = getCookie('csrftoken');
   var next = $('table').last();
   $.ajax({
@@ -26,6 +27,9 @@ function next_month(){
       $('.calendar').last().html(data);
     }
   });
+  setTimeout(function() {
+    $('button').removeAttr('disabled');
+  }, 2000);
   return false;
 }
 
