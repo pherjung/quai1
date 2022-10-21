@@ -262,6 +262,7 @@ function validate(cc, subject, obj) {
 
   }
 
-  window.location.href = "mailto:" + to + "?cc=" + cc + "&subject=" + subj + "&body=" + msg;
+  mail = "mailto:" + to + "?cc=" + cc + "&subject=" + subj + "&body=" + msg;
+  setTimeout(function(){document.location.href = mail;},250);
 
 }
