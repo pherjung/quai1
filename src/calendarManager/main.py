@@ -32,19 +32,26 @@ def lang(url_raw):
     return request
 
 
-def write_missing_data(today, user):
+def write_missing_data(today, shifts, user):
     """
     Insert missing shift with default values
     today->datetime.datetime
+    shifts->list of Shift
     user->login.models.CustomUser
     """
-    shifts = Shift.objects.filter(date__gte=today, owner=user
-                                  ).values_list('date').order_by('date')
+    today += timedelta(days=1)
+
+    def date(value):
+        return value.date
+    shifts.sort(key=date)
+    dates = [shift.date for shift in shifts]
+    dates = list(dict.fromkeys(dates))
     # Find missing dates
     missing_dates = []
-    for date in shifts:
+    for date in dates:
         while True:
-            if today.date() != date[0]:
+            shift_date = datetime.strptime(date, '%Y-%m-%d')
+            if today.date() != shift_date.date():
                 missing_dates.append(today.date())
                 today += timedelta(days=1)
             else:
@@ -52,11 +59,11 @@ def write_missing_data(today, user):
         today += timedelta(days=1)
 
     # Fill the gap
-    if missing_dates:
-        missed_shifts = (
-            Shift(shift_name='200', start_hour=None, end_hour=None,
-                  owner=user, date=f'{i}') for i in missing_dates)
-        Shift.objects.bulk_create(missed_shifts, len(missing_dates))
+    missed_shifts = [
+        Shift(shift_name='200', start_hour=None, end_hour=None,
+              owner=user, date=f'{i}') for i in missing_dates
+    ]
+    return missed_shifts
 
 
 def write_data(user, past):
@@ -110,13 +117,12 @@ def write_data(user, past):
                     batch.append(Shift(**values))
                     start += timedelta(1)
 
-    Shift.objects.bulk_update_or_create(batch,
-                                        ['shift_name',
-                                         'depot',
-                                         'start_hour',
-                                         'end_hour'],
-                                        match_field=['date', 'owner'])
-    write_missing_data(date, user)
+    batch.extend(write_missing_data(date, batch, user))
+    Shift.objects.bulk_update_or_create(
+        batch,
+        ['shift_name', 'depot', 'start_hour', 'end_hour'],
+        match_field=['date', 'owner']
+    )
 
 
 def update_shifts(user, request_shift_logs):
