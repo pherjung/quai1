@@ -1,7 +1,7 @@
 import sys
 import os
 from datetime import datetime, timedelta
-from threading import Thread
+import concurrent.futures
 import re
 import django
 import vobject
@@ -197,12 +197,10 @@ if __name__ == '__main__':
     try:
         users = CustomUser.objects.all()
         # First update all calendars
-        for who in users:
-            thread = Thread(target=write_data, args=(who, True))
-            thread.start()
+        with concurrent.futures.ThreadPoolExecutor() as executor:
+            executor.map(write_data, users, [True]*len(users))
 
         # Then check if there are differences
-        for who in users:
-            apply(who)
+        map(apply, users)
     except OperationalError:
         pass
