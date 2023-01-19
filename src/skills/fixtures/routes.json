@@ -28,7 +28,7 @@
     "pk": "4",
     "fields": {
       "name": "102b",
-      "full_name": "Genève - Annemasse"
+      "full_name": "Genève - Annemasse (SFN partiel)"
     }
   },
   {
@@ -36,7 +36,7 @@
     "pk": "5",
     "fields": {
       "name": "102c",
-      "full_name": "Annemasse"
+      "full_name": "Annemasse (SFN complet)"
     }
   },
   {
