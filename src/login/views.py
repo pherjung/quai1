@@ -1,5 +1,6 @@
 from django.urls import reverse
-from django.http import HttpResponseRedirect
+from django.http import HttpResponseRedirect, FileResponse
+import os
 from django.contrib.auth import login
 from django.shortcuts import render
 from .forms import CustomUserCreationForm
@@ -16,3 +17,8 @@ def SignUpView(request):
             login(request, user)
             return HttpResponseRedirect(reverse('update'))
     return render(request, template_name, context={'form': form})
+
+
+def url_file(request):
+    file = os.path.join('static', 'login', 'url_sopre_fr.pdf')
+    return FileResponse(open(file, 'rb'))
