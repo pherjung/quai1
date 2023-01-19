@@ -33,58 +33,34 @@ body {
   display: none;
 }
 
+#info {
+  margin-top: 10px;
+  margin-left: 20%;
+  margin-right: 20%;
+}
+
 .box {display: none;}
 .xmark {display: none;}
 .xmark a.icon {color: black;}
 
+#start, #end, #all {display: none;}
 #wish_label {text-align: left;}
 
 @media screen and (max-width: 600px) {
-  .topnav a:not(:first-child) {display: none;}
-  .topnav a.icon {
-    float: right;
-    display: block;
-    padding: 16px;
-  }
-
-  .topnav.responsive {position: relative;}
-  .topnav.responsive a.icon {
-    position: absolute;
-    right: 0;
-    top: 0;
-    padding: 16px;
-  }
-  .topnav.responsive a {
-    float: none;
-    display: block;
-    text-align: left;
-  }
-
-  .calendar {
-    width: 95%;
-  }
-
-  .calendar.responsive {
-    display: none;
-  }
-
-  .box.responsive {
-    display: flex;
-    justify-content: center;
-    align-items: baseline;
-  }
+  body {display: none}
 }
 
 @media screen and (min-width: 600px) {
   .parent {
-    width: 960px;
+    width: 985px;
     margin: auto;
   }
 
   .calendar {
-    width: 940px;
+    width: 800px;
     margin-top: 10px;
     margin-bottom: 10px;
+    margin-left: 45px;
   }
 
   .info.hidden {
@@ -114,14 +90,14 @@ body {
   position: sticky;
   top: 0;
   padding-top: 10px;
-  margin-left: 25%;
-  width: 940px;
+  width: 805px;
+  margin: auto;
 }
 
 .calendar td {
   vertical-align: top;
-  width: 110px;
-  height: 100px;
+  width: 100px;
+  height: 150px;
 }
 
 .calendar p {margin: auto;}
@@ -129,14 +105,16 @@ body {
 .month {
   position: absolute;
   margin-top: 10px;
-  left: 22%;
   font-size: 25px;
-  writing-mode: sideways-lr;
+  writing-mode: vertical-lr;
+  transform: rotate(180deg);
+  width: 40px;
+  height: max-content;
 }
 
 .date {
-  display: block ruby;
-  width: 100%;
+  padding-top: 5%;
+  padding-bottom: 5%;
   background-color: grey;
   border: 1px solid black;
 }
@@ -144,7 +122,7 @@ body {
   text-align: left;
   padding-top: 10px;
   padding-bottom: 5px;
-  padding-left: 5px;
+  padding-left: 15px;
 }
 
 #red, #green {
@@ -156,31 +134,22 @@ body {
 
 
 .default, .wish, .received, .give, .helping {
-  width: 100%;
-  height: 60%;
+  height: 55%;
   border: 1px solid black;
-  padding-top: 15px;
+  padding-top: 5px;
   text-align: center;
 }
 .wish, .helping {background-color: yellow;}
 .give, .received {background-color: lightgreen;}
 
-.none-swap, .swap, .default-swap {
-  width: 100%;
+.default.selected {background-color: lightblue;}
+
+.none-swap, .swap-shift, .swap-leave, .default-swap {
   height: 20%;
   border: 1px solid black;
 }
-.swap {background-color: green;}
+.swap-shift, .swap-leave {background-color: green;}
 .default-swap {background-color: lightgrey;}
-
-button {
-  position: relative;
-  text-align: center;
-  display: block;
-  width: 100px;
-  margin: auto;
-}
-
 
 .table {
   margin: auto;
@@ -189,4 +158,11 @@ button {
 
 .td-bottom td {
   border-bottom: 1px solid #ddd;
+}
+
+#dates-hidden {display: none;}
+#dates {display: flex;}
+
+#button {
+  padding-bottom: 10px;
 }

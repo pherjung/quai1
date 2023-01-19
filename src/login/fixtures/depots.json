@@ -4,7 +4,9 @@
     "pk": "1",
     "fields": {
       "name": "Genève",
-      "region": "Ouest"
+      "region": "Ouest",
+      "route": [1, 3, 6, 7, 8, 9, 10, 11, 12, 18, 19, 20, 35, 36, 37, 40],
+      "vehicle": [24, 27, 30, 33, 34, 47, 52]
     }
   },
   {
@@ -12,7 +14,9 @@
     "pk": "2",
     "fields": {
       "name": "Lausanne",
-      "region": "Ouest"
+      "region": "Ouest",
+      "route": [3, 6, 7, 8, 9, 10, 11, 12, 15, 18, 19, 20, 23, 25, 26, 28, 35, 36, 37, 38, 41],
+      "vehicle": [24, 27, 30, 33, 43, 47]
     }
   },
   {
@@ -20,7 +24,9 @@
     "pk": "3",
     "fields": {
       "name": "Vallorbe",
-      "region": "Ouest"
+      "region": "Ouest",
+      "route": [7, 8, 15, 18, 19],
+      "vehicle": [30, 33]
     }
   },
   {
@@ -28,7 +34,9 @@
     "pk": "4",
     "fields": {
       "name": "Payerne",
-      "region": "Ouest"
+      "region": "Ouest",
+      "route": [7, 8, 15, 18, 19, 26, 27, 29],
+      "vehicle": [30, 33, 43]
     }
   },
   {
@@ -36,44 +44,14 @@
     "pk": "5",
     "fields": {
       "name": "St-Maurice",
-      "region": "Ouest"
+      "region": "Ouest",
+      "route": [4, 6, 7, 8, 15, 18, 19, 20, 21, 24, 25],
+      "vehicle": [24, 30, 33, 43, 47]
     }
   },
   {
     "model": "login.Depot",
     "pk": "6",
-    "fields": {
-      "name": "Biel/Bienne",
-      "region": "Ouest"
-    }
-  },
-  {
-    "model": "login.Depot",
-    "pk": "7",
-    "fields": {
-      "name": "Neuchâtel",
-      "region": "Ouest"
-    }
-  },
-  {
-    "model": "login.Depot",
-    "pk": "8",
-    "fields": {
-      "name": "Delémont",
-      "region": "Ouest"
-    }
-  },
-  {
-    "model": "login.Depot",
-    "pk": "9",
-    "fields": {
-      "name": "Bern",
-      "region": "Ouest"
-    }
-  },
-  {
-    "model": "login.Depot",
-    "pk": "10",
     "fields": {
       "name": "Misc"
     }

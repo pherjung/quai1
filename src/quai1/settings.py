@@ -1,3 +1,6 @@
+import os
+from pathlib import Path
+
 """
 Django settings for quai1 project.
 
@@ -10,22 +13,26 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/4.0/ref/settings/
 """
 
-from pathlib import Path
+
+def get_secret(key):
+    'return secret'
+    file_name = f"/run/secrets/{key}"
+    if os.path.isfile(file_name):
+        with open(file_name, 'r', encoding='utf8') as f:
+            secret = f.read()
+            return secret.splitlines()[0]
+
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+SECRET_KEY = get_secret('django_password')
 
+DEBUG = os.getenv('DEBUG')
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.0/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-5n22!bhk!8mij8d-!-*@9poc82dq@a$^!bk_rdoihtnc-9f!z('
-
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [os.getenv('ALLOWED_HOSTS')]
 
 
 # Application definition
@@ -38,11 +45,13 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'bulk_update_or_create',
+    'quai1',
     'calendrier',
     'login',
     'exchange',
     'inform',
     'calendarManager',
+    'skills',
 ]
 
 MIDDLEWARE = [
@@ -81,8 +90,12 @@ WSGI_APPLICATION = 'quai1.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql_psycopg2',
+        'NAME': os.getenv('POSTGRES_DB'),
+        'USER': os.getenv('POSTGRES_USER'),
+        'PASSWORD': get_secret('pgsql_password'),
+        'HOST': os.getenv('POSTGRES_HOST'),
+        'PORT': '',
     }
 }
 
@@ -109,7 +122,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/4.0/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'fr-ch'
 
 USE_I18N = True
 
@@ -120,6 +133,7 @@ USE_TZ = False
 # https://docs.djangoproject.com/en/4.0/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = '/srv/static/'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.0/ref/settings/#default-auto-field
@@ -133,3 +147,8 @@ LOGIN_REDIRECT_URL = 'calendar'
 LOGOUT_REDIRECT_URL = 'home'
 
 AUTH_USER_MODEL = 'login.CustomUser'
+SECURE_SSL_HOST = True
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+CSRF_TRUSTED_ORIGIN = [os.getenv('CSRF_TRUSTED_ORIGIN')]
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

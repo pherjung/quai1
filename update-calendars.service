@@ -1,0 +1,13 @@
+[Unit]
+Description=Update each calendar
+After=docker.service
+Requires=docker.service
+Wants=update-calendars.timer
+
+[Service]
+ExecStart=/bin/docker exec django python calendarManager/main.py
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

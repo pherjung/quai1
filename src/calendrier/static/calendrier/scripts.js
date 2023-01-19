@@ -14,6 +14,7 @@ function getCookie(name) {
 }
 
 function next_month(){
+  $('button').attr('disabled', 'disabled');
   const csrftoken = getCookie('csrftoken');
   var next = $('table').last();
   $.ajax({
@@ -26,6 +27,9 @@ function next_month(){
       $('.calendar').last().html(data);
     }
   });
+  setTimeout(function() {
+    $('button').removeAttr('disabled');
+  }, 2000);
   return false;
 }
 
@@ -62,7 +66,17 @@ function printForms(obj) {
   displayRelevantForm(obj);
 }
 
+function toggleSelected(obj) {
+  var div = obj.querySelector('#main');
+  if (div.className === 'default') {
+      div.className += ' selected'
+  } else {
+      div.className = 'default'
+  }
+}
+
 function switchDisplay(obj) {
+  //toggleSelected(obj);
   var element = document.getElementById('xmark');
   var forms = document.getElementById('box');
   if (element.className === 'xmark') {
@@ -100,6 +114,18 @@ function exchanges(date, url) {
     success: function(data){
       index.after("<tr id='info' class='info'></tr>");
       $('#info').last().replaceWith(data);
+      if (url === '/calendar/exchanges_leave') {
+        cal_forms = $('.form-control');
+        for (let a = 0; a < cal_forms.length; a++) {
+          $(cal_forms[a]).datepicker({
+            weekStart: 1,
+            multidate: true,
+            format: 'dd/mm/yyyy',
+            toggleActive: true
+          });
+          toggle_datepicker(cal_forms[a].closest('td').querySelector('#id_accept_decline_date'));
+        }
+      }
     }
   })
   return false;
@@ -107,13 +133,13 @@ function exchanges(date, url) {
 }
 
 function displayBlock(obj, id) {
-  var full_date = obj.className.replace(/_/g, ' ');
+  var full_date = obj.id
   var shift = obj.querySelector("#shift");
   var class_div = shift.closest('div').className;
   var shift_name = shift.className;
-  const NOW = new Date();
+  var now = new Date();
   var clicked_date = new Date(full_date);
-  if (['F', 'K'].includes(shift_name) || clicked_date <= NOW) return;
+  if (['F', 'K', ''].includes(shift_name) || clicked_date <= now ) return;
   switchDisplay(obj);
   if (class_div === 'give' || class_div === 'helping') {
     exchanges(full_date, '/calendar/helping/');
@@ -129,11 +155,14 @@ function displayBlock(obj, id) {
   if (class_div === 'wish') {
     exchanges(full_date, '/calendar/wishes/');
   }
-  if (swap.className === 'swap') {
-    exchanges(full_date, '/calendar/exchanges');
+  if (swap.className === 'swap-shift') {
+    exchanges(full_date, '/calendar/exchanges_shift');
+  }
+  if (swap.className === 'swap-leave') {
+    exchanges(full_date, '/calendar/exchanges_leave');
   }
 
-  var validate = shift.closest('td').querySelector('.date > i');
+  var validate = shift.closest('td').querySelector('#accepted');
   if (validate?.className === 'fa-solid fa-envelope') {
     exchanges(full_date, '/calendar/to_accept_leave');
     exchanges(full_date, '/calendar/to_accept_shift');
@@ -151,14 +180,14 @@ function displayRelevantForm(obj) {
     var dates = document.getElementsByName('date');
     // Set date to all forms (ask for a leave or for a swap)
     for (let u = 0; u < dates.length; u++) {
-      dates[u].setAttribute('value', full_date);
+      dates[u].setAttribute('value', obj.id);
     }
   }
 
   // Choose right form
   forms = document.getElementsByTagName('form');
-  const leaves = ['RT', 'CT', 'CTT', 'RTT', 'CTS'];
-  if (leaves.includes(shift_class)) {
+  var reg_leaves = /^(C|R)T*/
+  if (reg_leaves.test(shift_class)) {
     var form = 'leave_form';
   } else {
     var form = 'shift_form';
@@ -180,9 +209,15 @@ function displayRelevantForm(obj) {
 
 }
 
+function toggle_datepicker(form) {
+  var dates = form.value
+  var attr = (dates === 'default') ? 'dates' : 'dates-hidden'
+  form.closest('td').querySelector("input[name='datepicker']").id = attr;
+}
+
 function start_now(name) {
   if (document.querySelector('#id_'+name).checked == true) {
-    document.getElementById(name).style.display = "";
+    document.getElementById(name).style.display = "block";
 
   } else {
     document.getElementById(name).style.display = "none";
@@ -213,19 +248,21 @@ function from_between(name) {
 
 }
 
-function validate(copyaddress, subject, date1, date2) {
-  to = "repartition@sbb.ch"
-  cc = copyaddress
-  if (date2) {
-    subj = subject + " " + date1 + " - " + date2
-    msg = "Bonjour, j'échange mon tour du " + date1 + " contre le congé de mon collègue. En échange, je lui donne mon congé du " + date2 + "."
+function validate(cc, subject, obj) {
+  var to = "repartition@sbb.ch";
+  var date1 = obj.closest('tr').querySelector('p').textContent;
+  if (subject === 'Échanges congé') {
+    var date2 = obj.closest('tr').querySelector('select').value
+    var subj = subject + " " + date1 + " - " + date2
+    var msg = "Bonjour, j'échange avec " + cc + " mon tour du " + date1 + " en échange de mon congé du " + date2;
 
   } else {
-    subj = subject + " " + date1
-    msg = "Bonjour, j'échange mon tour du " + date1 + " avec celui de mon collègue."
+    var subj = subject + " " + date1
+    var msg = "Bonjour, j'échange avec " + cc + " mou tour du " + date1;
 
   }
 
-  window.location.href = "mailto:" + to + "?cc=" + cc + "&subject=" + subj + "&body=" + msg;
+  mail = "mailto:" + to + "?cc=" + cc + "&subject=" + subj + "&body=" + msg;
+  setTimeout(function(){document.location.href = mail;},250);
 
 }

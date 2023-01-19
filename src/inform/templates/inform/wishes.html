@@ -3,30 +3,26 @@
     <tr id="info" class="info">
       <td>
         <strong>Date</strong>
-        </br>{{ leave.0|date:"l d.m.y" }}
+        <p>{{ leave.user_shift.date|date:"l d.m.y" }}</p>
       </td>
       <td>
         <strong>Collègue</strong>
         <p>
-          {{ leave.1 }}</br>
-          {{ leave.2 }}
+          {{ leave.giver_shift.owner.first_name }}</br>
+          {{ leave.giver_shift.owner.last_name }}
         </p>
       </td>
-      <td>
-        <strong>Congé échangé</strong>
-        {% if not leave.3 %}
-          <p>À discuter</p>
-        {% else %}
-          <p>{{ leave.3|date:"l d.m.y" }}</p>
-        {% endif %}
+      <td colspan="3">
+        <strong>Je travaille en échange</strong>
+          <form action="confirm_leave/" method="post">
+            {% csrf_token %}
+            {{ leave_forms|get_item:leave.id }}
+            <input value="{{ leave.id }}" name="id" type="hidden">
+            <input onclick="validate('{{ leave.giver_shift.owner.email }}', 'Échanges congé', this)" value="Valider" name="status" type="submit"></input>
+          </form>
       </td>
-      <td colspan='3'>
-        <form onclick="validate('{{ leave.5 }}', 'Échanges congé', '{{ leave.0 }}', '{{ leave.3 }}')" action="confirm_leave/" method="post">
-          {% csrf_token %}
-          {{ leave_forms|get_item:leave.4 }}
-          <input value="{{ leave.4 }}" name="id" type="hidden">
-          <input value="Valider" name="status" type="submit"></input>
-        </form>
+      <td>
+        <a href="https://leaprint.sbb.ch" target="_blank">Vérifier la comptabilité</a>
       </td>
     </tr>
   {% endfor %}
@@ -37,7 +33,7 @@
     <tr id="info" class="info">
       <td>
         <strong>Date</strong>
-        </br>{{ shift.0|date:"l d.m.y" }}
+        <p>{{ shift.0|date:"l d.m.y" }}</p>
       </td>
       <td>
         <strong>Collègue</strong>
@@ -52,7 +48,7 @@
         <p>{{ shift.4|time:"H:i" }}</p>
       </td>
       <td colspan='3'>
-        <form onclick="validate('{{ shift.8 }}', 'Échange le tour du', '{{ shift.0 }}')" action="confirm_shift/" method="post">
+        <form onclick="validate('{{ shift.8 }}', 'Échange le tour du', this)" action="confirm_shift/" method="post">
           {% csrf_token %}
           {{ shift_forms|get_item:shift.7 }}
           <input value="{{ shift.7 }}" name="id" type="hidden">

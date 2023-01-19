@@ -1,7 +1,7 @@
 {% load static %}
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
@@ -12,12 +12,14 @@
     <meta http-equiv="expires" content="Tue, 01 Jan 1980 1:00:00 GMT" />
     <meta http-equiv="pragma" content="no-cache" />
     <!-- end -->
-    <title>Quai1 ++</title>
+    <title>Quai1 ++ bêta</title>
     <link rel="stylesheet" href="{% static 'login/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'calendrier/bootstrap-4.6.2-dist/css/bootstrap.min.css' %}">
   </head>
   <header>
     <div class="topnav" id="topnav">
-      <a href="#home" class="active">Quai1 ++</a>
+      <a href="#home" class="active">Quai1 ++ bêta</a>
+      <a href="{% url 'info' %}" class="active">info</a>
     </div>
   </header>
   <body>
@@ -25,5 +27,7 @@
       {% block content %}
       {% endblock %}
     </main>
+    <script src="{% static 'calendrier/jquery-3.6.0.min.js' %}"></script>
+    <script src="{% static 'calendrier/bootstrap-4.6.2-dist/js/bootstrap.min.js' %}"></script>
   </body>
 </html>

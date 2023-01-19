@@ -1,6 +1,8 @@
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import RegexValidator
 from django.db import models
+from django.utils.safestring import mark_safe
+from skills.models import Route, Vehicle
 
 
 class Depot(models.Model):
@@ -8,21 +10,27 @@ class Depot(models.Model):
                             max_length=20)
     region = models.CharField(max_length=10,
                               null=True)
+    route = models.ManyToManyField(Route)
+    vehicle = models.ManyToManyField(Vehicle)
 
     def __str__(self):
         return self.name
 
 
 class CustomUser(AbstractUser):
-    pass
+    url_regex = RegexValidator(regex=r"\S+kalender-api\S+")
     url = models.URLField('URL du calendrier SOPREweb',
-                          max_length=150)
+                          validators=[url_regex],
+                          max_length=150,
+                          help_text=mark_safe("<a href='/accounts/sopre'>Help</a>"))
     depot = models.ManyToManyField(Depot)
     phoneNbRegex = RegexValidator(regex=r"^\+?1?[\s|\d]{8,25}$")
     phone_nb = models.CharField('Phone number',
                                 validators=[phoneNbRegex],
                                 max_length=16,
                                 unique=True)
+    route = models.ManyToManyField(Route)
+    vehicle = models.ManyToManyField(Vehicle)
 
     def __str__(self):
         return self.username

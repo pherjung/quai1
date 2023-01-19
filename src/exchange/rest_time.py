@@ -29,9 +29,9 @@ def define_art(shift):
 
     # morning shift starts between 04:00 and 06:00 or ends at 05:00
     if time(4) <= start <= time(6):
-        art_shift = 'morning'
+        art_shift = 'morning-start'
     if time(4) < end < time(5):
-        art_shift = 'morning'
+        art_shift = 'morning-end'
 
     return art_shift
 
@@ -47,14 +47,20 @@ def find_2serie(last, date, username):
     i = 1
     serie = 0
     leaves = ('RT', 'CT', 'RTT', 'CTT', 'F', 'CTS')
+    not_exist = 0
     while True:
         a = 1
         new_date = date-td(days=i) if last else date+td(days=i)
+        if not_exist > 2:
+            break
         try:
             day = Shift.objects.get(date=new_date,
                                     owner__username=username)
         except Shift.DoesNotExist:
             i += 1
+            not_exist += 1
+            if not_exist > 1:
+                break
             continue
         if day.shift_name in leaves:
             while True:
@@ -64,6 +70,9 @@ def find_2serie(last, date, username):
                                                   owner__username=username)
                 except Shift.DoesNotExist:
                     a += 1
+                    not_exist += 1
+                    if not_exist > 1:
+                        break
                     continue
                 if leave_day.start_hour or leave_day.shift_name == '200':
                     serie += 1
@@ -86,6 +95,8 @@ def find(last, date, username):
     return calendar Shift model
     """
     serie = find_2serie(last, date, username)
+    if not serie:
+        return
     start_date = date
     increment = 1
     while start_date != serie.date:
@@ -118,8 +129,11 @@ def horary(last, datum, username):
     return datetime.datetime object
     """
     work_day = find(last, datum, username)
-    work_end = work_day[0].end_hour
-    start_raw = work_end if last else work_day[0].start_hour
+    if work_day:
+        work_end = work_day[0].end_hour
+        start_raw = work_end if last else work_day[0].start_hour
+    else:
+        work_day = [None, 0]
     day = datum
     hours = 12 if last else -12
     match work_day[1]:
@@ -129,10 +143,11 @@ def horary(last, datum, username):
                 hours = 0
                 start_raw = datetime.combine(datum, time())
             else:
-                start_raw = datetime.combine(datum, time(12))
-                day += td(1)
+                start_raw = datetime.combine(datum, time(23, 59))
+                hours = 0
+                day += td(1)  # Is it a good idea?
         case 1:
-            if last and work_day[2] in ['night-start', 'morning']:
+            if last and work_day[2] in ['night-start', 'morning-start']:
                 hours = 0
                 start_raw = start_raw.replace(hour=0, minute=0)
             elif not last:

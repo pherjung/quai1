@@ -1,14 +1,24 @@
-from django.http import HttpResponseRedirect
+from threading import Thread
+from django.shortcuts import render
 from django.urls import reverse
-from login.models import CustomUser
+from django.http import HttpResponseRedirect
+from login.models import CustomUser as User
 from calendarManager import main
+from skills.forms import SkillForm
 
 
 def save_calendar(request):
-    users = CustomUser.objects.all()
-    user = users.last()
-    main.write_data(user)
-    for person in users:
-        main.apply(person)
-
-    return HttpResponseRedirect(reverse('calendar'))
+    users = User.objects.all()
+    user = users.get(username=request.user)
+    thread = Thread(target=main.write_data, args=(user, True))
+    thread.start()
+    [main.apply(person) for person in users]
+    depots = user.depot.values('route', 'vehicle')
+    skill_form = SkillForm(selected=depots)
+    if request.method == 'POST':
+        skill_form = SkillForm(request.POST, selected=depots)
+        if skill_form.is_valid():
+            [user.route.add(el) for el in skill_form.cleaned_data['route']]
+            [user.vehicle.add(it) for it in skill_form.cleaned_data['vehicle']]
+            return HttpResponseRedirect(reverse('calendar'))
+    return render(request, 'registration/skills.html', context={'skills': skill_form})

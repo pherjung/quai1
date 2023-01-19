@@ -1,0 +1,802 @@
+[
+  {
+    "model": "skills.Route",
+    "pk": "1",
+    "fields": {
+      "name": "101a",
+      "full_name": "Genève - La Plaine"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "2",
+    "fields": {
+      "name": "101b",
+      "full_name": "La Plaine - Bellegarde"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "3",
+    "fields": {
+      "name": "102a",
+      "full_name": "Genève - La Praille"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "4",
+    "fields": {
+      "name": "102b",
+      "full_name": "Genève - Annemasse (SFN partiel)"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "5",
+    "fields": {
+      "name": "102c",
+      "full_name": "Annemasse (SFN complet)"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "6",
+    "fields": {
+      "name": "111/a",
+      "full_name": "Genève Aéroport - Coppet - Nyon - Allaman"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "7",
+    "fields": {
+      "name": "111/b",
+      "full_name": "Allaman - Lausanne"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "8",
+    "fields": {
+      "name": "121/a",
+      "full_name": "Lausanne - La Conversion - Palézieux"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "9",
+    "fields": {
+      "name": "121/b",
+      "full_name": "Palézieux - Bümpliz Süd - Bern/Holligen Laupen - Flamatt"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "10",
+    "fields": {
+      "name": "141",
+      "full_name": "Bern - Burgdorf - Olten"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "11",
+    "fields": {
+      "name": "142",
+      "full_name": "Bern/Holligen/Solothurn - Wanzwil - Olten"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "12",
+    "fields": {
+      "name": "151",
+      "full_name": "Olten - Däniken - Lenzburg - Brugg - Zürich"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "13",
+    "fields": {
+      "name": "161",
+      "full_name": "Brugg - Wettingen - RB Limmattal"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "14",
+    "fields": {
+      "name": "171",
+      "full_name": "Wettingen - Würenlos - Regensdorf-Watt - Glattbrugg/Zürich"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "15",
+    "fields": {
+      "name": "201/a",
+      "full_name": "Lausanne - Cossonay-P. - Vallorbe"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "16",
+    "fields": {
+      "name": "201/b",
+      "full_name": "Vallorbe - Frasne"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "17",
+    "fields": {
+      "name": "202",
+      "full_name": "Vallorbe - Le Day - Le Pont - Le Brassus"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "18",
+    "fields": {
+      "name": "211/a",
+      "full_name": "Lausanne - Pully - Bex"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "19",
+    "fields": {
+      "name": "211/b",
+      "full_name": "Bex - Sion"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "20",
+    "fields": {
+      "name": "221/a",
+      "full_name": "Sion - Brig"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "21",
+    "fields": {
+      "name": "221/b",
+      "full_name": "Brig - Simplon-Tunnel - Domodossola"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "22",
+    "fields": {
+      "name": "222",
+      "full_name": "Brig - Simplon-Tunnel - Domodossola/Domo 2"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "23",
+    "fields": {
+      "name": "231",
+      "full_name": "Vevey - Puidoux"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "24",
+    "fields": {
+      "name": "232",
+      "full_name": "St-Gingolph - St-Maurice"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "25",
+    "fields": {
+      "name": "251",
+      "full_name": "Palézieux - Payerne"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "26",
+    "fields": {
+      "name": "252",
+      "full_name": "Payerne - Kerzers"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "27",
+    "fields": {
+      "name": "252/a",
+      "full_name": "Kerzers - Lyss - Büren a.A."
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "28",
+    "fields": {
+      "name": "261",
+      "full_name": "Fribourg - Payerne - Yverdon-les-Bains"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "29",
+    "fields": {
+      "name": "271",
+      "full_name": "Frasne - Pontarlier - Les Verrières"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "30",
+    "fields": {
+      "name": "272",
+      "full_name": "Le Locle-Col-des-Roches"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "31",
+    "fields": {
+      "name": "281",
+      "full_name": "La Chaux-de-Fonds - Mahlenwald - Biel/Bienne"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "32",
+    "fields": {
+      "name": "282",
+      "full_name": "Moutier - Sonceboz-S - Mahlenwald - Biel/Bienne"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "33",
+    "fields": {
+      "name": "291",
+      "full_name": "Biel/Bienne - Pieterlen - Delémont"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "34",
+    "fields": {
+      "name": "292",
+      "full_name": "Boncourt - Porrentruy - Delémont"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "35",
+    "fields": {
+      "name": "301/a",
+      "full_name": "Lausanne - Grandson"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "36",
+    "fields": {
+      "name": "301/b",
+      "full_name": "Grandson - Tüscherz - Biel/Bienne"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "37",
+    "fields": {
+      "name": "311",
+      "full_name": "Biel/Bienne - Pieterlen - Wangen b.O - Olten"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "38",
+    "fields": {
+      "name": "321",
+      "full_name": "Biel/Bienne - Brügg - Zollikofen - Bern"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "39",
+    "fields": {
+      "name": "322",
+      "full_name": "Bern - Ostermundigen - Thun - Reichenbach i.K."
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "40",
+    "fields": {
+      "name": "331/332",
+      "full_name": "Bern - Langnau - Luzern"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "41",
+    "fields": {
+      "name": "341",
+      "full_name": "Basel - Münchenstein - Delémont"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "42",
+    "fields": {
+      "name": "351",
+      "full_name": "Reichenbach i.K. - Kandersteg - Brig"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "43",
+    "fields": {
+      "name": "361",
+      "full_name": "Spiez - Interlaken Ost"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "44",
+    "fields": {
+      "name": "362",
+      "full_name": "Spiez - Zweisimmen"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "45",
+    "fields": {
+      "name": "371",
+      "full_name": "Bern/Holligen - Belp - Thun"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "46",
+    "fields": {
+      "name": "372",
+      "full_name": "Bern/Holligen - Schwarzenburg +Anlagebeschreibung"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "47",
+    "fields": {
+      "name": "381",
+      "full_name": "Bern/Holligen"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "48",
+    "fields": {
+      "name": "391",
+      "full_name": "Reichenbach i.K. - Lötschberg-Basistunnel LBT - Visp"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "49",
+    "fields": {
+      "name": "411",
+      "full_name": "Basel - Gelterkinden - Olten"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "50",
+    "fields": {
+      "name": "421",
+      "full_name": "Olten - Läufelfingen - Sissach"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "51",
+    "fields": {
+      "name": "422",
+      "full_name": "Olten - Brittnau-Wikon - Luzern"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "52",
+    "fields": {
+      "name": "431",
+      "full_name": "Luzern - Ballwil - Lenzburg"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "53",
+    "fields": {
+      "name": "436",
+      "full_name": "Zofingen - Suhr - Wettingen"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "54",
+    "fields": {
+      "name": "461",
+      "full_name": "Zug - Ebikon - Luzern"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "55",
+    "fields": {
+      "name": "462",
+      "full_name": "Thalwil - Arth-Goldau"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "56",
+    "fields": {
+      "name": "481",
+      "full_name": "Solothurn - Moutier"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "57",
+    "fields": {
+      "name": "482",
+      "full_name": "Solothurn - Burgdorf"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "58",
+    "fields": {
+      "name": "483",
+      "full_name": "Burgdorf - Langnau i.E."
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "59",
+    "fields": {
+      "name": "484",
+      "full_name": "Burgdorf - Konolfingen - Thun"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "60",
+    "fields": {
+      "name": "491",
+      "full_name": "Ramsei - Sumiswald-G."
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "61",
+    "fields": {
+      "name": "492",
+      "full_name": "Huttwil - Affolter-W. - Sumiswald ETB - Wasen i.E"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "62",
+    "fields": {
+      "name": "493",
+      "full_name": "Langenthal - Huttwil - Wolhusen"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "63",
+    "fields": {
+      "name": "511",
+      "full_name": "Basel - Kaiseraugst - Brugg"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "64",
+    "fields": {
+      "name": "521",
+      "full_name": "Brugg - Lenzburg - Rotkreuz"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "65",
+    "fields": {
+      "name": "531a",
+      "full_name": "Rotkreuz - Brunnen - Rynächt - Erstfeld - Göschenen"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "66",
+    "fields": {
+      "name": "531b",
+      "full_name": "Brunnen - Rynächt - Erstfeld"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "67",
+    "fields": {
+      "name": "532",
+      "full_name": "Luzern - Meggen - Arth-Goldau"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "68",
+    "fields": {
+      "name": "533",
+      "full_name": "Rynächt - GBT - Pollegio Sorpasso - Giustizia/Biasca"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "69",
+    "fields": {
+      "name": "541a",
+      "full_name": "Göschenen - Bodio - Pollegio Sorpasso - Biasca"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "70",
+    "fields": {
+      "name": "541b",
+      "full_name": "Pollegio Sorpasso - Biasca - Giustizia - Castione-A."
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "71",
+    "fields": {
+      "name": "541c/542",
+      "full_name": "Castione-A. - Bellinzona - Chiasso/Stabio"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "72",
+    "fields": {
+      "name": "551/552",
+      "full_name": "Bellinzona - Locarno/Ranzo S. Abbondio"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "73",
+    "fields": {
+      "name": "601",
+      "full_name": "Stein-S. - Laufenburg/Zürich - Wettingen - Waldshut"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "74",
+    "fields": {
+      "name": "602",
+      "full_name": "Winterthur - Pfungen - Koblenz - Waldshut"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "75",
+    "fields": {
+      "name": "611",
+      "full_name": "Zürich - Bülach - Schaffhausen"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "76",
+    "fields": {
+      "name": "612",
+      "full_name": "Oberglatt - Niederwenigen"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "77",
+    "fields": {
+      "name": "631",
+      "full_name": "Zürich - Thalwil - Pfäffikon SZ"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "78",
+    "fields": {
+      "name": "632",
+      "full_name": "Zürich - Urdorf - Zug"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "79",
+    "fields": {
+      "name": "641",
+      "full_name": "Pfäffikon SZ - Sargans"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "80",
+    "fields": {
+      "name": "642",
+      "full_name": "Buchs SG - Chur"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "81",
+    "fields": {
+      "name": "651",
+      "full_name": "Zürich - Tiefenbrunnen - Meilen - Rapperswil"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "82",
+    "fields": {
+      "name": "652",
+      "full_name": "Zürich - Uster - Hinwil/Rapperswil"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "83",
+    "fields": {
+      "name": "661",
+      "full_name": "Zürich - Dietlikon - Effretikon - Hinwil/Winterthur "
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "84",
+    "fields": {
+      "name": "702",
+      "full_name": "Zürich - Wallisellen - Effretikon - Winterthur   Zürich - Flughafen/Kloten - Effretikon - Winterthur"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "85",
+    "fields": {
+      "name": "711",
+      "full_name": "Winterthur - Räterschen - St. Gallen"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "86",
+    "fields": {
+      "name": "711",
+      "full_name": "St. Gallen - St.Fiden"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "87",
+    "fields": {
+      "name": "721",
+      "full_name": "St. Gallen - Rorschach - Buchs SG"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "88",
+    "fields": {
+      "name": "731",
+      "full_name": "Winterthur - Hettlingen - Schaffhausen"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "89",
+    "fields": {
+      "name": "732",
+      "full_name": "Winterthur - Dinhard - Etzwilen"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "90",
+    "fields": {
+      "name": "741",
+      "full_name": "Winterthur - Rickenbach-A. - Romanshorn"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "91",
+    "fields": {
+      "name": "742",
+      "full_name": "Weinfelden - Sulgen - Gossau SG - St. Gallen"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "92",
+    "fields": {
+      "name": "751",
+      "full_name": "Rapperswil - Ziegelbrücke - Linthal"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "93",
+    "fields": {
+      "name": "752/753",
+      "full_name": "Pfäffikon SZ/Nesslau - Wattwil - Wil"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "94",
+    "fields": {
+      "name": "754",
+      "full_name": "Winterthur - Bauma - Rapperswil"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "95",
+    "fields": {
+      "name": "761",
+      "full_name": "Konstanz - Kreuzlingen - Weinfelden - Wil"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "96",
+    "fields": {
+      "name": "771",
+      "full_name": "Schaffhausen - Kreuzlingen "
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "97",
+    "fields": {
+      "name": "772",
+      "full_name": "Kreuzlingen/Konstanz - Romanshorn - Rorschach"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "98",
+    "fields": {
+      "name": "781",
+      "full_name": "Pfäffikon SZ - Arth Goldau"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "99",
+    "fields": {
+      "name": "782",
+      "full_name": "Wädenswil - Einsiedeln"
+    }
+  },
+  {
+    "model": "skills.Route",
+    "pk": "100",
+    "fields": {
+      "name": "791",
+      "full_name": "Wattwil - St.Gallen - Romanshorn"
+    }
+  }
+]

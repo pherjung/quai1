@@ -4,5 +4,6 @@ from . import views
 
 
 urlpatterns = [
-    path('signup/', views.SignUpView.as_view(), name='signup'),
+    path('signup/', views.SignUpView, name='signup'),
+    path('sopre', views.url_file)
 ]

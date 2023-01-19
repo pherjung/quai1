@@ -1,12 +1,14 @@
 import sys
 import os
 from datetime import datetime, timedelta
+import concurrent.futures
+import re
 import django
 import vobject
 import requests
-import re
 
-sys.path.append('./../../quai1')
+QUAI1 = os.path.join(__file__, os.pardir, os.pardir)
+sys.path.append(os.path.abspath(QUAI1))
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'quai1.settings')
 django.setup()
 
@@ -30,19 +32,26 @@ def lang(url_raw):
     return request
 
 
-def write_missing_data(today, user):
+def write_missing_data(today, shifts, user):
     """
     Insert missing shift with default values
     today->datetime.datetime
+    shifts->list of Shift
     user->login.models.CustomUser
     """
-    shifts = Shift.objects.filter(date__gte=today, owner=user
-                                  ).values_list('date').order_by('date')
+    today += timedelta(days=1)
+
+    def date(value):
+        return value.date
+    shifts.sort(key=date)
+    dates = [shift.date for shift in shifts]
+    dates = list(dict.fromkeys(dates))
     # Find missing dates
     missing_dates = []
-    for date in shifts:
+    for date in dates:
         while True:
-            if today.date() != date[0]:
+            shift_date = datetime.strptime(date, '%Y-%m-%d')
+            if today.date() != shift_date.date():
                 missing_dates.append(today.date())
                 today += timedelta(days=1)
             else:
@@ -50,24 +59,26 @@ def write_missing_data(today, user):
         today += timedelta(days=1)
 
     # Fill the gap
-    if missing_dates:
-        missed_shifts = (
-            Shift(shift_name='200', start_hour=None, end_hour=None,
-                  owner=user, date=f'{i}') for i in missing_dates)
-        Shift.objects.bulk_create(missed_shifts, len(missing_dates))
+    missed_shifts = [
+        Shift(shift_name='200', start_hour=None, end_hour=None,
+              owner=user, date=f'{i}') for i in missing_dates
+    ]
+    return missed_shifts
 
 
-def write_data(user):
+def write_data(user, past):
     """
     Update or create calendar
-    user->dict
+    user->login.models.CustomUser
+    past->Boolean
     """
     request = lang(user.url)
     request.encoding = request.apparent_encoding
+    depots = Depot.objects.all()
     cal = vobject.readOne(request.text)
     events = cal.getSortedChildren()
     regex = re.compile(r"Dépôt\s+:\s(\D+)\n")
-    today = datetime.now()
+    date = datetime.now()-timedelta(days=30) if past else datetime.now()
     batch = []
 
     for entry in events:
@@ -77,7 +88,7 @@ def write_data(user):
                             month=start.month,
                             day=start.day)
             # Do not apply events before today
-            if dtst < today:
+            if dtst < date:
                 continue
             end = entry.getChildValue('dtend')
             shift_name = entry.getChildValue('summary').split(': ')[1]
@@ -106,13 +117,12 @@ def write_data(user):
                     batch.append(Shift(**values))
                     start += timedelta(1)
 
-    Shift.objects.bulk_update_or_create(batch,
-                                        ['shift_name',
-                                         'depot',
-                                         'start_hour',
-                                         'end_hour'],
-                                        match_field=['date', 'owner'])
-    write_missing_data(today, user)
+    batch.extend(write_missing_data(date, batch, user))
+    Shift.objects.bulk_update_or_create(
+        batch,
+        ['shift_name', 'depot', 'start_hour', 'end_hour'],
+        match_field=['date', 'owner']
+    )
 
 
 def update_shifts(user, request_shift_logs):
@@ -183,15 +193,14 @@ def apply(user):
     update_leave(user, leaves_log)
 
 
-try:
-    users = CustomUser.objects.all()
-    depots = Depot.objects.all()
-    # First update all calendars
-    for who in users:
-        write_data(who)
+if __name__ == '__main__':
+    try:
+        users = CustomUser.objects.all()
+        # First update all calendars
+        with concurrent.futures.ThreadPoolExecutor() as executor:
+            executor.map(write_data, users, [True]*len(users))
 
-    # Then check if there are differences
-    for who in users:
-        apply(who)
-except OperationalError:
-    pass
+        # Then check if there are differences
+        map(apply, users)
+    except OperationalError:
+        pass

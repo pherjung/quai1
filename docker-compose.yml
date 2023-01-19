@@ -1,0 +1,71 @@
+version: "3.9"
+
+secrets:
+  django_password:
+    file: ./django_password
+  pgsql_password:
+    file: ./pgsql_password
+
+services:
+  db:
+    image: postgres:bullseye
+    container_name: postgres_db
+    restart: always
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - logs:/var/log
+    secrets:
+      - pgsql_password
+    environment:
+      - POSTGRES_DB
+      - POSTGRES_USER
+      - POSTGRES_PASSWORD_FILE=/run/secrets/pgsql_password
+    networks:
+      - internal
+  caddy:
+    image: caddy:2.6.1
+    container_name: caddy_https
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443' 
+    volumes:
+      - ./${CADDY_FILE}:/etc/caddy/Caddyfile
+      - ./src:/srv
+      - caddy_data:/data
+      - caddy_config:/config
+      - logs:/var/log
+    networks:
+      - internal
+  django:
+    build: .
+    container_name: django
+    restart: always
+    environment:
+      - POSTGRES_DB
+      - POSTGRES_USER
+      - POSTGRES_HOST
+      - DEBUG
+      - ALLOWED_HOSTS
+      - CSRF_TRUSTED_ORIGIN
+    secrets:
+      - django_password
+      - pgsql_password
+    command: gunicorn quai1.wsgi --bind 0.0.0.0:8000
+    volumes:
+      - ./src:/srv
+      - logs:/var/log
+    depends_on:
+      - db
+    networks:
+      - internal
+
+volumes:
+  postgres:
+  caddy_data:
+  caddy_config:
+  logs:
+
+networks:
+  internal:
+    external: false

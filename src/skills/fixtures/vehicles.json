@@ -1,0 +1,492 @@
+[
+  {
+    "model": "skills.Vehicle",
+    "pk": "1",
+    "fields": {
+      "name": "Aem 940"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "2",
+    "fields": {
+      "name": "AKU"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "3",
+    "fields": {
+      "name": "Am 841"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "4",
+    "fields": {
+      "name": "Am 842"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "5",
+    "fields": {
+      "name": "Am 843"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "6",
+    "fields": {
+      "name": "Ama 3/3"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "7",
+    "fields": {
+      "name": "BB437000"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "8",
+    "fields": {
+      "name": "Bm 4/4"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "9",
+    "fields": {
+      "name": "BR 185"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "10",
+    "fields": {
+      "name": "BR 186"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "11",
+    "fields": {
+      "name": "BR 187"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "12",
+    "fields": {
+      "name": "BR 189"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "13",
+    "fields": {
+      "name": "BR1002/H3"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "14",
+    "fields": {
+      "name": "BR193"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "15",
+    "fields": {
+      "name": "Bt-EW-4"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "16",
+    "fields": {
+      "name": "DB Kiss"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "17",
+    "fields": {
+      "name": "Ee 922"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "18",
+    "fields": {
+      "name": "Eem 923"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "19",
+    "fields": {
+      "name": "éh. spéc. HUBI"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "20",
+    "fields": {
+      "name": "Em 3/3"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "21",
+    "fields": {
+      "name": "ETR 610 / RABe 503"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "22",
+    "fields": {
+      "name": "G1203"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "23",
+    "fields": {
+      "name": "HVZ Doppelstockzug"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "24",
+    "fields": {
+      "name": "IC-Bt 2000"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "25",
+    "fields": {
+      "name": "ICE 412"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "26",
+    "fields": {
+      "name": "Multifunktionsliegewagen 59-91 3ff"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "27",
+    "fields": {
+      "name": "RABDe 500, ICN"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "28",
+    "fields": {
+      "name": "RABDe 501, Giruno"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "29",
+    "fields": {
+      "name": "RABe 502, RABDe 502, FV Dosto"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "30",
+    "fields": {
+      "name": "RABe 511, RV Dosto"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "31",
+    "fields": {
+      "name": "RABe 514, DTZ"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "32",
+    "fields": {
+      "name": "RABe 520, GTW Seetal"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "33",
+    "fields": {
+      "name": "RABe 521, 522, 523, Flirt SBB"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "34",
+    "fields": {
+      "name": "RABe 522, Flirt LEX"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "35",
+    "fields": {
+      "name": "RABe 524, Flirt Tilo"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "36",
+    "fields": {
+      "name": "RABe 525, Nina RA"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "37",
+    "fields": {
+      "name": "RABe 526 SOB Flirt"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "38",
+    "fields": {
+      "name": "RABe 526 SOB Traverso"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "39",
+    "fields": {
+      "name": "RABe 526, GTW Thurbo"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "40",
+    "fields": {
+      "name": "RABe 527 tpf"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "41",
+    "fields": {
+      "name": "RABe 527 transN"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "42",
+    "fields": {
+      "name": "Railjet/1016/1116"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "43",
+    "fields": {
+      "name": "RBDe 560, Domino"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "44",
+    "fields": {
+      "name": "RBDe 567 tpf"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "45",
+    "fields": {
+      "name": "Re 420/Re 421/Re 430"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "46",
+    "fields": {
+      "name": "Re 450, DPZ"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "47",
+    "fields": {
+      "name": "Re 460, EW IV, IC 2000"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "48",
+    "fields": {
+      "name": "Re 474"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "49",
+    "fields": {
+      "name": "Re 482"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "50",
+    "fields": {
+      "name": "Re 484"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "51",
+    "fields": {
+      "name": "Re 620"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "52",
+    "fields": {
+      "name": "Regiolis LEX"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "53",
+    "fields": {
+      "name": "Schneefrässchleuder Xrotm 110-115"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "54",
+    "fields": {
+      "name": "SOB Fahrzeuge"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "55",
+    "fields": {
+      "name": "St, BDt"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "56",
+    "fields": {
+      "name": "TES - infrastructure"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "57",
+    "fields": {
+      "name": "TGV (Duplex)"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "58",
+    "fields": {
+      "name": "Tm 232"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "59",
+    "fields": {
+      "name": "Tm 234 1-3"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "60",
+    "fields": {
+      "name": "Tm 234-4"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "61",
+    "fields": {
+      "name": "Véh. spéc. UTR él."
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "62",
+    "fields": {
+      "name": "Véh. spéc. UTR méc."
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "63",
+    "fields": {
+      "name": "Véh. spéc. Bendini"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "64",
+    "fields": {
+      "name": "Véh. spéc. Kirow"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "65",
+    "fields": {
+      "name": "Véh. spéc. Silad"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "66",
+    "fields": {
+      "name": "Véh. spéc. Xrotm"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "67",
+    "fields": {
+      "name": "Véh. spéc. XTMm 91505"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "68",
+    "fields": {
+      "name": "Véh. spéc. XTms"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "69",
+    "fields": {
+      "name": "Véhicules à caténaire Infrastructure"
+    }
+  },
+  {
+    "model": "skills.Vehicle",
+    "pk": "70",
+    "fields": {
+      "name": "Véhicules de maintenance"
+    }
+  }
+]
