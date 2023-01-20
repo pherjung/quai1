@@ -1,15 +1,12 @@
-from django.shortcuts import render
-
-
-def compare(request, switch=False):
+def compare(request, switch):
     """
     Compare skills between two people
     request = Request_leave or Request_shift object
-    switch: Boolean switch comparison
+    compare: Boolean
     """
     differences = {}
     for req in request:
-        if compare:
+        if switch:
             user2 = req.user_shift.owner
             user1 = req.giver_shift.owner
         else:

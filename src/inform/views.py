@@ -170,7 +170,7 @@ def recover_ungiven_shifts(request):
         giver_shift_id__owner=request.user,
         user_shift__date=date,
         accepted=None)
-    skills = compare(req)
+    skills = compare(req, False)
     shifts_forms = {}
     for item2 in req:
         shifts_forms[item2.user_shift] = AcceptDeclineForm(
