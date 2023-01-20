@@ -1,46 +1,17 @@
 # quai1
-Bourse d'échange de journées de travail
+Exchange easily days (shift or leaves) between colleagues.
 
-## How to install
-Requirements:
-```
-* python3
-* pip
-* postgresql
-* docker
-* docker-compose
-```
-
-Download project:
+## How-to
+Download the project:
 ```
 git clone https://github.com/pherjung/quai1
 ```
+Generate two passwords for PostgreSQL and Django and save them in the files `pgsql_passsword` and `django_password`.
+They should be saved on the same root as the docker-compose file.
 
-### Set up virtual environment:
+Start the project:
 ```
-python3 -m venv env
-source env/bin/activate
-```
-
-### Install dependencies
-```
-pip install -r requirements.txt
+docker-compose -f docker-compose.yml --env-file .env.dev up
 ```
 
-### Migrate Database
-```
-docker-compose -f db.yml up
-cd src
-python3 manage.py makemigrations
-python3 manage.py migrate
-```
-
-### Create all depots
-```
-python3 manage.py loaddata depots.json
-```
-
-### Run server
-```
-python3 manage.py runserver
-```
+On a production environment use `.env` file.
