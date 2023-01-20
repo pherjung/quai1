@@ -15,3 +15,5 @@ docker-compose -f docker-compose.yml --env-file .env.dev up
 ```
 
 On a production environment use `.env` file.
+
+On the dev environment and once docker is up, open your favourite browser (Firefox of course) and access https://localhost to display the site.
