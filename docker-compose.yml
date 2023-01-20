@@ -51,7 +51,7 @@ services:
     secrets:
       - django_password
       - pgsql_password
-    command: gunicorn quai1.wsgi --bind 0.0.0.0:8000
+    command: ${COMMAND}
     volumes:
       - ./src:/srv
       - logs:/var/log
