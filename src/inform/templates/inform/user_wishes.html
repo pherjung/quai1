@@ -1,19 +1,21 @@
+{% load i18n %}
+
 {% if wishes %}
   {% for wish in wishes %}
     <tr id="info" class="info">
       <td>
-        <strong>Date</strong>
+        <strong>{% translate 'Date' %}</strong>
         <p>{{ wish.1|date:"l d.m.y" }}</p>
       </td>
       <td>
-        <strong>Note</strong>
+        <strong>{% translate 'Note' %}</strong>
         <p>{{ wish.2|default_if_none:'' }}</p>
       </td>
       <td colspan="3">
         <form action="wish/delete/" method="post">
           {% csrf_token %}
           {{ wishes_form|get_item:wish.0 }}
-          <input value="Supprimer" name="status" type="submit"></input>
+          <input value="{% translate 'Supprimer' %}" name="status" type="submit"></input>
         </form>
       </td>
     </tr>
@@ -24,15 +26,15 @@
   {% for day in schedules %}
     <tr id="info" class="info">
       <td>
-        <strong>Date</strong>
+        <strong>{% translate 'Date' %}</strong>
         <p>{{ day.0|date:"l d.m.y" }}</p>
       </td>
       <td>
-        <strong>Souhait</strong>
+        <strong>{% translate 'Souhait' %}</strong>
         {% if day.2 or day.3 %}
-          <p>Entrée de service</p>
+          <p>{% translate 'Entrée de service' %}</p>
         {% elif day.4 or day.5 %}
-          <p>Fin de service</p>
+          <p>{% translate 'Fin de service' %}</p>
         {% endif %}
 
         {{ day.2|default_if_none:'' }}
@@ -41,7 +43,7 @@
         {{ day.5|default_if_none:'' }}
       </td>
       <td>
-        <strong>Note</strong>
+        <strong>{% translate 'Note' %}</strong>
         <p>{{ day.1|default_if_none:'' }}</p>
       </td>
       <td colspan="3">
@@ -49,7 +51,7 @@
           {% csrf_token %}
           {{ schedules_form|get_item:day.6 }}
           <input value="shift" name="shift" type="hidden">
-          <input value="Supprimer les souhaits non statués" name="status" type="submit"></input>
+          <input value="{% translate 'Supprimer les souhaits non statués' %}" name="status" type="submit"></input>
         </form>
       </td>
     </tr>

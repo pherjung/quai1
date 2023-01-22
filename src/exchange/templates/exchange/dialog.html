@@ -1,3 +1,5 @@
+{% load i18n %}
+
 <a id="xmark" href="javascript:void(0);" class="xmark" onclick="switchDisplay(this)">
   <i class="fa fa-xmark"></i>
 </a>
@@ -7,7 +9,7 @@
   <form id="leave_form" action="validate/" method="post">
     {% csrf_token %}
     {{ form.as_p }}
-    <input id="form" type="submit" value="Valider">
+    <input id="form" type="submit" value="{% translate 'Valider' %}">
   </form>
   <form id="shift_form" action="validate_shift/" method="post">
     {% csrf_token %}
@@ -40,6 +42,6 @@
       {{ shift_form.note.label }} :</br>
       {{ shift_form.note }}
     </div>
-    <input id="shift_form" type="submit" value="Valider">
+    <input id="shift_form" type="submit" value="{%translate 'Valider' %}">
   </form>
 </div>

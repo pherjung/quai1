@@ -1,0 +1,51 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2023-01-22 16:26+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: calendrier/static/calendrier/scripts.js:237 static/calendrier/scripts.js:237
+msgid "Entre :"
+msgstr "Zwischen:"
+
+#: calendrier/static/calendrier/scripts.js:241 static/calendrier/scripts.js:241
+msgid "Dès :"
+msgstr "Ab:"
+
+#: calendrier/static/calendrier/scripts.js:244 static/calendrier/scripts.js:244
+msgid "Jusqu'à :"
+msgstr "Bis:"
+
+#: calendrier/static/calendrier/scripts.js:254
+msgid "Bonjour, j'échange avec"
+msgstr "Guten Tag, ich tausch mit"
+
+#: calendrier/static/calendrier/scripts.js:255
+msgid "mon tour du"
+msgstr "mein Tour von"
+
+#: calendrier/static/calendrier/scripts.js:257
+msgid "Échange congé"
+msgstr "Urlaub Austausch"
+
+#: calendrier/static/calendrier/scripts.js:260
+msgid "en échange de mon congé du"
+msgstr "im Austausch von meinem Urlaub von"
+
+#: calendrier/static/calendrier/scripts.js:264
+msgid "Échange le tour du"
+msgstr "Tausche die Tour von"

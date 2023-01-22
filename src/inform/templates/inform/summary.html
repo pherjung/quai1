@@ -1,25 +1,27 @@
+{% load i18n %}
+
 {% if accepted_leaves %}
   {% for accept in accepted_leaves %}
     <tr id="info" class="info">
       <td>
-        <strong>Date</strong>
+        <strong>{% translate 'Date' %}</strong>
         <p>{{ accept.0|date:"l d.m.y" }}</p>
       </td>
       <td>
-        <strong>Collègue</strong>
+        <strong>{% translate 'Collègue' %}</strong>
         <p>{{ accept.1 }}</p>
         <p>{{ accept.2 }}</p>
       </td>
       <td>
-        <strong>Notes</strong>
+        <strong>{% translate 'Notes' %}</strong>
         <p>{{ accept_shift.3|default_if_none:'-' }}</p>
       </td>
       <td colspan="5">
-        <strong>En échange</strong>
+        <strong>{% translate 'En échange' %}</strong>
         {% if accept.4 %}
           <p>{{ accept.4|date:"l d.m.y" }}</p>
         {% else %}
-          <p>À discuter</p>
+          <p>{% translate 'À discuter' %}</p>
         {% endif %}
       </td>
     </tr>
@@ -30,25 +32,25 @@
   {% for accept_shift in accepted_shifts %}
     <tr id="info" class="info">
       <td>
-        <strong>Tour</strong>
+        <strong>{% translate 'Tour' %}</strong>
         <p>{{ accept_shift.0 }}</p>
       </td>
       <td>
-        <strong>Date</strong>
+        <strong>{% translate 'Date' %}</strong>
         <p>{{ accept_shift.1|date:"l d.m.y" }}</p>
       </td>
       <td>
-        <strong>Horaire</strong>
+        <strong>{% translate 'Horaire' %}</strong>
         <p>{{ accept_shift.2|default_if_none:'-' }}</p>
         <p>{{ accept_shift.3|default_if_none:'-' }}</p>
       </td>
       <td>
-        <strong>Collègue</strong>
+        <strong>{% translate 'Collègue' %}</strong>
         <p>{{ accept_shift.4 }}</p>
         <p>{{ accept_shift.5 }}</p>
       </td>
       <td>
-        <strong>Notes</strong>
+        <strong>{% translate 'Notes' %}</strong>
         <p>{{ accept_shift.6|default_if_none:'-' }}</p>
       </td>
     </tr>

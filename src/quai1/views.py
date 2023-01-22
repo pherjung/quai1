@@ -1,5 +1,7 @@
 from django.shortcuts import render
+from django.utils.translation import get_language_from_request
 
 
 def info(request):
-    return render(request, 'quai1/info.html')
+    file = f'quai1/info_{get_language_from_request(request)}.html'
+    return render(request, file)

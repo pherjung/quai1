@@ -1,3 +1,4 @@
+{% load i18n %}
 {% load static %}
 
 <!DOCTYPE html>
@@ -19,7 +20,7 @@
   <header>
     <div class="topnav" id="topnav">
       <a href="#home" class="active">Quai1 ++ bêta</a>
-      <a href="{% url 'info' %}" class="active">info</a>
+      <a href="{% url 'info' %}" class="active">{% translate 'info' %}</a>
     </div>
   </header>
   <body>

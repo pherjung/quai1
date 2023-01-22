@@ -1,27 +1,29 @@
+{%load i18n %}
+
 {% if request_leaves %}
   {% for data in request_leaves %}
     <tr id="info" class="info">
       <td>
-        <strong>Tour</strong>
+        <strong>{% translate 'Tour' %}</strong>
         </br>{{ data.user_shift.shift_name }} - {{ data.user_shift.depot }}
       </td>
       <td>
-        <strong>Horaire</strong>
+        <strong>{% translate 'Horaire' %}</strong>
         <p>{{ data.user_shift.start_hour|time:"H:i" }}</p>
         <p>{{ data.user_shift.end_hour|time:"H:i" }}</p>
       </td>
       <td>
-        <strong>Remarque</strong>
+        <strong>{% translate 'Remarque' %}</strong>
         {{ data.note|default_if_none:'' }}
       </td>
       <td colspan='3'>
-        <strong>Congés en échange</strong>
+        <strong>{% translate 'Congés en échange' %}</strong>
         <form id="leave" action="exchanges/accept/" method="post">
           {% csrf_token %}
           {{ given_leaves|get_item:data.user_shift.id }}
           <input value="{{ data.user_shift.id }}" name="id" type="hidden">
-          <input value="Accept" name="status" type="submit"></input>
-          <input value="Decline" name="status" type="submit"></input>
+          <button value="Accept" name="status" type="submit">{% translate 'Accepter' %}</button>
+          <button value="Decline" name="status" type="submit">{% translate 'Décliner' %}</button>
         </form>
       </td>
     </tr>

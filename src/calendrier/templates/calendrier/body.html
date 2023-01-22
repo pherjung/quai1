@@ -1,14 +1,15 @@
 {% extends 'calendrier/base.html' %}
+{% load i18n %}
 
 {% block content %}
   <div class='week_day'>
-    <div>MO</div>
-    <div>TU</div>
-    <div>WE</div>
-    <div>TH</div>
-    <div>FR</div>
-    <div>SA</div>
-    <div>SU</div>
+    <div>{% translate 'MO' %}</div>
+    <div>{% translate 'TU' %}</div>
+    <div>{% translate 'WE' %}</div>
+    <div>{% translate 'TH' %}</div>
+    <div>{% translate 'FR' %}</div>
+    <div>{% translate 'SA' %}</div>
+    <div>{% translate 'SU' %}</div>
   </div>
   <div id='parent' class='parent'>
     <div class="calendar" id="calendar">
@@ -18,6 +19,6 @@
   {% include 'exchange/dialog.html' %}
 
   <div id="button" class='d-grid gap-2 col-2 mx-auto'>
-    <button class='btn btn-secondary btn-lg ' onclick='next_month()'>Next month</button>
+    <button class='btn btn-secondary btn-lg ' onclick='next_month()'>{% translate 'Prochain mois' %}</button>
   </div>
 {% endblock %}
