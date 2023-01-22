@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.translation import gettext_lazy as _
 
 
 from django.core.exceptions import ValidationError
@@ -7,27 +8,27 @@ from django.core.exceptions import ValidationError
 class LeaveForms(forms.Form):
     # forms related to leave
     OPTIONS = [
-        ('give_leave', 'Mettre le congé en concours'),
+        ('give_leave', _('Mettre le congé en concours')),
     ]
     date = forms.CharField(widget=forms.HiddenInput())
-    give_leave = forms.ChoiceField(label='Souhait',
+    give_leave = forms.ChoiceField(label=_('Souhait'),
                                    choices=OPTIONS,
                                    required=True)
 
 
 class RequestLeaveForms(forms.Form):
     OPTIONS = [
-        ('request_leave', 'Demander un congé'),
-        ('schedule', "Modifier l'horaire"),
+        ('request_leave', _('Demander un congé')),
+        ('schedule', _("Modifier l'horaire")),
     ]
     date = forms.CharField(widget=forms.HiddenInput())
-    request_leave = forms.ChoiceField(label='Souhait',
+    request_leave = forms.ChoiceField(label=_('Souhait'),
                                       choices=OPTIONS,
                                       required=True,
                                       widget=forms.Select(
                                           attrs={'onchange': 'displayRelevantForm(this)'})
                                       )
-    start = forms.BooleanField(label="Entrée de service",
+    start = forms.BooleanField(label=_("Entrée de service"),
                                label_suffix="",
                                required=False,
                                widget=forms.CheckboxInput(
@@ -49,11 +50,11 @@ class RequestLeaveForms(forms.Form):
                                            'onchange': "from_between('start')",
                                        })
                                    )
-    tolerance_start = forms.DurationField(label="Tolérance +/-",
+    tolerance_start = forms.DurationField(label=_("Tolérance +/-"),
                                           initial='PT30M',
                                           required=False,
                                           )
-    end = forms.BooleanField(label="Fin de service",
+    end = forms.BooleanField(label=_("Fin de service"),
                              label_suffix="",
                              required=False,
                              widget=forms.CheckboxInput(
@@ -75,11 +76,11 @@ class RequestLeaveForms(forms.Form):
                                          'onchange': "from_between('end')",
                                      }),
                                  )
-    tolerance_end = forms.DurationField(label="Tolérance +/-",
+    tolerance_end = forms.DurationField(label=_("Tolérance +/-"),
                                         initial='PT30M',
                                         required=False,
                                         )
-    note = forms.CharField(label='Remarque',
+    note = forms.CharField(label=_('Remarque'),
                            required=False,
                            widget=forms.Textarea(attrs={
                                'cols': 20,
@@ -91,4 +92,4 @@ class RequestLeaveForms(forms.Form):
         start2 = cleaned_data['start_hour_2']
         if (start2 and start1) and start2 < start1:
             print('debug 1')
-            raise ValidationError("L'heure ne suit pas", code='invalid')
+            raise ValidationError(_("L'heure ne suit pas"), code='invalid')

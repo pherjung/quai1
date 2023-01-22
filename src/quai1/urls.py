@@ -16,12 +16,14 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from django.contrib.auth import views as auth_views
+from django.views.i18n import JavaScriptCatalog
 from quai1 import views as quai1
 from calendrier import views
 from calendarManager import views as cal
 
 urlpatterns = [
     path('', auth_views.LoginView.as_view(), name='home'),
+    path('calendar/jsi18n/', JavaScriptCatalog.as_view(), name='javascript-catalog'),
     path('admin/', admin.site.urls),
     path('accounts/', include('login.urls')),
     path('accounts/', include('django.contrib.auth.urls')),

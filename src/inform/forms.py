@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.translation import gettext_lazy as _
 from calendrier.models import Shift
 from exchange.models import Request_leave
 
@@ -15,7 +16,7 @@ class AcceptDeclineDateForm(forms.Form):
         else:
             for date in self.dates:
                 self.options.append((date[0], date[1]))
-            self.options.append(('default', 'À discuter'))
+            self.options.append(('default', _('À discuter')))
 
         self.fields['accept_decline_date'].choices = self.options
 
@@ -31,7 +32,7 @@ class AcceptDeclineDateForm(forms.Form):
                                  widget=forms.TextInput(attrs={
                                      'id': 'dates',
                                      'class': 'form-control',
-                                     'placeholder': 'Date(s) à sélectionner'
+                                     'placeholder': _('Date(s) à sélectionner')
                                  }))
 
 

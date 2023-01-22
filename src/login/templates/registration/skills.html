@@ -1,11 +1,12 @@
 {% extends '../login/base.html' %}
+{% load i18n %}
 
-{% block title %}Login{% endblock %}
+{% block title %}{% translate 'Login' %}{% endblock %}
 
 {% block content %}
   <form method="post">
     {% csrf_token %}
     {{ skills.as_p }}
-    <button type="submit">Continue</button>
+    <button type="submit">{% translate 'Continue' %}</button>
   </form>
 {% endblock %}

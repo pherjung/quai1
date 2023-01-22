@@ -1,6 +1,8 @@
+{% load i18n %}
+
 {% if know %}
-  <td colspan="2">
-    <strong style="color: red;">Mon tour ne doit pas contenir</strong>
+  <td>
+    <strong style="color: red;">{% translate 'Collègue inapte sur :' %}</strong>
     {% for r1 in know.0 %}
       <p>* {{ r1.0 }}</p>
     {% endfor %}

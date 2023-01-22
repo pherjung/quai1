@@ -1,8 +1,9 @@
+import os
 from django.urls import reverse
 from django.http import HttpResponseRedirect, FileResponse
-import os
 from django.contrib.auth import login
 from django.shortcuts import render
+from django.utils.translation import get_language_from_request
 from .forms import CustomUserCreationForm
 
 
@@ -20,5 +21,6 @@ def SignUpView(request):
 
 
 def url_file(request):
-    file = os.path.join('static', 'login', 'url_sopre_fr.pdf')
+    file_lang = f'url_sopre_{get_language_from_request(request)}.pdf'
+    file = os.path.join('static', 'login', file_lang)
     return FileResponse(open(file, 'rb'))

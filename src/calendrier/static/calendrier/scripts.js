@@ -234,14 +234,14 @@ function from_between(name) {
   field2 = document.getElementById('id_' + name + '_hour_2').value
   text = document.getElementById('info_' + name)
   if (field1 && field2) {
-    text.innerHTML = 'Entre :'
+    text.innerHTML = gettext('Entre :');
   } else {
       switch(name) {
         case 'start':
-          text.innerHTML = 'Dès :'
+          text.innerHTML = gettext('Dès :');
           break;
         case 'end':
-          text.innerHTML = "Jusqu'à :"
+          text.innerHTML = gettext("Jusqu'à :");
           break;
       }
   }
@@ -251,18 +251,23 @@ function from_between(name) {
 function validate(cc, subject, obj) {
   var to = "repartition@sbb.ch";
   var date1 = obj.closest('tr').querySelector('p').textContent;
-  if (subject === 'Échanges congé') {
-    var date2 = obj.closest('tr').querySelector('select').value
-    var subj = subject + " " + date1 + " - " + date2
-    var msg = "Bonjour, j'échange avec " + cc + " mon tour du " + date1 + " en échange de mon congé du " + date2;
+  var msg1 = gettext("Bonjour, j'échange avec");
+  var msg2 = gettext("mon tour du");
+  if (subject === 'leave') {
+    var subject = gettext('Échange congé');
+    var date2 = obj.closest('tr').querySelector('select').value;
+    var subj = `${subject} ${date1} - ${date2}`;
+    var msg3 = gettext('en échange de mon congé du');
+    var msg = `${msg1} ${cc} ${msg2} ${date1} ${msg3} ${date2}`;
 
   } else {
-    var subj = subject + " " + date1
-    var msg = "Bonjour, j'échange avec " + cc + " mou tour du " + date1;
+    var subject = gettext('Échange le tour du');
+    var subj = `${subject} ${date1}`;
+    var msg = `${msg1} ${cc} ${msg2} ${date1}`;
 
   }
 
-  mail = "mailto:" + to + "?cc=" + cc + "&subject=" + subj + "&body=" + msg;
+  mail = `mailto:${to}?cc=${cc}&subject=${subj}&body=${msg}`;
   setTimeout(function(){document.location.href = mail;},250);
 
 }
