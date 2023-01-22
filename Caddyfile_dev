@@ -5,10 +5,6 @@
 
 
 localhost {
-        handle_path /static/* {
-                root * /srv/static
-                file_server
-        }
         handle {
                 reverse_proxy django:8000
         }
