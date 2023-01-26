@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta, time
 
 from calendrier.models import Shift
 from .models import Give_leave, Request_leave, Request_shift
@@ -102,17 +102,25 @@ def search_shifts(user, form, form_date, switch):
         case 3:
             end = end_hour1 if end_hour1 else end_hour2
             plus = datetime.combine(form_date, end) + tolerance_end
+            if plus.time() <= time(6, 0):
+                plus += timedelta(hours=24)
             query['end_hour__lt'] = plus
         # Search between end_minus and end_plus
         case 6:
             minus = datetime.combine(form_date, end_hour1) - tolerance_end
+            if minus.time() <= time(6, 0):
+                minus += timedelta(hours=24)
             plus = datetime.combine(form_date, end_hour2) + tolerance_end
+            if plus.time() <= time(6, 0):
+                plus += timedelta(hours=24)
             query['end_hour__range'] = [minus, plus]
         case 4:
             start = start_hour1 if start_hour1 else start_hour2
             minus = datetime.combine(form_date, start) - tolerance_start
             end = end_hour1 if end_hour1 else end_hour2
             plus = datetime.combine(form_date, end) + tolerance_end
+            if plus.time() <= time(6, 0):
+                plus += timedelta(hours=24)
             query['start_hour__gt'] = minus
             query['end_hour__lt'] = plus
         case _:
