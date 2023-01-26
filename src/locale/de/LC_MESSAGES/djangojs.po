@@ -36,16 +36,16 @@ msgstr "Guten Tag, ich tausch mit"
 
 #: calendrier/static/calendrier/scripts.js:255
 msgid "mon tour du"
-msgstr "mein Tour von"
+msgstr "meine Tour vom"
 
 #: calendrier/static/calendrier/scripts.js:257
 msgid "Échange congé"
-msgstr "Urlaub Austausch"
+msgstr "Urlaubs-Tausch"
 
 #: calendrier/static/calendrier/scripts.js:260
 msgid "en échange de mon congé du"
-msgstr "im Austausch von meinem Urlaub von"
+msgstr "im Austausch mit meinem Urlaub vom"
 
 #: calendrier/static/calendrier/scripts.js:264
 msgid "Échange le tour du"
-msgstr "Tausche die Tour von"
+msgstr "Tausche die Tour vom"

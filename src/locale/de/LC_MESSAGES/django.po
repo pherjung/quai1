@@ -48,7 +48,7 @@ msgstr "SO"
 
 #: calendrier/templates/calendrier/body.html:22
 msgid "Prochain mois"
-msgstr "Nächsten Monat"
+msgstr "Nächster Monat"
 
 #: calendrier/templates/calendrier/header.html:6
 #: login/templates/login/base.html:23
@@ -61,7 +61,7 @@ msgstr "Abmelden"
 
 #: exchange/forms.py:11
 msgid "Mettre le congé en concours"
-msgstr "Urlaub in den Wettbewerb stellen"
+msgstr "Urlaub Ausschreiben"
 
 #: exchange/forms.py:14 exchange/forms.py:25
 #: inform/templates/inform/user_wishes.html:33
@@ -78,7 +78,7 @@ msgstr "Zeitplan ändern"
 
 #: exchange/forms.py:31 inform/templates/inform/user_wishes.html:35
 msgid "Entrée de service"
-msgstr "Diensteintritt"
+msgstr "Dienstbeginn"
 
 #: exchange/forms.py:53 exchange/forms.py:79
 msgid "Tolérance +/-"
@@ -86,7 +86,7 @@ msgstr "Toleranz +/-"
 
 #: exchange/forms.py:57 inform/templates/inform/user_wishes.html:37
 msgid "Fin de service"
-msgstr "Dienstaustritt"
+msgstr "Dienstende"
 
 #: exchange/forms.py:83 inform/templates/inform/exchanges.html:16
 #: inform/templates/inform/exchanges_shift.html:16
@@ -96,7 +96,7 @@ msgstr "Bemerkung"
 
 #: exchange/forms.py:97 exchange/forms.py:101
 msgid "L'heure ne suit pas"
-msgstr "Die Uhrzeit folgt nicht"
+msgstr "Endzeit vor Anfangszeit"
 
 #: exchange/templates/exchange/dialog.html:12
 #: exchange/templates/exchange/dialog.html:45
@@ -108,7 +108,7 @@ msgstr "Bestätigen"
 #: inform/forms.py:19 inform/templates/inform/helping.html:33
 #: inform/templates/inform/summary.html:24
 msgid "À discuter"
-msgstr "Zu diskutieren"
+msgstr "Abzusprechen"
 
 #: inform/forms.py:35
 msgid "Date(s) à sélectionner"
@@ -198,7 +198,7 @@ msgstr "Im Austausch arbeite ich"
 
 #: inform/templates/inform/wishes.html:26
 msgid "Vérifier la comptabilité"
-msgstr "Überprüfen ob Austauschbar ist"
+msgstr "Überprüfen ob Austausch möglich ist"
 
 #: inform/templates/inform/wishes.html:47
 msgid "Horaire de son tour"
@@ -214,7 +214,7 @@ msgstr "URL für den SOPREweb Kalendar"
 
 #: login/models.py:31
 msgid "Phone number"
-msgstr "Handy"
+msgstr "Telefon Nr."
 
 #: login/templates/registration/login.html:4
 #: login/templates/registration/login.html:7
