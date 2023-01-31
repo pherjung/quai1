@@ -36,18 +36,21 @@ def define_art(shift):
     return art_shift
 
 
-def find_2serie(last, date, username):
+def find_2serie(last, date, username, next_serie):
     """
     Find previous/next leave
     last->Boolean
     date->datetime.date
     username->str
-    return calendar Shift model
+    :option next_serie: Search overnext serie
+    :type next_serie: Boolean
+    return datetime
     """
     i = 1
     serie = 0
     leaves = ('RT', 'CT', 'RTT', 'CTT', 'F', 'CTS', 'RTV', 'CTV')
     not_exist = 0
+    day = None
     while True:
         a = 1
         new_date = date-td(days=i) if last else date+td(days=i)
@@ -62,7 +65,7 @@ def find_2serie(last, date, username):
             if not_exist > 1:
                 break
             continue
-        if day.shift_name in leaves:
+        if day.shift_name in leaves and next_serie:
             while True:
                 new_date = date-td(days=i+a) if last else date+td(days=i+a)
                 try:
@@ -79,11 +82,16 @@ def find_2serie(last, date, username):
                     i += a
                     break
                 a += 1
+        elif day.shift_name in leaves and not next_serie:
+            break
 
         if serie == 2:
-            return day
+            break
 
         i += 1
+
+    day = day.date if day else date.date()
+    return day
 
 
 def find(last, date, username):
@@ -94,12 +102,12 @@ def find(last, date, username):
     username->str
     return calendar Shift model
     """
-    serie = find_2serie(last, date, username)
+    serie = find_2serie(last, date, username, True)
     if not serie:
         return
     start_date = date
     increment = 1
-    while start_date != serie.date:
+    while start_date.date() != serie:
         new_date = date-td(days=increment) if last else date+td(days=increment)
         try:
             day = Shift.objects.get(date=new_date,
@@ -129,7 +137,7 @@ def horary(last, datum, username):
     return datetime.datetime object
     """
     work_day = find(last, datum, username)
-    if work_day:
+    if isinstance(work_day[0], Shift):
         work_end = work_day[0].end_hour
         start_raw = work_end if last else work_day[0].start_hour
     else:
