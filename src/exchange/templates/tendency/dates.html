@@ -1,11 +1,11 @@
 {% load i18n %}
 
-{% if false_date %}
-    <p>{% translate "Veuillez sélectionner à partir du " %}{{ date }}</p>
-{% else %}
+{% if serie_start %}
     <label for="id_date_tendency">{% translate "Jusqu'au" %}</label>
     <select id="id_date_tendency" name="date_tendency">
-        <option value="{{ date }}">{{ date }}</option>
+        {% for date in dates %}
+            <option value="{{ date|date:'Y-m-d' }}">{{ date }}</option>
+        {% endfor %}
     </select>
     <label for="id_tendency">{% translate "Type de tendance" %}</label>
     <select name="tendency" id="id_tendency">
