@@ -46,7 +46,7 @@ def find_2serie(last, date, username):
     """
     i = 1
     serie = 0
-    leaves = ('RT', 'CT', 'RTT', 'CTT', 'F', 'CTS')
+    leaves = ('RT', 'CT', 'RTT', 'CTT', 'F', 'CTS', 'RTV', 'CTV')
     not_exist = 0
     while True:
         a = 1
