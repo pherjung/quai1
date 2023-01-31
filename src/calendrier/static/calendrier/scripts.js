@@ -132,6 +132,22 @@ function exchanges(date, url) {
 
 }
 
+function tendency(date, obj) {
+  const csrftoken = getCookie('csrftoken');
+  $.ajax({
+    type: 'POST',
+    headers: {'X-CSRFToken': csrftoken},
+    mode: 'same-origin',
+    data: JSON.stringify(date),
+    url: '/calendar/dates_tendency/',
+    success: function(data){
+      $('#tendency').html(data);
+    }
+  })
+  return false;
+
+}
+
 function displayBlock(obj, id) {
   var full_date = obj.id
   var shift = obj.querySelector("#shift");
@@ -170,12 +186,17 @@ function displayBlock(obj, id) {
 }
 
 function displayRelevantForm(obj) {
+  //User selected an option from the list
   if (obj?.id === 'id_request_leave') {
     var shift_class = obj.name;
+    var date = obj.form.querySelector('#id_date').getAttribute('value')
+  //User clicked on a date on the calendar
   } else {
     var shift_class = obj.querySelector("#shift").className;
-    var full_date = obj.className.replace(/_/g, ' ');
     // Get the full date
+    var full_date = obj.className.replace(/_/g, ' ');
+    var date = obj.id;
+    // Set the full date
     document.getElementById("full_date").innerHTML = full_date;
     var dates = document.getElementsByName('date');
     // Set date to all forms (ask for a leave or for a swap)
@@ -185,7 +206,7 @@ function displayRelevantForm(obj) {
   }
 
   // Choose right form
-  forms = document.getElementsByTagName('form');
+  var forms = document.getElementsByTagName('form');
   var reg_leaves = /^(C|R)T*/
   if (reg_leaves.test(shift_class)) {
     var form = 'leave_form';
@@ -201,10 +222,20 @@ function displayRelevantForm(obj) {
   document.getElementById(form).style.display = ""
 
   form = document.getElementById("id_request_leave").value
-  if (form == "request_leave") {
-    document.getElementById("schedule").style.display = "none";
-  } else {
-    document.getElementById("schedule").style.display = "";
+  switch(form) {
+    case 'request_leave':
+      document.getElementById("schedule").style.display = "none";
+      document.getElementById("tendency").style.display = "none";
+      break;
+    case 'schedule':
+      document.getElementById("schedule").style.display = "";
+      document.getElementById("tendency").style.display = "none";
+      break;
+    case 'tendency':
+      document.getElementById("tendency").style.display = "";
+      document.getElementById("schedule").style.display = "none";
+      tendency(date, obj);
+      break;
   }
 
 }

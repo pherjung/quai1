@@ -38,6 +38,12 @@
         {{ shift_form.shift_in_hour }}</br>
       </div>
     </div>
+    <div id="tendency">
+      {{ shift_form.date_tendency.label }}:
+      {{ shift_form.date_tendency }}
+      {{ shift_form.tendency.label }}:
+      {{ shift_form.tendency }}
+    </div>
     <div id="textarea">
       {{ shift_form.note.label }} :</br>
       {{ shift_form.note }}

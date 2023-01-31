@@ -1,0 +1,22 @@
+{% load i18n %}
+
+{% if false_date %}
+    <p>{% translate "Veuillez sélectionner à partir du " %}{{ date }}</p>
+{% else %}
+    <label for="id_date_tendency">{% translate "Jusqu'au" %}</label>
+    <select id="id_date_tendency" name="date_tendency">
+        <option value="{{ date }}">{{ date }}</option>
+    </select>
+    <label for="id_tendency">{% translate "Type de tendance" %}</label>
+    <select name="tendency" id="id_tendency">
+        {% for tendency in tendencies %}
+            <option value="{{ tendency.0 }}">{{ tendency.1 }}</option>
+        {% endfor %}
+    </select>
+{% else %}
+    {% if dates %}
+        <p>{% translate "Veuillez sélectionner à partir du " %}{{ dates.0 }}</p>
+    {% else %}
+        <p>{% translate "Jour isolé. Impossible de basculer la tendance" %}</p>
+    {% endif %}
+{% endif %}
