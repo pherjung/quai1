@@ -7,7 +7,7 @@
 <h2>{% translate 'Login' %}<h2>
 <form method="post">
   {% csrf_token %}
-  {{ form.as_p  }}
+  {{ form.as_p }}
   <button type="submit">{% translate 'Log In' %}</button>
 </form>
 <a href="{% url 'signup' %}">{% translate 'Sign Up' %}</a>

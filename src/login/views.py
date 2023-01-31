@@ -1,10 +1,15 @@
 import os
+from django.contrib.auth import views as auth_views
 from django.urls import reverse
 from django.http import HttpResponseRedirect, FileResponse
 from django.contrib.auth import login
 from django.shortcuts import render
 from django.utils.translation import get_language_from_request
-from .forms import CustomUserCreationForm
+from .forms import User, CustomUserCreationForm
+
+
+class LoginView(auth_views.LoginView):
+    form_class = User
 
 
 def SignUpView(request):
