@@ -103,11 +103,10 @@ def find(last, date, username):
     return calendar Shift model
     """
     serie = find_2serie(last, date, username, True)
-    if not serie:
-        return
     start_date = date
     increment = 1
-    while start_date.date() != serie:
+    art = None
+    while start_date != serie:
         new_date = date-td(days=increment) if last else date+td(days=increment)
         try:
             day = Shift.objects.get(date=new_date,
@@ -117,14 +116,16 @@ def find(last, date, username):
             continue
         if day.end_hour:
             art = define_art(day)
-            return day, increment, art
-        # In case no work date is found
-        if day.shift_name == '200':
-            return serie, 0, None
+            serie = day
+            break
 
         # In case next day are leaves
         increment += 1
         start_date = start_date-td(1) if last else start_date+td(1)
+
+    art = art if art else None
+    increment = increment if art else 0
+    return serie, increment, art
 
 
 def horary(last, datum, username):
