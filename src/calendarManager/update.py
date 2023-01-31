@@ -1,6 +1,6 @@
-from django.db.models import Q
 from datetime import datetime
 import re
+from django.db.models import Q
 
 from calendrier.models import Shift
 from exchange.models import Request_shift

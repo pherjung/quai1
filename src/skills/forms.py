@@ -2,9 +2,6 @@ from django import forms
 from .models import Route, Vehicle
 
 
-from django.core.exceptions import ValidationError
-
-
 class SkillForm(forms.Form):
     def __init__(self, *args, **kwargs):
         self.selected = kwargs.pop('selected')
