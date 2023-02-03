@@ -12,6 +12,32 @@ class Give_leave(models.Model):
                             on_delete=models.DO_NOTHING)
 
 
+class Request_tendency_log(models.Model):
+    user = models.ForeignKey(CustomUser,
+                             on_delete=models.DO_NOTHING)
+    start_date = models.DateField()
+    end_date = models.DateField()
+    # 0 is morning, 1 is night
+    tendency = models.BooleanField()
+    note = models.TextField(null=True)
+    active = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'start_date', 'end_date'],
+                                    name='unique_tendency_log')
+        ]
+
+
+class Request_tendency(models.Model):
+    user_shifts = models.ManyToManyField(Shift, related_name='user_shifts')
+    giver_shifts = models.ManyToManyField(Shift, related_name='giver_shifts')
+    accepted = models.BooleanField(null=True)
+    confirmed = models.BooleanField(default=False)
+    request = models.ForeignKey(Request_tendency_log,
+                                on_delete=models.DO_NOTHING)
+
+
 class Request_shift_log(models.Model):
     user = models.ForeignKey(CustomUser,
                              on_delete=models.DO_NOTHING)

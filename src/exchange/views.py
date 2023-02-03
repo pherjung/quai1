@@ -1,14 +1,16 @@
+from datetime import datetime
 from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.db import IntegrityError
-from datetime import datetime
 from django.db.models import Q
+from django.db.models import Count
 
 from calendrier.models import Shift
+from quai1.const import LEAVES
 from .forms import LeaveForms, RequestLeaveForms
-from .models import Give_leave, Request_leave, Request_shift_log, Request_leave_log
+from .models import Give_leave, Request_shift_log, Request_leave_log, Request_tendency_log, Request_tendency
 from .update_shift import search_shifts, write_legal_leaves, write_legal_shifts
-from .rest_time import start_end_hour
+from .rest_time import define_art, start_end_hour
 
 
 def save_leave(request):
@@ -27,7 +29,7 @@ def save_leave(request):
 
 
 def modify_shift(request):
-    "Ask for a leave or to change the shift"
+    "Ask for a leave, to change the shift or to change the tendency"
     if request.method == 'POST':
         form = RequestLeaveForms(request.POST)
         if form.is_valid():
@@ -67,5 +69,48 @@ def modify_shift(request):
                     note=note
                 )
                 write_legal_shifts(user_shift, shifts, note, log)
+            elif form.cleaned_data['request_leave'] == 'tendency':
+                tendency_end = datetime.strptime(form.cleaned_data['date_tendency'], "%Y-%m-%d")
+                end_hour = start_end_hour(tendency_end, request.user)
+                if form.cleaned_data['tendency']:
+                    # Searchs night shift
+                    start = Q(date=form_date) & \
+                        Q(start_hour__lte=form_date.replace(hour=9)) | \
+                        Q(date=tendency_end) & \
+                        Q(start_hour__lte=tendency_end.replace(hour=9))
+                else:
+                    # Searchs morning shift
+                    start = Q(date=form_date,
+                              end_hour__gte=form_date.replace(hour=17)) | \
+                        Q(date=tendency_end,
+                          end_hour__gte=tendency_end.replace(hour=17))
 
+                exclude = Q(owner=request.user) | \
+                    Q(shift_name__in=LEAVES) | \
+                    Q(date=form_date, start_hour__lte=hour_range['start_hour']) | \
+                    Q(date=tendency_end,
+                      end_hour__gte=end_hour['end_hour'])
+                # Search people working at the same date range
+                shifts = Shift.objects.filter(
+                    date__range=[form_date, tendency_end]
+                ).exclude(exclude | start).order_by('owner', 'date')
+                date_range = (tendency_end-form_date).days+1
+                user_counted = shifts.values('owner').annotate(total=Count('owner'))
+                to_exclude = user_counted.exclude(total=date_range).values('owner')
+                shifts = shifts.exclude(owner__in=to_exclude)
+                users = shifts.distinct('owner')
+                log = Request_tendency_log.objects.create(
+                    user=request.user,
+                    start_date=form_date,
+                    end_date=tendency_end,
+                    tendency=form.cleaned_data['tendency'],
+                    note=note
+                )
+
+                for user in users:
+                    req = Request_tendency.objects.create(request=log)
+                    req.user_shifts.add(*Shift.objects.filter(owner=request.user,
+                                                              date__range=[form_date,
+                                                                           tendency_end]))
+                    req.giver_shifts.add(*shifts.filter(owner=user.owner))
     return HttpResponseRedirect(reverse('calendar'))
