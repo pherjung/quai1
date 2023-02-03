@@ -1,5 +1,37 @@
 {% load i18n %}
 
+{% if tendency %}
+  {% for serie in tendency %}
+    <tr id="info" class="info">
+      <td>
+        <strong>{% translate 'Date' %}</strong>
+        <p>{{ serie.1|date:"l d.m.y" }}</p>
+      </td>
+      <td>
+        </br>
+        <p>{{ serie.2|date:"l d.m.y" }}</p>
+      </td>
+      <td colspan='2'>
+        <strong>{% translate 'Tendance souhaitée' %}</strong>
+        {% if serie.3 %}
+          <p>Soir</p>
+        {% else %}
+          <p>Matin</p>
+        {% endif %}
+      </td>
+      <td colspan="2">
+        </br>
+        <form action="wish/delete/" method="post">
+          {% csrf_token %}
+          {{ tendency_form|get_item:serie.0 }}
+          <input value="tendency" name="shift" type="hidden">
+          <input value="{% translate 'Supprimer' %}" name="status" type="submit"></input>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+{% endif %}
+
 {% if wishes %}
   {% for wish in wishes %}
     <tr id="info" class="info">

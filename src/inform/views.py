@@ -5,7 +5,7 @@ from django.shortcuts import render
 from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.db.models import Q
-from exchange.models import Request_leave, Request_leave_log, Give_leave, Request_shift, Request_shift_log
+from exchange.models import Request_leave, Request_leave_log, Give_leave, Request_shift, Request_shift_log, Request_tendency, Request_tendency_log
 from exchange.update_shift import exclude_illegal
 from calendrier.models import Shift
 from skills.views import compare
@@ -37,6 +37,15 @@ def gifts(request):
 
 def wishes(request):
     date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
+    tendency = Request_tendency_log.objects.filter(
+        user=request.user,
+        start_date=date,
+        active=True
+    ).values_list('id', 'start_date', 'end_date', 'tendency', 'note')
+    tendency_form = {}
+    for serie in tendency:
+        tendency_form[serie[0]] = DeleteForm(leave_id=serie[0]).as_p()
+
     user_wishes = Request_leave_log.objects.filter(
         user=request.user,
         active=True,
@@ -65,7 +74,9 @@ def wishes(request):
     for day in schedules:
         schedules_form[day[6]] = DeleteForm(leave_id=day[6])
 
-    context = {'wishes': user_wishes,
+    context = {'tendency': tendency,
+               'tendency_form': tendency_form,
+               'wishes': user_wishes,
                'wishes_form': wishes_dict,
                'schedules': schedules,
                'schedules_form': schedules_form}
@@ -88,6 +99,13 @@ def delete_wish(request):
                 ).delete()
                 Request_shift_log.objects.filter(
                     id=form.cleaned_data['leave'],
+                ).update(active=False)
+            elif 'tendency' in request.POST:
+                Request_tendency.objects.filter(
+                    request__id=form.cleaned_data['leave'],
+                ).delete()
+                Request_tendency_log.objects.filter(
+                    id=form.cleaned_data['leave']
                 ).update(active=False)
             else:
                 Request_leave.objects.filter(

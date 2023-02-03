@@ -35,6 +35,11 @@ def monthly_calendar(request):
         date__range=[month_days[0][0],
                      month_days[-1][-1]],
         active=True).values_list('id')
+    asked_tendencies = wish.Request_tendency_log.objects.filter(
+        user=request.user,
+        start_date__range=[month_days[0][0], month_days[-1][-1]],
+        active=True
+    ).values_list('id')
     # User can help or has an accepted swap offer
     work = wish.Request_shift.objects.filter(
         Q(user_shift__owner=request.user) | Q(giver_shift__owner=request.user),
@@ -63,7 +68,11 @@ def monthly_calendar(request):
                     # User ask for help
                     div_leave = asked_leaves.filter(date=day)
                     div_shift = asked_shifts.filter(date=day)
-                    top_div = 'wish' if div_leave or div_shift else 'default'
+                    div_tendency = asked_tendencies.filter(start_date=day)
+                    if div_leave or div_shift or div_tendency:
+                        top_div = 'wish'
+                    else:
+                        top_div = 'default'
                     # User can help
                     swap_shift = work.filter(request__date=day,
                                              giver_shift__owner=request.user,
