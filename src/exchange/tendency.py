@@ -8,7 +8,7 @@ from quai1.const import LEAVES
 
 
 def dates(request):
-    "Return datas to toggle tendency"
+    "Return dates to toggle tendency"
     date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
     day_before_weekend = find_2serie(False, date, request.user, False)
     last_shift = Shift.objects.filter(date=day_before_weekend,
