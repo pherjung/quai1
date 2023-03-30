@@ -75,9 +75,9 @@ def modify_shift(request):
                 if form.cleaned_data['tendency']:
                     # Searchs night shift
                     start = Q(date=form_date) & \
-                        Q(start_hour__lte=form_date.replace(hour=9)) | \
+                        Q(start_hour__lte=form_date.replace(hour=8)) | \
                         Q(date=tendency_end) & \
-                        Q(start_hour__lte=tendency_end.replace(hour=9))
+                        Q(start_hour__lte=tendency_end.replace(hour=8))
                 else:
                     # Searchs morning shift
                     start = Q(date=form_date,
