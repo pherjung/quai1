@@ -9,6 +9,7 @@ RUN apt-get update \
 WORKDIR /srv
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir ipython
 COPY ./src/ .
 
 EXPOSE 8000
