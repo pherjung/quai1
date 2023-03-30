@@ -16,5 +16,6 @@ class Shift(models.Model):
                               on_delete=models.DO_NOTHING)
 
     class Meta:
+        ordering = ['date']
         constraints = [models.UniqueConstraint(fields=['date', 'owner'],
                                                name='unique_shift')]
