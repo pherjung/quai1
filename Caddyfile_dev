@@ -3,7 +3,6 @@
         acme_ca https://acme-staging-v02.api.letsencrypt.org/directory
 }
 
-
 localhost {
         handle {
                 reverse_proxy django:8000

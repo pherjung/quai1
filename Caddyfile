@@ -2,7 +2,6 @@
         email patrick.hervieux+quai1@pherjung.ch
 }
 
-
 quai1.pherjung.ch {
         handle_path /static/* {
                 root * /srv/static
