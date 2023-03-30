@@ -72,7 +72,8 @@ def modify_shift(request):
             elif form.cleaned_data['request_leave'] == 'tendency':
                 tendency_end = datetime.strptime(form.cleaned_data['date_tendency'], "%Y-%m-%d")
                 end_hour = start_end_hour(tendency_end, request.user)
-                if form.cleaned_data['tendency']:
+                # Not sexy at all. Need to find out how to normalize a ChoiceField to boolean
+                if form.cleaned_data['tendency'] == 'True':
                     # Searchs night shift
                     start = Q(date=form_date) & \
                         Q(start_hour__lte=form_date.replace(hour=8)) | \

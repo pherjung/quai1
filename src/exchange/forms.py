@@ -99,7 +99,8 @@ class RequestLeaveForms(forms.Form):
                                       choices=[],
                                       required=False)
     tendency = forms.ChoiceField(label=_('Type de tendance :'),
-                                 choices=[(0, _('Matin')), (1, _('Soir'))],
+                                 choices=[(False, _('Matin')),
+                                          (True, _('Soir'))],
                                  required=False)
     note = forms.CharField(label=_('Remarque'),
                            required=False,

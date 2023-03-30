@@ -22,12 +22,12 @@ def dates(request):
     yesterday_shift = Shift.objects.get(date=yesterday, owner=request.user)
     toggle_last_day = define_art(yesterday_shift)
     list_dates = []
-    tendencies = [(0, _('Matin')), (1, _('Soir'))]
+    tendencies = [(False, _('Matin')), (True, _('Soir'))]
     match toggle_last_day:
         case 'evening' | 'night-end' | 'morning-end':
             serie_start = False
             list_dates.append(first_day_serie)
-            tendencies = [(0, _('Matin'))]
+            tendencies = [(False, _('Matin'))]
         case 'night-start' | 'morning-start' | 'middle':
             serie_start = True
         case None:
@@ -45,14 +45,14 @@ def dates(request):
     toggle = define_art(user_shift)
     if toggle in ('night-start', 'morning-start', 'middle') and serie_start:
         list_dates.append(day_before_weekend)
-        tendencies = [(1, _('Soir'))]
+        tendencies = [(True, _('Soir'))]
 
     if toggle in ('evening', 'night-end', 'morning-end') and serie_start:
         while date.date() != day_before_weekend:
             date += timedelta(days=1)
             list_dates.append(date.date())
         list_dates.sort(reverse=True)
-        tendencies = [(0, _('Matin'))]
+        tendencies = [(False, _('Matin'))]
 
     if toggle is None:
         shifts = Shift.objects.filter(date__range=[first_day_serie,
