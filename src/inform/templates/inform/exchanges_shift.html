@@ -23,7 +23,7 @@
         <form id="shift" action="exchanges/accept/" method="post">
           {% csrf_token %}
           {{ request_shifts_forms|get_item:shift.user_shift }}
-          <input value="{{ shift.user_shift }}" name="id" type="hidden">
+          <input value="{{ shift.user_shift.id }}" name="id" type="hidden">
           <button value="Accept" name="status" type="submit">{% translate 'Accepter' %}</button>
           <button value="Decline" name="status" type="submit">{% translate 'Décliner' %}</button>
         </form>
