@@ -10,7 +10,7 @@ from quai1.const import LEAVES
 from .forms import LeaveForms, RequestLeaveForms
 from .models import Give_leave, Request_shift_log, Request_leave_log, Request_tendency_log, Request_tendency
 from .update_shift import search_shifts, write_legal_leaves, write_legal_shifts
-from .rest_time import define_art, start_end_hour
+from .rest_time import define_art, start_end_hour, horary
 
 
 def save_leave(request):
@@ -121,11 +121,23 @@ def modify_shift(request):
                     tendency=form.cleaned_data['tendency'],
                     note=note
                 )
-
+                # Check if it's legal for the donor
+                asker_start = asker_shifts[0][1]
+                asker_end = asker_shifts[date_range-1][2]
                 for user in users:
-                    req = Request_tendency.objects.create(request=log)
-                    req.user_shifts.add(*Shift.objects.filter(owner=request.user,
-                                                              date__range=[form_date,
-                                                                           tendency_end]))
-                    req.giver_shifts.add(*shifts.filter(owner=user.owner))
+                    donor_start = horary(True, form_date, user.owner)
+                    if not asker_start:
+                        asker_start = donor_start
+
+                    donor_end = horary(False, tendency_end, user.owner)
+                    if not asker_end:
+                        asker_end = donor_end
+
+                    # Only keeep legal changes
+                    if asker_start >= donor_start and donor_end >= asker_end:
+                        req = Request_tendency.objects.create(request=log)
+                        req.user_shifts.add(*Shift.objects.filter(owner=request.user,
+                                                                  date__range=[form_date,
+                                                                               tendency_end]))
+                        req.giver_shifts.add(*shifts.filter(owner=user.owner))
     return HttpResponseRedirect(reverse('calendar'))
