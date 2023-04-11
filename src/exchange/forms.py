@@ -1,7 +1,5 @@
 from django import forms
 from django.utils.translation import gettext_lazy as _
-
-
 from django.core.exceptions import ValidationError
 
 
@@ -19,7 +17,7 @@ class LeaveForms(forms.Form):
 class RequestLeaveForms(forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if args:
+        if args and 'date_tendency' in args[0]:
             self.tendency = args[0]['date_tendency']
         else:
             self.tendency = None
