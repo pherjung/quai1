@@ -95,15 +95,15 @@ def modify_shift(request):
                 else:
                     # Search morning shift
                     start = Q(date=form_date,
-                              end_hour__gte=form_date.replace(hour=17)) | \
+                              end_hour__gt=form_date.replace(hour=17)) | \
                         Q(date=tendency_end,
-                          end_hour__gte=tendency_end.replace(hour=17))
+                          end_hour__gt=tendency_end.replace(hour=17))
 
                 exclude = Q(owner=request.user) | \
                     Q(shift_name__in=LEAVES) | \
                     Q(date=form_date, start_hour__lte=hour_range['start_hour']) | \
                     Q(date=tendency_end,
-                      end_hour__gte=end_hour['end_hour'])
+                      end_hour__gt=end_hour['end_hour'])
                 # Search for people working on the same date range
                 shifts = Shift.objects.filter(
                     date__range=[form_date, tendency_end],
