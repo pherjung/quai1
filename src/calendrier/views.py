@@ -73,10 +73,9 @@ def monthly_calendar(request):
                     div_leave = asked_leaves.filter(date=day)
                     div_shift = asked_shifts.filter(date=day)
                     div_tendency = asked_tendencies.filter(start_date=day)
+                    top_div = 'default'
                     if div_leave or div_shift or div_tendency:
                         top_div = 'wish'
-                    else:
-                        top_div = 'default'
                     # User can help
                     swap_shift = work.filter(request__date=day,
                                              giver_shift__owner=request.user,
