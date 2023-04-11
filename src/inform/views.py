@@ -204,6 +204,26 @@ def recover_ungiven_shifts(request):
     return render(request, 'inform/exchanges_shift.html', context)
 
 
+def recover_ungiven_tendencies(request):
+    """
+    Recover all tendency the connected user can exchange
+    """
+    date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
+    req = Request_tendency.objects.filter(
+        request__start_date=date,
+        giver_shifts__owner=request.user,
+        accepted=None).distinct('giver_shifts__owner')
+    tendencies_forms = {}
+    for item in req:
+        tendencies_forms[item.id] = AcceptDeclineForm(
+            shift_id=item.id,
+            kind_id='tendency').as_p()
+
+    context = {'request_tendencies': req,
+               'request_tendencies_forms': tendencies_forms}
+    return render(request, 'inform/exchanges_tendencies.html', context)
+
+
 # Leaves and Shifts should be seperated
 def accept(request):
     """

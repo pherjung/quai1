@@ -55,11 +55,15 @@ def monthly_calendar(request):
         request__date__range=[month_days[0][0],
                               month_days[-1][-1]],
     ).values_list('validated', 'user_shift__shift_name')
+    tendencies = wish.Request_tendency.objects.filter(
+        Q(user_shifts__owner=request.user) | Q(giver_shifts__owner=request.user),
+        request__start_date__range=[month_days[0][0],
+                                    month_days[-1][-1]])
     for week in month_days:
         week_events = []
         for day in week:
             validated = gifted = swaped = top_div = bottom_div = None
-            accepted = swaped_leave = swaped_shift = validated_shift = validated_leave = False
+            accepted = swaped_leave = swaped_shift = swaped_tendency = validated_shift = validated_leave = False
             try:
                 shift = shifts.get(date=day)
                 if shift['date'].month == datum.month:
@@ -80,11 +84,17 @@ def monthly_calendar(request):
                     swap_leave = leaves.filter(request__date=day,
                                                giver_shift__owner=request.user,
                                                accepted=None)
+                    swap_tendency = tendencies.filter(request__start_date=day,
+                                                      giver_shifts__owner=request.user,
+                                                      accepted=None).distinct()
                     bottom_div = 'default-swap'
                     if swap_shift:
                         bottom_div = 'swap-shift'
                     if swap_leave:
                         bottom_div = 'swap-leave'
+                    if swap_tendency:
+                        bottom_div = 'swap-tendency'
+
                     # Accepted swap offer - shift
                     ok_shift_asker = work.filter(request__date=day,
                                                  request__user=request.user,

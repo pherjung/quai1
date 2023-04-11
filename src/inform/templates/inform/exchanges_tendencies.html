@@ -1,0 +1,48 @@
+{%load i18n %}
+
+{% if request_tendencies %}
+    {% for shifts in request_tendencies %}
+      <tr id="info" class="info">
+        <td>
+          <strong>{% translate 'Tour' %}</strong>
+          </br>{{ shifts.user_shifts.all.0.shift_name }} {{ shifts.user_shifts.all.0.depot }}
+        </td>
+        <td>
+          <strong>{% translate 'Date' %}</strong>
+          </br>{{ shifts.user_shifts.all.0.date|date:"d.m.y" }}
+        </td>
+        <td>
+          <strong>{% translate 'Horaire' %}</strong>
+          <p>{{ shifts.user_shifts.all.0.start_hour|time:"H:i" }}</p>
+          <p>{{ shifts.user_shifts.all.0.end_hour|time:"H:i" }}</p>
+        </td>
+        <td>
+          <strong>{% translate 'Remarque' %}</strong>
+          {{ shifts.request.note|default_if_none:'' }}
+        </td>
+        <td colspan='3'>
+          <form id="tendency" action="exchanges/accept/" method="post">
+            {% csrf_token %}
+            {{ request_tendencies_forms|get_item:shifts.id }}
+            <input value="{{ shifts.id }}" name="id" type="hidden">
+            <button value="Accept" name="status" type="submit">{% translate 'Accepter' %}</button>
+            <button value="Decline" name="status" type="submit">{% translate 'Décliner' %}</button>
+          </form>
+        </td>
+      </tr>
+      {% for shift in shifts.user_shifts.all|slice:"1:" %}
+        <tr id="info" class="info">
+          <td>
+            {{ shift.shift_name }} {{ shift.depot }}
+          </td>
+          <td>
+            {{ shift.date|date:"d.m.y" }}
+          </td>
+          <td>
+            <p>{{ shift.start_hour|time:"H:i" }}</p>
+            <p>{{ shift.end_hour|time:"H:i" }}</p>
+          </td>
+        </tr>
+        {% endfor %}
+    {% endfor %}
+{% endif %}

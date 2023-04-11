@@ -6,6 +6,7 @@ urlpatterns = [
     path('gifts/', views.gifts),
     path('exchanges_leave', views.retrieve_ungiven_leaves),
     path('exchanges_shift', views.recover_ungiven_shifts),
+    path('exchanges_tendency', views.recover_ungiven_tendencies),
     path('exchanges/accept/', views.accept),
     path('to_accept_leave', views.to_accept_leave),
     path('to_accept_shift', views.to_accept_shift),
