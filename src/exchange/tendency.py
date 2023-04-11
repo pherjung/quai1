@@ -1,10 +1,10 @@
 from datetime import datetime, timedelta
 import json
+
 from django.shortcuts import render
 from django.utils.translation import gettext_lazy as _
 from calendrier.models import Shift
 from exchange.rest_time import find_2serie, define_art
-from quai1.const import LEAVES
 
 
 def dates(request):
@@ -12,8 +12,8 @@ def dates(request):
     date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
     day_before_weekend = find_2serie(False, date, request.user, False)
     last_shift = Shift.objects.filter(date=day_before_weekend,
-                                      owner=request.user,
-                                      shift_name__in=LEAVES)
+                                      owner=request.user
+    )
     if last_shift:
         day_before_weekend -= timedelta(days=1)
     first_day_serie = find_2serie(True, date, request.user, False)
