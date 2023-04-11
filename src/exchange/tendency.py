@@ -43,9 +43,12 @@ def dates(request):
 
     user_shift = Shift.objects.get(date=date, owner=request.user)
     toggle = define_art(user_shift)
-    if toggle in ('night-start', 'morning-start', 'middle') and serie_start:
+    if toggle in ('night-start', 'morning-start') and serie_start:
         list_dates.append(day_before_weekend)
         tendencies = [(True, _('Soir'))]
+
+    if toggle == 'middle':
+        list_dates.append(day_before_weekend)
 
     if toggle in ('evening', 'night-end', 'morning-end') and serie_start:
         while date.date() != day_before_weekend:
