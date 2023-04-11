@@ -1,0 +1,50 @@
+{% load i18n %}
+
+{% if accepted_tendencies %}
+  {% for shifts in accepted_tendencies %}
+    {% with firstname=shifts.giver_shifts.all.0.owner.first_name|add:' ' lastname=shifts.giver_shifts.all.0.owner.last_name %}
+      <tr id="info" class="info">
+        <td>
+          <strong>{% translate 'Tour' %}</strong>
+          <p>{{ shifts.giver_shifts.all.0.shift_name }} {{ shifts.giver_shifts.all.0.depot }}</p>
+        </td>
+        <td>
+          <strong>{% translate 'Date' %}</strong>
+          <p>{{ shifts.giver_shifts.all.0.date|date:"d.m.y" }}</p>
+        </td>
+        <td>
+          <strong>{% translate 'Horaire' %}</strong>
+          <p>{{ shifts.giver_shifts.all.0.start_hour|time:"H:i" }}</p>
+          <p>{{ shifts.giver_shifts.all.0.end_hour|time:"H:i" }}</p>
+        </td>
+        <td>
+          <strong>{% translate 'Collègue' %}</strong>
+          <p>{{ firstname }}</p>
+          <p>{{ lastname }}</p>
+        </td>
+        <td>
+          <form onclick="validate('{{ shifts.giver_shifts.all.0.owner.email }}', '{{ firstname|add:lastname }}', 'tendency', this)" action="confirm_tendency/" method="post">
+            {% csrf_token %}
+            {{ tendency_forms|get_item:shifts.request.id }}
+            <input value="{{ shifts.request.id }}" name="id" type="hidden">
+            <input value="{% translate 'Valider' %}" name="status" type="submit"></input>
+          </form>
+        </td>
+      </tr>
+    {% endwith %}
+    {% for shift in shifts.giver_shifts.all|slice:"1:" %}
+      <tr id="info" class="info">
+        <td>
+          {{ shift.shift_name }} {{ shift.depot }}
+        </td>
+        <td>
+          {{ shift.date|date:"d.m.y" }}
+        </td>
+        <td>
+          <p>{{ shift.start_hour|time:"H:i" }}</p>
+          <p>{{ shift.end_hour|time:"H:i" }}</p>
+        </td>
+      </tr>
+    {% endfor %}
+  {% endfor %}
+{% endif %}

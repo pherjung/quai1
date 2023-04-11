@@ -10,6 +10,7 @@ urlpatterns = [
     path('exchanges/accept/', views.accept),
     path('to_accept_leave', views.to_accept_leave),
     path('to_accept_shift', views.to_accept_shift),
+    path('to_accept_tendency', views.to_accept_tendency),
     path('confirm_leave/', views.confirm_leave),
     path('confirm_shift/', views.confirm_shift),
     path('wishes/', views.wishes),

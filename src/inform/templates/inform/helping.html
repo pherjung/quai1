@@ -65,3 +65,46 @@
     </tr>
   {% endfor %}
 {% endif %}
+
+{% if accepted_tendencies %}
+  {% for shifts in accepted_tendencies %}
+    <tr id="info" class="info">
+      <td>
+        <strong>{% translate 'Tour' %}</strong>
+        <p>{{ shifts.user_shifts.all.0.shift_name }} {{ shifts.user_shifts.all.0.depot }}</p>
+      </td>
+      <td>
+        <strong>{% translate 'Date' %}</strong>
+        <p>{{ shifts.user_shifts.all.0.date|date:"d.m.y" }}</p>
+      </td>
+      <td>
+        <strong>{% translate 'Horaire' %}</strong>
+        <p>{{ shifts.user_shifts.all.0.start_hour|time:"H:i" }}</p>
+        <p>{{ shifts.user_shifts.all.0.end_hour|time:"H:i" }}</p>
+      </td>
+      <td>
+        <strong>{% translate 'Collègue' %}</strong>
+        <p>{{ shifts.user_shifts.all.0.owner.first_name }}</p>
+        <p>{{ shifts.user_shifts.all.0.owner.last_name }}</p>
+      </td>
+      <td>
+        <strong>{% translate 'Notes' %}</strong>
+        <p>{{ shifts.request.note|default_if_none:'-' }}</p>
+      </td>
+    </tr>
+    {% for shift in shifts.user_shifts.all|slice:"1:" %}
+      <tr id="info" class="info">
+        <td>
+          {{ shift.shift_name }} {{ shift.depot }}
+        </td>
+        <td>
+          {{ shift.date|date:"d.m.y" }}
+        </td>
+        <td>
+          <p>{{ shift.start_hour|time:"H:i" }}</p>
+          <p>{{ shift.end_hour|time:"H:i" }}</p>
+        </td>
+      </tr>
+    {% endfor %}
+  {% endfor %}
+{% endif %}

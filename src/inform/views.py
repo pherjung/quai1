@@ -440,6 +440,29 @@ def confirm_shift(request):
     return HttpResponseRedirect(reverse('calendar'))
 
 
+def to_accept_tendency(request):
+    "Show accepted tendency"
+    date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
+    # Show accepted tendencies
+    accepted_tendencies = Request_tendency.objects.filter(
+        user_shifts__owner=request.user,
+        request__start_date=date,
+        accepted=True,
+        confirmed=False,
+    ).distinct()
+    tendency_forms = {}
+    for switch in accepted_tendencies:
+        date_range = f'{switch.request.start_date} - {switch.request.end_date}'
+        tendency_forms[switch.request.id] = ValidateForm(
+            request_leave=date_range,
+            exchange=switch.request.id)
+        print('debug', tendency_forms[switch.request.id])
+
+    context = {'accepted_tendencies': accepted_tendencies,
+               'tendency_forms': tendency_forms}
+    return render(request, 'inform/wishes_tendencies.html', context)
+
+
 def helping(request):
     date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
     # Given leaves
@@ -469,9 +492,16 @@ def helping(request):
         'user_shift__owner__first_name',
         'user_shift__owner__last_name',
         'note')
+    # Given tendencies
+    accepted_tendencies = Request_tendency.objects.filter(
+        giver_shifts__owner=request.user,
+        request__start_date=date,
+        accepted=True
+    ).distinct()
 
     context = {'accepted_leaves': accepted_leaves,
-               'accepted_shifts': accepted_shifts}
+               'accepted_shifts': accepted_shifts,
+               'accepted_tendencies': accepted_tendencies}
     return render(request, 'inform/helping.html', context)
 
 

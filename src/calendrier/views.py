@@ -136,6 +136,21 @@ def monthly_calendar(request):
 
                     validated = validated_shift or validated_leave
                     swaped = 'green' if swaped_shift or swaped_leave else 'red'
+                    # Accepted swap offer - tendency
+                    ok_tendency_asker = tendencies.filter(
+                        request__start_date=day,
+                        user_shifts__owner=request.user,
+                        accepted=True
+                    ).distinct()
+                    ok_tendency_giver = tendencies.filter(
+                        request__start_date=day,
+                        giver_shifts__owner=request.user,
+                        accepted=True).distinct().values_list('confirmed')
+                    if ok_tendency_asker or ok_tendency_giver:
+                        accepted = 'fa-envelope'
+                        asker = request.user == tendencies[0].user_shifts.all()[0].owner
+                        top_div = 'received' if asker else 'give'
+
                     if len(ok_shift_giver) > 0:
                         if not ok_shift_giver[0][0]:
                             top_div = 'helping'
