@@ -50,10 +50,7 @@ def wishes(request):
         user=request.user,
         active=True,
         date=date,
-    ).values_list(
-        'id',
-        'date',
-        'note')
+    ).values_list('id', 'date', 'note')
     wishes_dict = {}
     for item in user_wishes:
         wishes_dict[item[0]] = DeleteForm(leave_id=item[0]).as_p()
