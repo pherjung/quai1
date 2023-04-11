@@ -43,6 +43,7 @@
         <form action="wish/delete/" method="post">
           {% csrf_token %}
           {{ wishes_form|get_item:wish.0 }}
+          <input value="leave" name="shift" type="hidden">
           <input value="{% translate 'Supprimer' %}" name="status" type="submit"></input>
         </form>
       </td>

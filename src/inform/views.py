@@ -89,33 +89,39 @@ def delete_wish(request):
         shift = request.POST['leave']
         form = DeleteForm(request.POST, leave_id=shift)
         if form.is_valid():
-            Give_leave.objects.filter(
-                shift=shift,
-                shift__owner=request.user
-            ).delete()
-            if 'shift' in request.POST:
-                Request_shift.objects.filter(
-                    request__id=form.cleaned_data['leave'],
-                ).delete()
-                Request_shift_log.objects.filter(
-                    id=form.cleaned_data['leave'],
-                ).update(active=False)
-            elif 'tendency' in request.POST:
-                Request_tendency.objects.filter(
-                    request__id=form.cleaned_data['leave'],
-                ).delete()
-                Request_tendency_log.objects.filter(
-                    id=form.cleaned_data['leave']
-                ).update(active=False)
-            else:
-                Request_leave.objects.filter(
-                    request__id=form.cleaned_data['leave'],
-                    user_shift__owner=request.user,
-                ).delete()
-                Request_leave_log.objects.filter(
-                    user=request.user,
-                    id=form.cleaned_data['leave'],
-                ).update(active=False)
+            match request.POST['shift']:
+                case 'gift':
+                    Give_leave.objects.filter(
+                        shift=shift,
+                        shift__owner=request.user
+                    ).delete()
+                case 'shift':
+                    Request_shift.objects.filter(
+                        request__id=form.cleaned_data['leave'],
+                        user_shift__owner=request.user,
+                    ).delete()
+                    Request_shift_log.objects.filter(
+                        id=form.cleaned_data['leave'],
+                        user=request.user,
+                    ).update(active=False)
+                case 'tendency':
+                    Request_tendency.objects.filter(
+                        request__id=form.cleaned_data['leave'],
+                        user_shifts__owner=request.user,
+                    ).delete()
+                    Request_tendency_log.objects.filter(
+                        id=form.cleaned_data['leave'],
+                        user=request.user,
+                    ).update(active=False)
+                case 'leave':
+                    Request_leave.objects.filter(
+                        request__id=form.cleaned_data['leave'],
+                        user_shift__owner=request.user,
+                    ).delete()
+                    Request_leave_log.objects.filter(
+                        user=request.user,
+                        id=form.cleaned_data['leave'],
+                    ).update(active=False)
     else:
         DeleteForm()
 
@@ -192,7 +198,8 @@ def recover_ungiven_shifts(request):
     shifts_forms = {}
     for item2 in req:
         shifts_forms[item2.user_shift] = AcceptDeclineForm(
-            shift_id=item2.user_shift.shift_name).as_p()
+            shift_id=item2.user_shift.shift_name,
+            kind_id='shift').as_p()
 
     context = {'request_shifts': req,
                'request_shifts_forms': shifts_forms,
@@ -208,26 +215,27 @@ def accept(request):
     if request.method == 'POST':
         shift = request.POST['id']
         status = request.POST.get('status')
+        kind = request.POST.get('kind')
         if 'accept_decline_date' in request.POST:
             dates = request.POST['accept_decline_date']
             form = AcceptDeclineDateForm(request.POST, user_dates=dates)
         else:
             dates = None
-            form = AcceptDeclineForm(request.POST, shift_id=shift)
+            form = AcceptDeclineForm(request.POST, shift_id=shift, kind_id=kind)
 
         if form.is_valid():
             if dates:
                 date_leave = form.cleaned_data['accept_decline_date']
             if status == 'Decline':
-                match dates:
+                match kind:
                     # Decline leave
-                    case str():
+                    case 'shift':
                         Request_leave.objects.filter(
                             user_shift=shift,
                             giver_shift__owner=request.user
                         ).update(accepted=False)
                     # Decline shift
-                    case None:
+                    case 'leave':
                         Request_shift.objects.filter(
                             user_shift=shift,
                             giver_shift__owner=request.user
@@ -258,8 +266,9 @@ def accept(request):
                             accepted=True,
                             given_shift=date_leave,
                         )
+                match kind:
                     # No date provided, as it is a shift swap
-                    case None:
+                    case 'shift':
                         Request_shift.objects.filter(
                             user_shift=shift,
                             giver_shift__owner=request.user,
