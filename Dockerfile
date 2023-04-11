@@ -12,8 +12,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 RUN pip install --no-cache-dir ipython
 COPY ./src/ .
 
-EXPOSE 8000
 CMD ["python", "manage.py", "collectstatic"]
-cmd ["python", "manage.py", "makemigration"]
-cmd ["python", "manage.py", "migrate"]
-cmd ["python", "manage.py", "loaddata", "routes.json", "vehicles.json", "depots.json"]
+CMD ["python", "manage.py", "makemigration"]
+CMD ["python", "manage.py", "migrate"]
+CMD ["python", "manage.py", "loaddata", "routes.json", "vehicles.json", "depots.json"]
