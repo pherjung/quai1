@@ -1,5 +1,4 @@
 @charset "utf-8";
-
 body {
   margin: 0px 0px 0px 0px;
   font-family: Helvetica, Arial, sans-serif;
@@ -165,4 +164,8 @@ body {
 
 #button {
   padding-bottom: 10px;
+}
+
+#info > td {
+  height: 60px
 }
