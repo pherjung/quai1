@@ -294,17 +294,20 @@ function validate(cc, donor, subject, obj) {
       var msg2 = gettext("mon tour du");
       var msg3 = gettext('en échange de mon congé du');
       var msg = `${msg1} ${donor} ${msg2} ${date1} ${msg3} ${date2}`;
+      break;
     case 'shift':
       var subj_raw = gettext('Échange le tour du');
       var subj = `${subj_raw} ${date1}`;
       var msg2 = gettext("mon tour du");
       var msg = `${msg1} ${donor} ${msg2} ${date1}`;
+      break;
     case 'tendency':
       var subj_raw = gettext('Échange ma tendance du');
       var date2 = obj.closest('tr').querySelector('input#id_request_leave').value;
       var subj = `${subj_raw} ${date2}`
       var msg2 = gettext("ma tendance du");
       var msg = `${msg1} ${donor} ${msg2} ${date2}`
+      break;
   }
 
   mail = `mailto:${to}?cc=${cc}&subject=${subj}&body=${msg}`;
