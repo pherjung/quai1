@@ -63,7 +63,7 @@ def monthly_calendar(request):
         week_events = []
         for day in week:
             validated = gifted = swaped = top_div = bottom_div = None
-            accepted = swaped_leave = swaped_shift = swaped_tendency = validated_shift = validated_leave = False
+            accepted = swaped_leave = swaped_shift = swaped_tendency = validated_tendency = validated_shift = validated_leave = False
             try:
                 shift = shifts.get(date=day)
                 if shift['date'].month == datum.month:
@@ -134,8 +134,6 @@ def monthly_calendar(request):
                             swaped_leave = validated_leave[0][1] in ['RT', 'CT', 'CTT', 'RTT', 'CTS']
                             top_div = 'give' if ok_leave_giver else 'received'
 
-                    validated = validated_shift or validated_leave
-                    swaped = 'green' if swaped_shift or swaped_leave else 'red'
                     # Accepted swap offer - tendency
                     ok_tendency_asker = tendencies.filter(
                         request__start_date=day,
@@ -148,9 +146,26 @@ def monthly_calendar(request):
                         accepted=True).distinct().values_list('confirmed')
                     if ok_tendency_asker or ok_tendency_giver:
                         accepted = 'fa-envelope'
+                        validated_tendency = tendencies.filter(
+                            request__start_date=day,
+                            confirmed=True).distinct()
                         asker = request.user == tendencies[0].user_shifts.all()[0].owner
                         top_div = 'received' if asker else 'give'
+                        # Check if tendency is applied
+                        if validated_tendency:
+                            accepted = 'fa-arrow-right-arrow-left'
+                            # Find out who asked for help
+                            if asker:
+                                swap1 = tendencies[0].giver_shifts.all()[0].start_hour
+                                swap2 = tendencies[0].user_shifts.all()[0].start_hour
+                            else:
+                                swap1 = tendencies[0].user_shifts.all()[0].start_hour
+                                swap2 = tendencies[0].giver_shifts.all()[0].start_hour
 
+                            swaped_tendency = shift['start_hour'] == swap1
+
+                    validated = validated_shift or validated_leave or validated_tendency
+                    swaped = 'green' if swaped_shift or swaped_leave or swaped_tendency else 'red'
                     if len(ok_shift_giver) > 0:
                         if not ok_shift_giver[0][0]:
                             top_div = 'helping'

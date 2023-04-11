@@ -463,6 +463,24 @@ def to_accept_tendency(request):
     return render(request, 'inform/wishes_tendencies.html', context)
 
 
+def confirm_tendency(request):
+    if request.method == 'POST':
+        validate_data = request.POST['request_leave']
+        exchange = request.POST['exchange']
+        form = ValidateForm(request.POST,
+                            request_leave=validate_data,
+                            exchange=exchange)
+        if form.is_valid():
+            request_tendency = Request_tendency.objects.filter(request=exchange)
+            request_tendency.filter(
+                user_shifts__owner=request.user
+            ).distinct().update(confirmed=True)
+            request_tendency.exclude(confirmed=True).delete()
+            Request_tendency_log.objects.filter(id=exchange).update(active=False)
+
+    return HttpResponseRedirect(reverse('calendar'))
+
+
 def helping(request):
     date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
     # Given leaves

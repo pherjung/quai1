@@ -299,6 +299,12 @@ function validate(cc, donor, subject, obj) {
       var subj = `${subj_raw} ${date1}`;
       var msg2 = gettext("mon tour du");
       var msg = `${msg1} ${donor} ${msg2} ${date1}`;
+    case 'tendency':
+      var subj_raw = gettext('Échange ma tendance du');
+      var date2 = obj.closest('tr').querySelector('input#id_request_leave').value;
+      var subj = `${subj_raw} ${date2}`
+      var msg2 = gettext("ma tendance du");
+      var msg = `${msg1} ${donor} ${msg2} ${date2}`
   }
 
   mail = `mailto:${to}?cc=${cc}&subject=${subj}&body=${msg}`;

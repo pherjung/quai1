@@ -13,6 +13,7 @@ urlpatterns = [
     path('to_accept_tendency', views.to_accept_tendency),
     path('confirm_leave/', views.confirm_leave),
     path('confirm_shift/', views.confirm_shift),
+    path('confirm_tendency/', views.confirm_tendency),
     path('wishes/', views.wishes),
     path('wish/delete/', views.delete_wish),
     path('helping/', views.helping),
