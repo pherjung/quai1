@@ -87,13 +87,13 @@ def modify_shift(request):
 
                 # Not sexy at all. Need to find out how to normalize a ChoiceField to boolean
                 if form.cleaned_data['tendency'] == 'True':
-                    # Searchs night shift
+                    # Search night shift
                     start = Q(date=form_date) & \
                         Q(start_hour__lte=form_date.replace(hour=8)) | \
                         Q(date=tendency_end) & \
                         Q(start_hour__lte=tendency_end.replace(hour=8))
                 else:
-                    # Searchs morning shift
+                    # Search morning shift
                     start = Q(date=form_date,
                               end_hour__gte=form_date.replace(hour=17)) | \
                         Q(date=tendency_end,
@@ -104,11 +104,12 @@ def modify_shift(request):
                     Q(date=form_date, start_hour__lte=hour_range['start_hour']) | \
                     Q(date=tendency_end,
                       end_hour__gte=end_hour['end_hour'])
-                # Search people working at the same date range
+                # Search for people working on the same date range
                 shifts = Shift.objects.filter(
                     date__range=[form_date, tendency_end],
                     owner__depot=depot,
                 ).exclude(exclude | start).order_by('owner', 'date')
+                # Keep only users working as long as date_range
                 date_range = (tendency_end-form_date).days+1
                 user_counted = shifts.values('owner').annotate(total=Count('owner'))
                 to_exclude = user_counted.exclude(total=date_range).values('owner')
