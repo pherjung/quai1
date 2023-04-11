@@ -113,6 +113,7 @@ def monthly_calendar(request):
                             hours = work.filter(request__date=day,
                                                 confirmed=True)
                             if hours:
+                                # Set a boolean value if hour are the same
                                 swaped_shift = hours[0][2:4] == hours[0][4:]
 
                     # Accepted swap offer - leave
