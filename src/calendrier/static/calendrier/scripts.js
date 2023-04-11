@@ -177,7 +177,9 @@ function displayBlock(obj, id) {
   if (swap.className === 'swap-leave') {
     exchanges(full_date, '/calendar/exchanges_leave');
   }
-
+  if (swap.className === 'swap-tendency') {
+    exchanges(full_date, '/calendar/exchanges_tendency');
+  }
   var validate = shift.closest('td').querySelector('#accepted');
   if (validate?.className === 'fa-solid fa-envelope') {
     exchanges(full_date, '/calendar/to_accept_leave');
