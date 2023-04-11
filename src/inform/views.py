@@ -251,6 +251,11 @@ def accept(request):
                             user_shift=shift,
                             giver_shift__owner=request.user
                         ).update(accepted=False)
+                    case 'tendency':
+                        Request_tendency.objects.filter(
+                            id=shift,
+                            giver_shifts__owner=request.user,
+                        ).distinct().update(accepted=False)
                     # Decline shift
                     case 'leave':
                         Request_shift.objects.filter(
@@ -290,6 +295,11 @@ def accept(request):
                             user_shift=shift,
                             giver_shift__owner=request.user,
                         ).update(accepted=True)
+                    case 'tendency':
+                        Request_tendency.objects.filter(
+                            id=shift,
+                            giver_shifts__owner=request.user,
+                        ).distinct().update(accepted=True)
     else:
         if 'accept_decline_date' in request.POST:
             AcceptDeclineDateForm()
