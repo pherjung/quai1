@@ -279,23 +279,23 @@ function from_between(name) {
 
 }
 
-function validate(cc, subject, obj) {
+function validate(cc, donor, subject, obj) {
   var to = "repartition@sbb.ch";
   var date1 = obj.closest('tr').querySelector('p').textContent;
   var msg1 = gettext("Bonjour, j'échange avec");
-  var msg2 = gettext("mon tour du");
-  if (subject === 'leave') {
-    var subject = gettext('Échange congé');
-    var date2 = obj.closest('tr').querySelector('select').value;
-    var subj = `${subject} ${date1} - ${date2}`;
-    var msg3 = gettext('en échange de mon congé du');
-    var msg = `${msg1} ${cc} ${msg2} ${date1} ${msg3} ${date2}`;
-
-  } else {
-    var subject = gettext('Échange le tour du');
-    var subj = `${subject} ${date1}`;
-    var msg = `${msg1} ${cc} ${msg2} ${date1}`;
-
+  switch(subject) {
+    case 'leave':
+      var subj_raw = gettext('Échange congé');
+      var date2 = obj.closest('tr').querySelector('select').value;
+      var subj = `${subj_raw} ${date1} - ${date2}`;
+      var msg2 = gettext("mon tour du");
+      var msg3 = gettext('en échange de mon congé du');
+      var msg = `${msg1} ${donor} ${msg2} ${date1} ${msg3} ${date2}`;
+    case 'shift':
+      var subj_raw = gettext('Échange le tour du');
+      var subj = `${subj_raw} ${date1}`;
+      var msg2 = gettext("mon tour du");
+      var msg = `${msg1} ${donor} ${msg2} ${date1}`;
   }
 
   mail = `mailto:${to}?cc=${cc}&subject=${subj}&body=${msg}`;
