@@ -285,6 +285,7 @@ function from_between(name) {
 function validate(cc, donor, subject, obj) {
   var to = "repartition@sbb.ch";
   var date1 = obj.closest('tr').querySelector('p').textContent;
+  var date = date1.substring(date1.length-8).split('.')
   var msg1 = gettext("Bonjour, j'échange avec");
   switch(subject) {
     case 'leave':
@@ -293,13 +294,13 @@ function validate(cc, donor, subject, obj) {
       var subj = `${subj_raw} ${date1} - ${date2}`;
       var msg2 = gettext("mon tour du");
       var msg3 = gettext('en échange de mon congé du');
-      var msg = `${msg1} ${donor} ${msg2} ${date1} ${msg3} ${date2}`;
+      var msg = `${msg1} ${donor} ${msg2} ${date} ${msg3} ${date2}`;
       break;
     case 'shift':
       var subj_raw = gettext('Échange le tour du');
       var subj = `${subj_raw} ${date1}`;
       var msg2 = gettext("mon tour du");
-      var msg = `${msg1} ${donor} ${msg2} ${date1}`;
+      var msg = `${msg1} ${donor} ${msg2} ${date}`;
       break;
     case 'tendency':
       var subj_raw = gettext('Échange ma tendance du');
@@ -311,6 +312,11 @@ function validate(cc, donor, subject, obj) {
   }
 
   mail = `mailto:${to}?cc=${cc}&subject=${subj}&body=${msg}`;
-  setTimeout(function(){document.location.href = mail;},250);
+  setTimeout(function(){
+	  var raw_url = window.location.href;
+	  var url = `${raw_url}?month=20${date[2]}-${date[1]}`
+	  document.location.href = mail;
+	  document.location.href = url;
+  }, 250);
 
 }
