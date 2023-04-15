@@ -150,10 +150,10 @@ def monthly_calendar(request):
                             request__start_date=day,
                             confirmed=True).distinct()
                         asker = request.user == tendencies[0].user_shifts.all()[0].owner
-                        top_div = 'received' if asker else 'give'
                         # Check if tendency is applied
                         if validated_tendency:
                             accepted = 'fa-arrow-right-arrow-left'
+                            top_div = 'received' if asker else 'give'
                             # Find out who asked for help
                             if asker:
                                 swap1 = tendencies[0].giver_shifts.all()[0].start_hour
