@@ -549,7 +549,14 @@ def summary_received(request):
         'giver_shift__owner__first_name',
         'giver_shift__owner__last_name',
         'note')
+    # Given tendencies
+    accepted_tendencies = Request_tendency.objects.filter(
+        user_shifts__owner=request.user,
+        request__start_date=date,
+        accepted=True
+    ).distinct()
 
     context = {'accepted_leaves': accepted_leaves,
-               'accepted_shifts': accepted_shifts}
+               'accepted_shifts': accepted_shifts,
+               'accepted_tendencies': accepted_tendencies}
     return render(request, 'inform/summary.html', context)
