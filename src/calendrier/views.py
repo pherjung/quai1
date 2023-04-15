@@ -175,6 +175,11 @@ def monthly_calendar(request):
                         if not ok_leave_giver[0][0]:
                             top_div = 'helping'
                             accepted = 'fa-clock'
+
+                    if len(ok_tendency_giver) > 0:
+                        if not ok_tendency_giver[0][0]:
+                            top_div = 'helping'
+                            accepted = 'fa-clock'
                 else:
                     shift = None
             except Shift.DoesNotExist:
