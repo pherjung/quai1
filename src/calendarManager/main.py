@@ -12,6 +12,7 @@ sys.path.append(os.path.abspath(QUAI1))
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'quai1.settings')
 django.setup()
 
+from quai1.const import LEAVES
 from login.models import CustomUser, Depot
 from calendrier.models import Shift
 from exchange.models import Request_shift, Request_shift_log, Request_leave, Request_leave_log
@@ -19,7 +20,6 @@ from calendarManager.update import all_shifts, update_shift
 from exchange.update_shift import search_shifts, write_legal_shifts, write_legal_leaves
 from django.db.utils import OperationalError
 
-LEAVES = ('RT', 'CT', 'RTT', 'CTT', 'F', 'CTS')
 
 
 def lang(url_raw):

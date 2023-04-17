@@ -1,3 +1,4 @@
+from quai1.const import LEAVES
 from datetime import datetime, time, timedelta as td
 from calendrier.models import Shift
 
@@ -48,7 +49,6 @@ def find_2serie(last, date, username, next_serie):
     """
     i = 1
     serie = 0
-    leaves = ('RT', 'CT', 'RTT', 'CTT', 'F', 'CTS', 'RTV', 'CTV')
     not_exist = 0
     day = None
     while True:
@@ -65,7 +65,7 @@ def find_2serie(last, date, username, next_serie):
             if not_exist > 1:
                 break
             continue
-        if day.shift_name in leaves and next_serie:
+        if day.shift_name in LEAVES and next_serie:
             while True:
                 new_date = date-td(days=i+a) if last else date+td(days=i+a)
                 try:
@@ -82,7 +82,7 @@ def find_2serie(last, date, username, next_serie):
                     i += a
                     break
                 a += 1
-        elif day.shift_name in leaves and not next_serie:
+        elif day.shift_name in LEAVES and not next_serie:
             break
 
         if serie == 2:

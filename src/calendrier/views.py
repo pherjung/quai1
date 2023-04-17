@@ -4,6 +4,7 @@ from django.shortcuts import render
 from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 
+from quai1.const import LEAVES
 from exchange.forms import LeaveForms, RequestLeaveForms
 from exchange import models as wish
 from .models import Shift
@@ -131,7 +132,7 @@ def monthly_calendar(request):
                         # Check if swap is applied
                         if validated_leave:
                             accepted = 'fa-arrow-right-arrow-left'
-                            swaped_leave = validated_leave[0][1] in ['RT', 'CT', 'CTT', 'RTT', 'CTS']
+                            swaped_leave = validated_leave[0][1] in LEAVES
                             top_div = 'give' if ok_leave_giver else 'received'
 
                     # Accepted swap offer - tendency
