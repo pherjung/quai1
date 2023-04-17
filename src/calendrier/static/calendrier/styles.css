@@ -138,7 +138,7 @@ body {
   padding-top: 5px;
   text-align: center;
 }
-.wish, .helping {background-color: yellow;}
+.helping, .wish {background-color: yellow;}
 .give, .received {background-color: lightgreen;}
 
 .default.selected {background-color: lightblue;}
