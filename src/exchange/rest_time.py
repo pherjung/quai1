@@ -1,4 +1,4 @@
-from quai1.const import LEAVES
+from quai1 import const
 from datetime import datetime, time, timedelta as td
 from calendrier.models import Shift
 
@@ -65,7 +65,7 @@ def find_2serie(last, date, username, next_serie):
             if not_exist > 1:
                 break
             continue
-        if day.shift_name in LEAVES and next_serie:
+        if day.shift_name in const.LEAVES and next_serie:
             while True:
                 new_date = date-td(days=i+a) if last else date+td(days=i+a)
                 try:
@@ -82,7 +82,7 @@ def find_2serie(last, date, username, next_serie):
                     i += a
                     break
                 a += 1
-        elif day.shift_name in LEAVES and not next_serie:
+        elif day.shift_name in const.LEAVES and not next_serie:
             break
 
         if serie == 2:
@@ -172,7 +172,7 @@ def horary(last, datum, username):
             leave = Shift.objects.get(owner__username=username,
                                       date=leave).shift_name
 
-            if leave in ['RT', 'RTT', 'RTV']:
+            if leave in const.RT:
                 if last and work_end.time() <= time(12):
                     hours = 0
                     start_raw = start_raw.replace(hour=0, minute=0)
