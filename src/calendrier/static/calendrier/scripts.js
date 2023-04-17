@@ -313,7 +313,7 @@ function validate(cc, donor, subject, obj) {
 
   mail = `mailto:${to}?cc=${cc}&subject=${subj}&body=${msg}`;
   setTimeout(function(){
-	  var raw_url = window.location.href;
+	  var raw_url = document.domain;
 	  var url = `${raw_url}?month=20${date[2]}-${date[1]}`
 	  document.location.href = mail;
 	  document.location.href = url;
