@@ -1,6 +1,6 @@
 import sys
 import os
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, time
 import concurrent.futures
 import re
 import django
@@ -15,9 +15,12 @@ django.setup()
 from quai1.const import LEAVES
 from login.models import CustomUser, Depot
 from calendrier.models import Shift
-from exchange.models import Request_shift, Request_shift_log, Request_leave, Request_leave_log
+from exchange.models import Request_shift, Request_shift_log, Request_leave, Request_leave_log, Request_tendency, Request_tendency_log
 from calendarManager.update import all_shifts, update_shift
 from exchange.update_shift import search_shifts, write_legal_shifts, write_legal_leaves
+from exchange.tendency import tendency_query, exclude, filter_users, check_legality_donor, check_depot, save_tendencies
+from exchange.rest_time import horary
+from django.db.models import Q
 from django.db.utils import OperationalError
 
 
@@ -173,6 +176,121 @@ def update_leave(user, request_leave_logs):
         write_legal_leaves(user, log, user_shift)
 
 
+def check_horary(shifts, tendency):
+    """
+    Check that first and last shift still correspond to the wish
+    :option shifts: Range of shifts
+    :type shifts: QuerySet
+    :option tendency: Wished tendency
+    :type tendency: Boolean
+    return Boolean
+    """
+    hour = time(0, 0)
+    start_date = datetime.combine(
+        shifts.first().date,
+        hour,
+    )
+    end_date = datetime.combine(
+        shifts.last().date,
+        hour,
+    )
+    horary = exclude(start_date, end_date, tendency)
+    donor_shifts = shifts.filter(date__in=[start_date, end_date]).exclude(horary)
+    return len(donor_shifts) == 2
+
+
+def check_serie(shifts):
+    """
+    Check if the serie is not broken with leaves
+    :option shifts: Range of shifts
+    :type shifts: QuerySet
+    return Boolean
+    """
+    start = shifts.first().date
+    end = shifts.last().date
+    range_date = (end-start).days+1
+    user_shifts = shifts.filter(
+        Q(shift_name='200') | Q(start_hour__isnull=False),
+    )
+    return len(user_shifts) == range_date
+
+
+def update_tendency(user, request_tendency_logs):
+    """
+    Update tendencies
+    :option user: User
+    :type user: CustomUser
+    :option request_tendency_logs: Request to swap tendencies
+    :type request_tendency_logs: QuerySet
+    """
+    logs = request_tendency_logs.values('id').order_by().distinct()
+    donations = Request_tendency.objects.filter(
+        user_shifts__owner=user.id,
+        request__id__in=logs,
+    )
+    # Update current help
+    for donate in donations:
+        master = request_tendency_logs.get(id=donate.request.id)
+        shifts_asker = Shift.objects.filter(
+            owner=master.user,
+            date__in=[master.start_date, master.end_date]
+        ).values_list('start_hour', 'end_hour')
+        tendency_donor = donate.request.tendency
+        # Check that the help is still legal
+        donor_legal = check_legality_donor(
+            shifts_asker.first()[0],
+            shifts_asker.last()[1],
+            master.start_date,
+            master.end_date,
+            donate.giver_shifts.first().owner
+        )
+        # Check that the donor still has a continuous serie
+        still_serie = check_serie(donate.giver_shifts.all())
+        # Check that the donor still can help
+        horary_donor = check_horary(donate.giver_shifts.all(), tendency_donor)
+        if not horary_donor or not still_serie or not donor_legal:
+            Request_tendency.objects.filter(id=donate.id).delete()
+
+    excluded_donors = Q(owner__in=donations.values('giver_shifts__owner').order_by().distinct())
+    active_logs = request_tendency_logs.filter(active=True)
+    for log in active_logs:
+        # Check that the user still has a continuous serie
+        asker_shifts = Shift.objects.filter(owner=user.id, date__range=[log.start_date, log.end_date])
+        is_serie = check_serie(asker_shifts)
+        # Check that the user still needs help
+        horary_asker = check_horary(asker_shifts, log.tendency)
+        if horary_asker or not is_serie:
+            Request_tendency_log.objects.filter(id=log.id).update(active=False)
+            Request_tendency.objects.filter(request=log.id).delete()
+
+        # Search new people
+        start_date = datetime.combine(
+            log.start_date,
+            time(0, 0)
+        )
+        end_date = datetime.combine(
+            log.end_date,
+            time(0, 0)
+        )
+        start_hour = horary(True, log.start_date, user)
+        end_hour = horary(False, log.end_date, user)
+        illegal = tendency_query(log.user, start_hour, end_hour, log.tendency)
+        excluded_horary = exclude(
+            start_date,
+            end_date,
+            log.tendency
+        )
+        depot = check_depot(user, asker_shifts)
+        shifts = Shift.objects.filter(
+                    date__range=[log.start_date, log.end_date],
+                    owner__depot__in=depot,
+        ).exclude(illegal | excluded_horary | excluded_donors).order_by('owner', 'date')
+        donors = filter_users(shifts, log.start_date, log.end_date)
+        for donor in donors:
+            save_tendencies(log, user, log.start_date, log.end_date, donor.owner)
+
+
+
 def apply(user):
     """
     apply update
@@ -191,6 +309,12 @@ def apply(user):
         active=True,
     )
     update_leave(user, leaves_log)
+    tendency_logs = Request_tendency_log.objects.filter(
+        user=user.id,
+        date__gt=today,
+        active=True,
+    )
+    update_tendency(user, tendency_logs)
 
 
 if __name__ == '__main__':
