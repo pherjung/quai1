@@ -3,8 +3,11 @@ import json
 
 from django.shortcuts import render
 from django.utils.translation import gettext_lazy as _
+from django.db.models import Q, Count
 from calendrier.models import Shift
-from exchange.rest_time import find_2serie, define_art
+from exchange.rest_time import find_2serie, define_art, horary
+from .models import Request_tendency
+from quai1.const import LEAVES
 
 
 def dates(request):
@@ -93,3 +96,120 @@ def check_depot(user, shifts):
             depots = user.depot.all().values_list('id', flat=True)
 
     return list(depots)
+
+
+def exclude(date1, date2, tendency):
+    """
+    Determine the time to be excluded
+    :option date1: Start date
+    :type date1: Datetime
+    :option date2: End date
+    :type date2: Datetime
+    :option tendency: Wished tendency
+    :type tendency: Boolean
+    Return Query
+    """
+    if tendency:
+        # Search night shift
+        horary = Q(date=date1) & \
+            Q(start_hour__lte=date1.replace(hour=8)) | \
+            Q(date=date2) & \
+            Q(start_hour__lte=date2.replace(hour=8))
+    else:
+        # Search morning shift
+        horary = Q(date=date1,
+                  end_hour__gt=date1.replace(hour=17)) | \
+            Q(date=date2,
+              end_hour__gt=date2.replace(hour=17))
+
+    return horary
+
+
+def tendency_query(owner, start_hour, end_hour, tendency):
+    """
+    Construct the query excluding own shifts and illegal hours
+    :option owner: User
+    :type owner: CustomUser
+    :option start_hour: Legal start hour
+    :type start_hour: datetime
+    :option end_hour: Legal end hour
+    :type end_hour: datetime
+    :option tendency: Wished tendency
+    :type tendency: Boolean
+    Return Query
+    """
+    exclude = Q(owner=owner) | \
+        Q(shift_name__in=LEAVES) | \
+        Q(date=start_hour, start_hour__lte=start_hour) | \
+        Q(date=end_hour, end_hour__gt=end_hour)
+    return exclude
+
+
+def filter_users(shifts, date1, date2):
+    """
+    Keep only users working as long as date_range
+    :option shifts: Shifts satisfying the wished tendency
+    :type shifts: QuerySet
+    :option date1: Start of wished tendency
+    :type date1: datetime
+    :option date2: End of wished tendency
+    :type date2: datetime
+    return filtered QuerySet
+    """
+    date_range = (date2-date1).days+1
+    user_counted = shifts.values('owner').annotate(total=Count('owner'))
+    to_exclude = user_counted.exclude(total=date_range).values('owner')
+    shifts = shifts.exclude(owner__in=to_exclude)
+    return shifts.distinct('owner')
+
+
+def check_legality_donor(asker_start, asker_end, date1, date2, donor):
+    """
+    Check that it's legal for the donor
+    :option asker_start: Start hour asker's shift
+    :type asker_start: datetime
+    :option asker_end: End hour asker's shift
+    :type asker_end: datetime
+    :option date1: Legal start hour donor
+    :type date1: datetime
+    :option date2:
+    :type date2:
+    :option donor: Donor
+    :type donor: CustomUser
+    return Boolean
+    """
+    donor_start = horary(True, date1, donor)
+    if not asker_start:
+        asker_start = donor_start
+
+    donor_end = horary(False, date2, donor)
+    if not donor_end:
+        asker_end = donor_end
+
+    # Only keeep legal changes
+    return asker_start >= donor_start and donor_end >= asker_end
+
+
+def save_tendencies(log, asker, date1, date2, donor):
+    """
+    Save tendency
+    :option log: Requested tendency
+    :type log: Request_tendency_log
+    :option asker: Asker
+    :type asker: CustomUser
+    :option date1: Start date wished tendency
+    :type date1: datetime
+    :option date2: End date wished tendency
+    :type date2: datetime
+    :option donor: Donor
+    :type donor: CustomUser
+    """
+    req = Request_tendency.objects.create(request=log)
+    req.user_shifts.add(*Shift.objects.filter(
+        owner=asker,
+        date__range=[date1, date2])
+    )
+    req.giver_shifts.add(*Shift.objects.filter(
+        owner=donor,
+        date__range=[date1, date2])
+    )

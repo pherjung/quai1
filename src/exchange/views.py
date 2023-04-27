@@ -3,14 +3,13 @@ from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.db import IntegrityError
 from django.db.models import Q
-from django.db.models import Count
 
 from calendrier.models import Shift
-from quai1.const import LEAVES
 from .forms import LeaveForms, RequestLeaveForms
-from .models import Give_leave, Request_shift_log, Request_leave_log, Request_tendency_log, Request_tendency
+from .models import Give_leave, Request_shift_log, Request_leave_log, Request_tendency_log
 from .update_shift import search_shifts, write_legal_leaves, write_legal_shifts
 from .rest_time import define_art, start_end_hour, horary
+from .tendency import check_depot, exclude, tendency_query, filter_users, check_legality_donor, save_tendencies
 
 
 def save_leave(request):
@@ -71,41 +70,22 @@ def modify_shift(request):
                 write_legal_shifts(user_shift, shifts, note, log)
             elif form.cleaned_data['request_leave'] == 'tendency':
                 tendency_end = datetime.strptime(form.cleaned_data['date_tendency'], "%Y-%m-%d")
-                end_hour = start_end_hour(tendency_end, request.user)
+                end_hour = horary(False, tendency_end, request.user)
                 asker_shifts = Shift.objects.filter(owner=request.user,
                                                    date__range=[form_date, tendency_end]
                                                    ).values_list('depot', 'start_hour', 'end_hour')
                 depot = check_depot(request.user, asker_shifts)
                 # Not sexy at all. Need to find out how to normalize a ChoiceField to boolean
-                if form.cleaned_data['tendency'] == 'True':
-                    # Search night shift
-                    start = Q(date=form_date) & \
-                        Q(start_hour__lte=form_date.replace(hour=8)) | \
-                        Q(date=tendency_end) & \
-                        Q(start_hour__lte=tendency_end.replace(hour=8))
-                else:
-                    # Search morning shift
-                    start = Q(date=form_date,
-                              end_hour__gt=form_date.replace(hour=17)) | \
-                        Q(date=tendency_end,
-                          end_hour__gt=tendency_end.replace(hour=17))
-
-                exclude = Q(owner=request.user) | \
-                    Q(shift_name__in=LEAVES) | \
-                    Q(date=form_date, start_hour__lte=hour_range['start_hour']) | \
-                    Q(date=tendency_end,
-                      end_hour__gt=end_hour['end_hour'])
+                tendency = form.cleaned_data['tendency'] == 'True'
+                illegal = tendency_query(request.user, hour_range['start_hour'], end_hour, tendency)
+                excluded_horary = exclude(form_date, tendency_end, tendency)
                 # Search for people working on the same date range
                 shifts = Shift.objects.filter(
                     date__range=[form_date, tendency_end],
-                    owner__depot=depot,
-                ).exclude(exclude | start).order_by('owner', 'date')
+                    owner__depot__in=depot,
+                ).exclude(illegal | excluded_horary).order_by('owner', 'date')
                 # Keep only users working as long as date_range
-                date_range = (tendency_end-form_date).days+1
-                user_counted = shifts.values('owner').annotate(total=Count('owner'))
-                to_exclude = user_counted.exclude(total=date_range).values('owner')
-                shifts = shifts.exclude(owner__in=to_exclude)
-                users = shifts.distinct('owner')
+                donors = filter_users(shifts, form_date, tendency_end)
                 log = Request_tendency_log.objects.create(
                     user=request.user,
                     start_date=form_date,
@@ -114,22 +94,15 @@ def modify_shift(request):
                     note=note
                 )
                 # Check if it's legal for the donor
-                asker_start = asker_shifts[0][1]
-                asker_end = asker_shifts[date_range-1][2]
-                for user in users:
-                    donor_start = horary(True, form_date, user.owner)
-                    if not asker_start:
-                        asker_start = donor_start
+                for donor in donors:
+                    donor_legal = check_legality_donor(
+                        asker_shifts.first()[1],  # start_hour
+                        asker_shifts.last()[2],  # end_hour
+                        form_date,
+                        tendency_end,
+                        donor.owner
+                    )
+                    if donor_legal:
+                        save_tendencies(log, request.user, form_date, tendency_end, donor.owner)
 
-                    donor_end = horary(False, tendency_end, user.owner)
-                    if not asker_end:
-                        asker_end = donor_end
-
-                    # Only keeep legal changes
-                    if asker_start >= donor_start and donor_end >= asker_end:
-                        req = Request_tendency.objects.create(request=log)
-                        req.user_shifts.add(*Shift.objects.filter(owner=request.user,
-                                                                  date__range=[form_date,
-                                                                               tendency_end]))
-                        req.giver_shifts.add(*shifts.filter(owner=user.owner))
     return HttpResponseRedirect(reverse('calendar'))
