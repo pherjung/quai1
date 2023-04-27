@@ -73,3 +73,23 @@ def dates(request):
                'dates': list_dates,
                'tendencies': tendencies}
     return render(request, 'tendency/dates.html', context)
+
+
+def check_depot(user, shifts):
+    """
+    Check that the serie contains the same depot
+    :option user: User
+    :type user: CustomUser
+    :option shifts: Range of shifts
+    :type shifts: QuerySet
+    return list with id of all depot
+    """
+    depots_raw = shifts.values_list('depot', flat=True).exclude(depot__isnull=True).order_by().distinct()
+    match len(depots_raw):
+        case 1:
+            depots = depots_raw
+        case _:
+            print('Multiple or none depots found. Not yet properly managed')
+            depots = user.depot.all().values_list('id', flat=True)
+
+    return list(depots)

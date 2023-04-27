@@ -75,16 +75,7 @@ def modify_shift(request):
                 asker_shifts = Shift.objects.filter(owner=request.user,
                                                    date__range=[form_date, tendency_end]
                                                    ).values_list('depot', 'start_hour', 'end_hour')
-                asker_depots = asker_shifts.values_list('depot').exclude(depot__isnull=True).order_by().distinct()
-                match len(asker_depots):
-                    case 0:
-                        depots = request.depots.all()
-                    case 1:
-                        depot = asker_depots[0][0]
-                    case _:
-                        print('There are several depots in this serie. Not yet managed')
-                        depot = None
-
+                depot = check_depot(request.user, asker_shifts)
                 # Not sexy at all. Need to find out how to normalize a ChoiceField to boolean
                 if form.cleaned_data['tendency'] == 'True':
                     # Search night shift
