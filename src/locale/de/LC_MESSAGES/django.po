@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2023-01-20 18:45+0100\n"
+"POT-Creation-Date: 2023-05-01 17:08+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -59,51 +59,87 @@ msgstr "Info"
 msgid "Se déconnecter"
 msgstr "Abmelden"
 
-#: exchange/forms.py:11
+#: exchange/forms.py:9
 msgid "Mettre le congé en concours"
 msgstr "Urlaub Ausschreiben"
 
-#: exchange/forms.py:14 exchange/forms.py:25
-#: inform/templates/inform/user_wishes.html:33
+#: exchange/forms.py:12 exchange/forms.py:38
+#: inform/templates/inform/user_wishes.html:62
 msgid "Souhait"
 msgstr "Wunsch"
 
-#: exchange/forms.py:21
+#: exchange/forms.py:33
 msgid "Demander un congé"
 msgstr "Urlaub beantragen"
 
-#: exchange/forms.py:22
+#: exchange/forms.py:34
 msgid "Modifier l'horaire"
 msgstr "Zeitplan ändern"
 
-#: exchange/forms.py:31 inform/templates/inform/user_wishes.html:35
+#: exchange/forms.py:35
+msgid "Basculer la tendance"
+msgstr "Tendenz wechseln"
+
+#: exchange/forms.py:44 inform/templates/inform/user_wishes.html:64
 msgid "Entrée de service"
 msgstr "Dienstbeginn"
 
-#: exchange/forms.py:53 exchange/forms.py:79
+#: exchange/forms.py:66 exchange/forms.py:92
 msgid "Tolérance +/-"
 msgstr "Toleranz +/-"
 
-#: exchange/forms.py:57 inform/templates/inform/user_wishes.html:37
+#: exchange/forms.py:70 inform/templates/inform/user_wishes.html:66
 msgid "Fin de service"
 msgstr "Dienstende"
 
-#: exchange/forms.py:83 inform/templates/inform/exchanges.html:16
+#: exchange/forms.py:96 exchange/templates/tendency/dates.html:4
+msgid "Jusqu'au"
+msgstr "Bis am"
+
+#: exchange/forms.py:99
+msgid "Type de tendance :"
+msgstr "Tendenzart:"
+
+#: exchange/forms.py:100 exchange/tendency.py:28 exchange/tendency.py:33
+#: exchange/tendency.py:61 inform/templates/inform/user_wishes.html:15
+msgid "Matin"
+msgstr "Früh"
+
+#: exchange/forms.py:101 exchange/tendency.py:28 exchange/tendency.py:51
+#: inform/templates/inform/user_wishes.html:13
+msgid "Soir"
+msgstr "Spät"
+
+#: exchange/forms.py:103 inform/templates/inform/exchanges.html:16
 #: inform/templates/inform/exchanges_shift.html:16
+#: inform/templates/inform/exchanges_tendencies.html:20
 #: inform/templates/inform/helping.html:25
 msgid "Remarque"
 msgstr "Bemerkung"
 
-#: exchange/forms.py:97 exchange/forms.py:101
+#: exchange/forms.py:114
 msgid "L'heure ne suit pas"
 msgstr "Endzeit vor Anfangszeit"
 
 #: exchange/templates/exchange/dialog.html:12
-#: exchange/templates/exchange/dialog.html:45
-#: inform/templates/inform/wishes.html:22
-#: inform/templates/inform/wishes.html:56
+#: exchange/templates/exchange/dialog.html:51
+#: inform/templates/inform/wishes.html:23
+#: inform/templates/inform/wishes.html:59
+#: inform/templates/inform/wishes_tendencies.html:30
 msgid "Valider"
 msgstr "Bestätigen"
+
+#: exchange/templates/tendency/dates.html:10
+msgid "Type de tendance"
+msgstr "Tendenzart"
+
+#: exchange/templates/tendency/dates.html:18
+msgid "Veuillez sélectionner à partir du "
+msgstr "Bitte wählen ab"
+
+#: exchange/templates/tendency/dates.html:20
+msgid "Jour isolé. Impossible de basculer la tendance"
+msgstr "Isolierter Tag. Wechsel unmöglich"
 
 #: inform/forms.py:19 inform/templates/inform/helping.html:33
 #: inform/templates/inform/summary.html:24
@@ -116,17 +152,25 @@ msgstr "Daten zum Auswahlen"
 
 #: inform/templates/inform/exchanges.html:7
 #: inform/templates/inform/exchanges_shift.html:7
+#: inform/templates/inform/exchanges_tendencies.html:7
 #: inform/templates/inform/helping.html:7
 #: inform/templates/inform/helping.html:44
+#: inform/templates/inform/helping.html:73
 #: inform/templates/inform/summary.html:35
+#: inform/templates/inform/summary.html:64
+#: inform/templates/inform/wishes_tendencies.html:8
 msgid "Tour"
 msgstr "Tour"
 
 #: inform/templates/inform/exchanges.html:11
 #: inform/templates/inform/exchanges_shift.html:11
+#: inform/templates/inform/exchanges_tendencies.html:15
 #: inform/templates/inform/helping.html:15
 #: inform/templates/inform/helping.html:52
+#: inform/templates/inform/helping.html:81
 #: inform/templates/inform/summary.html:43
+#: inform/templates/inform/summary.html:72
+#: inform/templates/inform/wishes_tendencies.html:16
 msgid "Horaire"
 msgstr "Arbeitszeit"
 
@@ -136,35 +180,46 @@ msgstr "Urlaub im Austausch"
 
 #: inform/templates/inform/exchanges.html:25
 #: inform/templates/inform/exchanges_shift.html:27
+#: inform/templates/inform/exchanges_tendencies.html:31
 msgid "Accepter"
 msgstr "Akzeptieren"
 
 #: inform/templates/inform/exchanges.html:26
 #: inform/templates/inform/exchanges_shift.html:28
+#: inform/templates/inform/exchanges_tendencies.html:32
 msgid "Décliner"
 msgstr "Ablehnen"
 
+#: inform/templates/inform/exchanges_tendencies.html:11
 #: inform/templates/inform/gifts.html:7 inform/templates/inform/helping.html:11
 #: inform/templates/inform/helping.html:48
+#: inform/templates/inform/helping.html:77
 #: inform/templates/inform/summary.html:7
 #: inform/templates/inform/summary.html:39
+#: inform/templates/inform/summary.html:68
 #: inform/templates/inform/user_wishes.html:7
-#: inform/templates/inform/user_wishes.html:29
-#: inform/templates/inform/wishes.html:6 inform/templates/inform/wishes.html:36
+#: inform/templates/inform/user_wishes.html:35
+#: inform/templates/inform/user_wishes.html:58
+#: inform/templates/inform/wishes.html:7 inform/templates/inform/wishes.html:39
+#: inform/templates/inform/wishes_tendencies.html:12
 msgid "Date"
 msgstr "Datum"
 
-#: inform/templates/inform/gifts.html:14
-#: inform/templates/inform/user_wishes.html:18
+#: inform/templates/inform/gifts.html:15
+#: inform/templates/inform/user_wishes.html:24
+#: inform/templates/inform/user_wishes.html:47
 msgid "Supprimer"
 msgstr "Löschen"
 
 #: inform/templates/inform/helping.html:20
 #: inform/templates/inform/helping.html:57
+#: inform/templates/inform/helping.html:86
 #: inform/templates/inform/summary.html:11
 #: inform/templates/inform/summary.html:48
-#: inform/templates/inform/wishes.html:10
-#: inform/templates/inform/wishes.html:40
+#: inform/templates/inform/summary.html:77
+#: inform/templates/inform/wishes.html:11
+#: inform/templates/inform/wishes.html:43
+#: inform/templates/inform/wishes_tendencies.html:21
 msgid "Collègue"
 msgstr "Arbeitskollege"
 
@@ -174,35 +229,49 @@ msgid "En échange"
 msgstr "Im Austausch"
 
 #: inform/templates/inform/helping.html:62
+#: inform/templates/inform/helping.html:91
 #: inform/templates/inform/summary.html:16
 #: inform/templates/inform/summary.html:53
+#: inform/templates/inform/summary.html:82
 msgid "Notes"
 msgstr "Notizen"
 
 #: inform/templates/inform/skills.html:5
-msgid "Collègue inapte sur :"
-msgstr "Arbeitskollege untauglich für:"
+msgid "Mon tour ne doit pas contenir :"
+msgstr "Mein Tour darf nicht enthalten:"
 
 #: inform/templates/inform/user_wishes.html:11
-#: inform/templates/inform/user_wishes.html:46
+msgid "Tendance souhaitée"
+msgstr "Gewünschte Tendenz"
+
+#: inform/templates/inform/user_wishes.html:39
+#: inform/templates/inform/user_wishes.html:75
 msgid "Note"
 msgstr "Notiz"
 
-#: inform/templates/inform/user_wishes.html:54
+#: inform/templates/inform/user_wishes.html:83
 msgid "Supprimer les souhaits non statués"
 msgstr "Wünsche löschen"
 
-#: inform/templates/inform/wishes.html:17
+#: inform/templates/inform/wishes.html:18
 msgid "Je travaille en échange"
 msgstr "Im Austausch arbeite ich"
 
-#: inform/templates/inform/wishes.html:26
+#: inform/templates/inform/wishes.html:27
 msgid "Vérifier la comptabilité"
 msgstr "Überprüfen ob Austausch möglich ist"
 
-#: inform/templates/inform/wishes.html:47
+#: inform/templates/inform/wishes.html:50
 msgid "Horaire de son tour"
 msgstr "Zeitplan seiner Tour"
+
+#: login/forms.py:10 login/forms.py:21 login/forms.py:42
+msgid "username"
+msgstr "Benutzername"
+
+#: login/forms.py:11
+msgid "password"
+msgstr "Passwort"
 
 #: login/models.py:10
 msgid "Dépôt"
@@ -217,16 +286,16 @@ msgid "Phone number"
 msgstr "Telefon Nr."
 
 #: login/templates/registration/login.html:4
-#: login/templates/registration/login.html:7
 #: login/templates/registration/skills.html:4
 msgid "Login"
 msgstr "Anmelden"
 
-#: login/templates/registration/login.html:11
+#: login/templates/registration/login.html:9
+#: login/templates/registration/login.html:15
 msgid "Log In"
 msgstr "Anmelden"
 
-#: login/templates/registration/login.html:13
+#: login/templates/registration/login.html:18
 #: login/templates/registration/signup.html:11
 msgid "Sign Up"
 msgstr "Registrieren"
@@ -239,3 +308,6 @@ msgstr "Registrieren"
 #: login/templates/registration/skills.html:10
 msgid "Continue"
 msgstr "Fortfahren"
+
+#~ msgid "Collègue inapte sur :"
+#~ msgstr "Arbeitskollege untauglich für:"
