@@ -19,23 +19,23 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: calendrier/templates/calendrier/body.html:6
-msgid "MO"
+msgid "LU"
 msgstr "MO"
 
 #: calendrier/templates/calendrier/body.html:7
-msgid "TU"
+msgid "MA"
 msgstr "DI"
 
 #: calendrier/templates/calendrier/body.html:8
-msgid "WE"
+msgid "ME"
 msgstr "MI"
 
 #: calendrier/templates/calendrier/body.html:9
-msgid "TH"
+msgid "JE"
 msgstr "DO"
 
 #: calendrier/templates/calendrier/body.html:10
-msgid "FR"
+msgid "VE"
 msgstr "FR"
 
 #: calendrier/templates/calendrier/body.html:11
@@ -43,7 +43,7 @@ msgid "SA"
 msgstr "SA"
 
 #: calendrier/templates/calendrier/body.html:12
-msgid "SU"
+msgid "DI"
 msgstr "SO"
 
 #: calendrier/templates/calendrier/body.html:22
@@ -287,22 +287,16 @@ msgstr "Telefon Nr."
 
 #: login/templates/registration/login.html:4
 #: login/templates/registration/skills.html:4
-msgid "Login"
-msgstr "Anmelden"
-
 #: login/templates/registration/login.html:9
 #: login/templates/registration/login.html:15
-msgid "Log In"
+msgid "Connexion"
 msgstr "Anmelden"
 
 #: login/templates/registration/login.html:18
-#: login/templates/registration/signup.html:11
-msgid "Sign Up"
-msgstr "Registrieren"
-
 #: login/templates/registration/signup.html:4
 #: login/templates/registration/signup.html:7
-msgid "Sign up"
+#: login/templates/registration/signup.html:11
+msgid "Inscription"
 msgstr "Registrieren"
 
 #: login/templates/registration/skills.html:10

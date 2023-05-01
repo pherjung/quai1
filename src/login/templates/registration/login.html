@@ -6,16 +6,16 @@
 {% block content %}
 <div class="pageBox">
   <div class="centerBox">
-    <h2>{% translate 'Log In' %}</h2>
+    <h2>{% translate 'Connexion' %}</h2>
     <form method="post">
       {% csrf_token %}
       {% for i in form %}
         {{ i }}
       {% endfor %}
-      <button type="submit">{% translate 'Log In' %}</button>
+      <button type="submit">{% translate 'Connexion' %}</button>
     </form>
     <div class="registerBox">
-      <a href="{% url 'signup' %}">{% translate 'Sign Up' %}</a>
+      <a href="{% url 'signup' %}">{% translate 'Inscription' %}</a>
     </div>
   </div>
 </div>

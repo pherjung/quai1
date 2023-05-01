@@ -124,11 +124,10 @@ AUTH_PASSWORD_VALIDATORS = [
 # https://docs.djangoproject.com/en/4.0/topics/i18n/
 
 LANGUAGES = (
-    ('en', 'English'),
     ('fr', 'Français'),
     ('de', 'Deutsch'),
 )
-LANGUAGE_CODE = 'en'
+LANGUAGE_CODE = 'fr'
 LOCALE_PATHS = ['locale/']
 USE_I18N = True
 
