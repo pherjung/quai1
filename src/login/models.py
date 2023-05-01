@@ -23,7 +23,7 @@ class CustomUser(AbstractUser):
     url = models.URLField(_('URL du calendrier SOPREweb'),
                           validators=[url_regex],
                           max_length=150,
-                          help_text=mark_safe("<a href='/accounts/sopre'>Help</a>"))
+                          help_text=mark_safe("<a href='/accounts/sopre' target='_blank'>Help</a>"))
     depot = models.ManyToManyField(Depot)
     phoneNbRegex = RegexValidator(regex=r"^\+?1?[\s|\d]{8,25}$")
     phone_nb = models.CharField(_('Phone number'),
