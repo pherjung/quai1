@@ -25,8 +25,10 @@
   </header>
   <body>
     <main>
-      {% block content %}
-      {% endblock %}
+      <div class="bodyBox">
+        {% block content %}
+        {% endblock %}
+      </div>
     </main>
     <script src="{% static 'calendrier/jquery-3.6.0.min.js' %}"></script>
     <script src="{% static 'calendrier/bootstrap-4.6.2-dist/js/bootstrap.min.js' %}"></script>
