@@ -1,26 +1,19 @@
-def compare(request, switch):
+def compare(giver, asker):
     """
-    Compare skills between two people
-    request = Request_leave or Request_shift object
-    compare: Boolean
+    Return skills that asker has that giver doesn't have
+    :option giver: User
+    :type giver: CustomUser
+    :option asker: User
+    :type asker: CustomUser
     """
-    differences = {}
-    for req in request:
-        if switch:
-            user2 = req.user_shift.owner
-            user1 = req.giver_shift.owner
-        else:
-            user1 = req.user_shift.owner
-            user2 = req.giver_shift.owner
-        differences[req.request.id] = []
-        if tuple(user1.route.all()) != tuple(user2.route.all()):
-            diff_r2 = user2.route.all().difference(user1.route.all())
-            route = tuple(diff_r2.values_list('full_name'))
-            differences[req.request.id].append(route)
-
-        if tuple(user1.vehicle.all()) != tuple(user2.vehicle.all()):
-            diff_v2 = user2.vehicle.all().difference(user1.vehicle.all())
-            vehicle = tuple(diff_v2.values_list('name'))
-            differences[req.request.id].append(vehicle)
+    differences = []
+    # Search for differences in the Route
+    diff_r2 = giver.route.all().difference(asker.route.all())
+    route = tuple(diff_r2.values_list('full_name'))
+    differences.append(route)
+    # Search for differences in the vehicle
+    diff_v2 = giver.vehicle.all().difference(asker.vehicle.all())
+    vehicle = tuple(diff_v2.values_list('name'))
+    differences.append(vehicle)
 
     return differences

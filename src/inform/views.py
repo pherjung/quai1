@@ -191,12 +191,13 @@ def recover_ungiven_shifts(request):
         giver_shift_id__owner=request.user,
         user_shift__date=date,
         accepted=None)
-    skills = compare(req, False)
+    skills = {}
     shifts_forms = {}
     for item2 in req:
         shifts_forms[item2.user_shift] = AcceptDeclineForm(
             shift_id=item2.user_shift.shift_name,
             kind_id='shift').as_p()
+        skills[item2.id] = compare(item2.giver_shift.owner, item2.user_shift.owner)
 
     context = {'request_shifts': req,
                'request_shifts_forms': shifts_forms,
@@ -320,6 +321,7 @@ def to_accept_leave(request):
         accepted=True,
         validated=False)
     leave_forms = {}
+    skills = {}
     for leave in accepted_leaves:
         dates = []
         if leave.wished_dates.all():
@@ -344,7 +346,8 @@ def to_accept_leave(request):
         form = ValidateLeaveForm(request_leave=leave.id,
                                  dates=dates)
         leave_forms[leave.id] = form.as_p()
-    skills = compare(accepted_leaves, True)
+        skills[leave.id] = compare(leave.user_shift.owner, leave.giver_shift.owner)
+
     context = {'accepted_leaves': accepted_leaves,
                'leave_forms': leave_forms,
                'skills': skills}
