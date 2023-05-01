@@ -20,6 +20,9 @@
           <strong>{% translate 'Remarque' %}</strong>
           {{ shifts.request.note|default_if_none:'' }}
         </td>
+        {% with know=skills|get_item:shifts.request.id %}
+          {% include 'inform/skills.html' %}
+        {% endwith %}
         <td colspan='3'>
           <form id="tendency" action="exchanges/accept/" method="post">
             {% csrf_token %}

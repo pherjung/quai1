@@ -215,13 +215,18 @@ def recover_ungiven_tendencies(request):
         giver_shifts__owner=request.user,
         accepted=None).distinct('giver_shifts__owner')
     tendencies_forms = {}
+    skills = {}
     for item in req:
         tendencies_forms[item.id] = AcceptDeclineForm(
             shift_id=item.id,
             kind_id='tendency').as_p()
+        giver = item.giver_shifts.first().owner
+        asker = item.user_shifts.first().owner
+        skills[item.request.id] = compare(giver, asker)
 
     context = {'request_tendencies': req,
-               'request_tendencies_forms': tendencies_forms}
+               'request_tendencies_forms': tendencies_forms,
+               'skills': skills}
     return render(request, 'inform/exchanges_tendencies.html', context)
 
 
