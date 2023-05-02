@@ -192,7 +192,7 @@ def horary(last, datum, username):
             buffer = work_day[0].start_hour+td(hours=hours)
             if buffer.date() == work_day[0].start_hour.date():
                 if last:
-                    start_raw = start_raw+td(hours=hours)
+                    start_raw = start_raw.replace(hour=0, minute=0)
                     hours = 0
                 else:
                     day += td(1)
