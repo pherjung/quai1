@@ -314,7 +314,8 @@ def apply(user):
         date__gt=today,
         active=True,
     )
-    update_tendency(user, tendency_logs)
+    if tendency_logs:
+        update_tendency(user, tendency_logs)
 
 
 if __name__ == '__main__':
