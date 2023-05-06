@@ -7,4 +7,5 @@ urlpatterns = [
     path('signup/', views.SignUpView, name='signup'),
     path('sopre', views.url_file),
     path('settings', views.update_account, name='settings'),
+    path('password', views.ChangePasswordView.as_view(), name='password'),
 ]

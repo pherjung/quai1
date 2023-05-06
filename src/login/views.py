@@ -43,3 +43,8 @@ def update_account(request):
         user_form = CustomUserChangeForm(instance=request.user)
 
     return render(request, 'user/general.html', {'form': user_form.as_p()})
+
+
+class ChangePasswordView(auth_views.PasswordChangeView):
+    template_name = 'user/password.html'
+    success_url = reverse_lazy('calendar')
