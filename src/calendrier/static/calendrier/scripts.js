@@ -104,7 +104,6 @@ function switchDisplay(obj) {
 
 function exchanges(date, url) {
   const csrftoken = getCookie('csrftoken');
-  var index = $('#box').parents('tr');
   $.ajax({
     type: 'POST',
     headers: {'X-CSRFToken': csrftoken},
@@ -112,8 +111,8 @@ function exchanges(date, url) {
     data: JSON.stringify(date),
     url: url,
     success: function(data){
-      index.after("<tr id='info' class='info'></tr>");
-      $('#info').last().replaceWith(data);
+      $('.info').last().after("<tr id='info' class='info'></tr>");
+      $('.info').last().replaceWith(data);
       if (url === '/calendar/exchanges_leave') {
         cal_forms = $('.form-control');
         for (let a = 0; a < cal_forms.length; a++) {
@@ -157,6 +156,9 @@ function displayBlock(obj, id) {
   var clicked_date = new Date(full_date);
   if (['F', 'K', ''].includes(shift_name) || clicked_date <= now ) return;
   switchDisplay(obj);
+  if (class_div === 'wish') {
+    exchanges(full_date, '/calendar/wishes/');
+  }
   if (class_div === 'give' || class_div === 'helping') {
     exchanges(full_date, '/calendar/helping/');
   }
@@ -168,9 +170,6 @@ function displayBlock(obj, id) {
     exchanges(full_date, '/calendar/gifts/');
   }
   var swap = shift.closest('td').querySelector('#exchange');
-  if (class_div === 'wish') {
-    exchanges(full_date, '/calendar/wishes/');
-  }
   if (swap.className === 'swap-shift') {
     exchanges(full_date, '/calendar/exchanges_shift');
   }
