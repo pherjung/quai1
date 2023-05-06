@@ -8,10 +8,11 @@ from skills.forms import SkillForm
 
 
 def save_calendar(request):
-    users = User.objects.all()
-    user = users.get(username=request.user)
+    user = User.objects.get(username=request.user)
+    users = User.objects.filter(depot__in=user.depot.all())
     thread = Thread(target=main.write_data, args=(user, True))
     thread.start()
+    # Once the new user is created, look if he can help
     [main.apply(person) for person in users]
     depots = user.depot.values('route', 'vehicle')
     skill_form = SkillForm(selected=depots)
