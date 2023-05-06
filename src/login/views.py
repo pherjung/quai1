@@ -8,6 +8,7 @@ from django.shortcuts import render, redirect
 from django.utils.translation import get_language_from_request
 from .forms import User, CustomUserCreationForm, CustomUserChangeForm
 from skills.forms import SkillForm
+from exchange import models
 
 
 class LoginView(auth_views.LoginView):
@@ -67,3 +68,30 @@ def update_skills(request):
         user_skills = SkillForm(instance=request.user)
 
     return render(request, 'user/skills.html', {'form': user_skills.as_p()})
+
+
+@login_required
+def all_wishes(request):
+    shifts = models.Request_shift_log.objects.filter(user=request.user).values(
+        'date',
+        'start_hour1',
+        'start_hour2',
+        'end_hour1',
+        'end_hour2',
+        'active',
+    )
+    leaves = models.Request_leave_log.objects.filter(user=request.user).values(
+        'date',
+        'active',
+    )
+    tendencies = models.Request_tendency_log.objects.filter(user=request.user).values(
+        'start_date',
+        'end_date',
+        'active',
+        'tendency',
+    )
+    context = {'shifts': shifts,
+               'leaves': leaves,
+               'tendencies': tendencies,
+    }
+    return render(request, 'user/wishes.html', context)

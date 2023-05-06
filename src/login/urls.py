@@ -9,4 +9,5 @@ urlpatterns = [
     path('settings', views.update_account, name='settings'),
     path('password', views.ChangePasswordView.as_view(), name='password'),
     path('skills', views.update_skills, name='skills'),
+    path('wishes', views.all_wishes, name='wishes'),
 ]

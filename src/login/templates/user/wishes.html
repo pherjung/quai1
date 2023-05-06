@@ -1,0 +1,37 @@
+{% extends 'calendrier/base.html' %}
+{% load i18n %}
+
+{% block content %}
+  {% include 'user/profile.html' %}
+  <h2>Mes souhaits</h2>
+  {% if shifts|length %}
+    <h3>Tours à modifier</h3>
+    {% for shift in shifts %}
+      <p>Date souhaitée : {{ shift.date }} | Actif : {{ shift.active|yesno:"Vrai,Faux" }}</p>
+      {% if shift.start_hour1 or shift.start_hour2 %}
+        <p>Début souhaité : {{shift.start_hour1 }} {{ shift.start_hour2 }}</p>
+      {% endif %}
+      {% if shift.end_hour1 or shift.end_hour2 %}
+        <p>Fin souhaitée : {{shift.end_hour1 }} {{ shift.end_hour2 }}</p>
+      {% endif %}
+      <hr>
+    {% endfor %}
+  {% endif %}
+
+  {% if leaves|length %}
+    <h3>Congés souhaités</h3>
+    {% for leave in leaves %}
+      <p>Date souhaitée : {{ leave.date }} | Actif : {{ leave.active|yesno:"Vrai,Faux" }} </p>
+      <hr>
+    {% endfor %}
+  {% endif %}
+
+  {% if tendencies %}
+    <h3>Tendances souhaités</h3>
+    {% for tendency in tendencies %}
+      <p>Date souhaitée : {{ tendency.start_date }} - {{ tendency.end_date }} | Actif : {{ tendency.active|yesno:"Vrai,Faux" }}</p>
+      <p>Tendance souhaitée : {{ tendency.tendency|yesno:"Soir,Matin" }}</p>
+      <hr>
+    {% endfor %}
+  {% endif %}
+{% endblock %}
