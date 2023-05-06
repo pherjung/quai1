@@ -37,6 +37,10 @@
         <p>{{ wish.1|date:"l d.m.y" }}</p>
       </td>
       <td>
+        <strong>{% translate 'Souhait' %}</strong>
+        <p>{% translate 'Congé' %}</p>
+      </td>
+      <td>
         <strong>{% translate 'Note' %}</strong>
         <p>{{ wish.2|default_if_none:'' }}</p>
       </td>
