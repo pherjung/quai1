@@ -1,11 +1,12 @@
 import os
 from django.contrib.auth import views as auth_views
 from django.urls import reverse
+from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseRedirect, FileResponse
 from django.contrib.auth import login
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.utils.translation import get_language_from_request
-from .forms import User, CustomUserCreationForm
+from .forms import User, CustomUserCreationForm, CustomUserChangeForm
 
 
 class LoginView(auth_views.LoginView):
@@ -29,3 +30,16 @@ def url_file(request):
     file_lang = f'url_sopre_{get_language_from_request(request)}.pdf'
     file = os.path.join('login', 'static', 'login', file_lang)
     return FileResponse(open(file, 'rb'))
+
+
+@login_required
+def update_account(request):
+    if request.POST:
+        user_form = CustomUserChangeForm(request.POST, instance=request.user)
+        if user_form.is_valid():
+            user_form.save()
+            return redirect(to='settings')
+    else:
+        user_form = CustomUserChangeForm(instance=request.user)
+
+    return render(request, 'user/general.html', {'form': user_form.as_p()})

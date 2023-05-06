@@ -1,4 +1,4 @@
-from django.contrib.auth.forms import AuthenticationForm, UserCreationForm, UserChangeForm
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.utils.translation import gettext_lazy as _
 from django import forms
 from .models import CustomUser, Depot
@@ -36,10 +36,9 @@ class CustomUserCreationForm(UserCreationForm):
                   'url',)
 
 
-class CustomUserChangeForm(UserChangeForm):
+class CustomUserChangeForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['username'].widget.attrs.update({'placeholder': _('username')})
 
     depot = forms.ModelMultipleChoiceField(
         queryset=Depot.objects.all(),
