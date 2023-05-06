@@ -80,6 +80,7 @@ class Request_leave(models.Model):
     validated = models.BooleanField()
     wished_dates = models.ManyToManyField(Shift,
                                           related_name='wished_dates')
+    # Given_shift is only used once the swap is confirmed
     given_shift = models.ForeignKey(Shift,
                                     null=True,
                                     on_delete=models.DO_NOTHING)

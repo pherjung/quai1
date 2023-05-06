@@ -15,7 +15,7 @@ class AcceptDeclineDateForm(forms.Form):
             self.options.append((self.dates, self.dates))
         else:
             for date in self.dates:
-                self.options.append((date[0], date[1]))
+                self.options.append((date, date))
             self.options.append(('default', _('À discuter')))
 
         self.fields['accept_decline_date'].choices = self.options

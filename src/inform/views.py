@@ -172,9 +172,7 @@ def retrieve_ungiven_leaves(request):
     for i in requester_ids:
         values = gifted_leave.filter(shift__date__in=keeped_date[i[1]],
                                      shift__owner=i[1]
-                                     ).values_list('shift', 'shift__date',
-                                                   'shift__owner__username',
-                                                   'shift__owner')
+                                     ).values_list('shift__date', flat=True)
         given_leaves[i[0]] = AcceptDeclineDateForm(user_dates=values).as_p()
     context = {'request_leaves': request_leaves.filter(request__date=date,
                                                        accepted=None),
@@ -247,8 +245,13 @@ def accept(request):
             form = AcceptDeclineForm(request.POST, shift_id=shift, kind_id=kind)
 
         if form.is_valid():
-            if dates:
-                date_leave = form.cleaned_data['accept_decline_date']
+            selected_dates = []
+            # Check if dates has a full date
+            if len(dates) == 10:
+                selected_dates = [form.cleaned_data['accept_decline_date']]
+            else:
+                selected_dates.extend(form.cleaned_data['datepicker'].split(','))
+
             if status == 'Decline':
                 match kind:
                     # Decline leave
@@ -269,31 +272,22 @@ def accept(request):
                             giver_shift__owner=request.user
                         ).update(accepted=False)
             elif status == 'Accept':
-                match dates:
-                    case 'default':
-                        selected_dates = form.cleaned_data['datepicker'].split(',')
-                        req = Request_leave.objects.filter(
-                            user_shift=shift,
-                            giver_shift__owner=request.user)
-                        req.update(accepted=True)
-                        for choice in selected_dates:
-                            date = datetime.strptime(choice, '%Y-%m-%d')
-                            try:
-                                wish = Shift.objects.get(date=date,
-                                                         owner=request.user)
-                            except Shift.DoesNotExist:
-                                continue
-                            if wish.start_hour or wish.shift_name in ['200', '201']:
-                                req[0].wished_dates.add(wish)
-                    # Date is choosen -> accept leave
-                    case str():
-                        Request_leave.objects.filter(
-                            user_shift=shift,
-                            giver_shift__owner=request.user,
-                        ).update(
-                            accepted=True,
-                            given_shift=date_leave,
-                        )
+                reqs = Request_leave.objects.filter(
+                    user_shift=shift,
+                    giver_shift__owner=request.user)
+                reqs.update(accepted=True)
+                for choice in selected_dates:
+                    req = reqs.first()
+                    date = datetime.strptime(choice, '%Y-%m-%d')
+                    try:
+                        wish = Shift.objects.get(date=date,
+                                                 owner=request.user)
+                    except Shift.DoesNotExist:
+                        # In this case, it should be created
+                        continue
+                    if wish.start_hour or wish.shift_name in ['200', '201']:
+                        req.wished_dates.add(wish)
+                        req.save()
                 match kind:
                     # No date provided, as it is a shift swap
                     case 'shift':
@@ -329,25 +323,21 @@ def to_accept_leave(request):
     skills = {}
     for leave in accepted_leaves:
         dates = []
-        if leave.wished_dates.all():
-            wished = leave.wished_dates.all().exclude(date=today)
-            delete = set()
-            for gift in wished:
-                it = Shift.objects.get(date=gift.date,
-                                       owner=request.user)
-                if it.start_hour or it in ['200', '201']:  # 201 is a bug
-                    print('removed', it.shift_name, it.id, it.date,
-                          it.owner.username)
-                    delete.add(gift.id)
-            gifted_shifts = exclude_illegal(request.user,
-                                            wished.exclude(id__in=delete).order_by('date'),
-                                            True, True)
-            exclude = [shift.id for shift in gifted_shifts]
-            union = delete.union(exclude)
-            dates.extend(list(wished.exclude(id__in=union).order_by('date')))
-        else:
-            dates.append(Shift.objects.get(date=leave.given_shift.date,
-                                           owner=leave.giver_shift.owner))
+        wished = leave.wished_dates.all().exclude(date=today)
+        delete = set()
+        for gift in wished:
+            it = Shift.objects.get(date=gift.date,
+                                   owner=request.user)
+            if it.start_hour or it in ['200', '201']:  # I saw once a shift 201 instead of 200
+                print('removed', it.shift_name, it.id, it.date,
+                      it.owner.username)
+                delete.add(gift.id)
+        gifted_shifts = exclude_illegal(request.user,
+                                        wished.exclude(id__in=delete).order_by('date'),
+                                        True, True)
+        exclude = [shift.id for shift in gifted_shifts]
+        union = delete.union(exclude)
+        dates.extend(list(wished.exclude(id__in=union).order_by('date')))
         form = ValidateLeaveForm(request_leave=leave.id,
                                  dates=dates)
         leave_forms[leave.id] = form.as_p()
@@ -496,15 +486,7 @@ def helping(request):
         giver_shift_id__owner=request.user,
         giver_shift__date=date,
         accepted=True,
-    ).values_list(
-        'user_shift__shift_name',
-        'user_shift__date',
-        'user_shift__start_hour',
-        'user_shift__end_hour',
-        'user_shift__owner__first_name',
-        'user_shift__owner__last_name',
-        'note',
-        'given_shift__date')
+    )
     # Given shifts
     accepted_shifts = Request_shift.objects.filter(
         giver_shift_id__owner=request.user,

@@ -5,32 +5,35 @@
     <tr id="info" class="info">
       <td>
         <strong>{% translate 'Tour' %}</strong>
-        <p>{{ accept.0 }}<p>
+        <p>{{ accept.user_shift.shift_name }}<p>
       </td>
       <td>
         <strong>{% translate 'Date' %}</strong>
-        <p>{{ accept.1|date:"l d.m.y" }}</p>
+        <p>{{ accept.user_shift.date|date:"l d.m.y" }}</p>
       </td>
       <td>
         <strong>{% translate 'Horaire' %}</strong>
-        <p>{{ accept.2|default_if_none:'-' }}</p>
-        <p>{{ accept.3|default_if_none:'-' }}</p>
+        <p>{{ accept.user_shift.start_hour|default_if_none:'-' }}</p>
+        <p>{{ accept.user_shift.end_hour|default_if_none:'-' }}</p>
       </td>
       <td>
         <strong>{% translate 'Collègue' %}</strong>
-        <p>{{ accept.4 }}</p>
-        <p>{{ accept.5 }}</p>
+        <p>{{ accept.user_shift.owner.first_name }}</p>
+        <p>{{ accept.user_shift.owner.last_name }}</p>
       </td>
       <td>
         <strong>{% translate 'Remarque' %}</strong>
-        <p>{{ accept.6|default_if_none:'-' }}</p>
+        <p>{{ accept.note|default_if_none:'-' }}</p>
       </td>
       <td colspan="5">
+        {% if accept.given_shift %}
         <strong>{% translate 'En échange' %}</strong>
-        {% if accept.7 %}
-          <p>{{ accept.7|date:"l d.m.y" }}</p>
+          <p>{{ accept.given_shift.date }}</p>
         {% else %}
-          <p>{% translate 'À discuter' %}</p>
+        <strong>{% translate 'Échange à définir' %}</strong>
+          {% for give_back in accept.wished_dates.all %}
+            <p>{{ give_back.date }}</p>
+          {% endfor %}
         {% endif %}
       </td>
     </tr>
