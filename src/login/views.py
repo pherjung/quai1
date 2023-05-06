@@ -7,6 +7,7 @@ from django.contrib.auth import login
 from django.shortcuts import render, redirect
 from django.utils.translation import get_language_from_request
 from .forms import User, CustomUserCreationForm, CustomUserChangeForm
+from skills.forms import SkillForm
 
 
 class LoginView(auth_views.LoginView):
@@ -48,3 +49,21 @@ def update_account(request):
 class ChangePasswordView(auth_views.PasswordChangeView):
     template_name = 'user/password.html'
     success_url = reverse_lazy('calendar')
+
+
+@login_required
+def update_skills(request):
+    if request.POST:
+        user_skills = SkillForm(request.POST, instance=request.user)
+        if user_skills.is_valid():
+            user = request.user
+            user.route.clear()
+            user.vehicle.clear()
+            [user.route.add(el) for el in user_skills.cleaned_data['route']]
+            [user.vehicle.add(it) for it in user_skills.cleaned_data['vehicle']]
+            user.save()
+            return redirect(to='skills')
+    else:
+        user_skills = SkillForm(instance=request.user)
+
+    return render(request, 'user/skills.html', {'form': user_skills.as_p()})
