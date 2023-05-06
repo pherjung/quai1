@@ -294,13 +294,13 @@ function validate(cc, donor, subject, obj) {
       var subj = `${subj_raw} ${date1} - ${date2}`;
       var msg2 = gettext("mon tour du");
       var msg3 = gettext('en échange de mon congé du');
-      var msg = `${msg1} ${donor} ${msg2} ${date} ${msg3} ${date2}`;
+      var msg = `${msg1} ${donor} ${msg2} ${date1} ${msg3} ${date2}`;
       break;
     case 'shift':
       var subj_raw = gettext('Échange le tour du');
       var subj = `${subj_raw} ${date1}`;
       var msg2 = gettext("mon tour du");
-      var msg = `${msg1} ${donor} ${msg2} ${date}`;
+      var msg = `${msg1} ${donor} ${msg2} ${date1}`;
       break;
     case 'tendency':
       var subj_raw = gettext('Échange ma tendance du');
