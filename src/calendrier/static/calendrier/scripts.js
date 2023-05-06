@@ -120,7 +120,7 @@ function exchanges(date, url) {
           $(cal_forms[a]).datepicker({
             weekStart: 1,
             multidate: true,
-            format: 'dd/mm/yyyy',
+            format: 'yyyy-mm-dd',
             toggleActive: true
           });
           toggle_datepicker(cal_forms[a].closest('td').querySelector('#id_accept_decline_date'));

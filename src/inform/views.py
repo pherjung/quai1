@@ -277,7 +277,7 @@ def accept(request):
                             giver_shift__owner=request.user)
                         req.update(accepted=True)
                         for choice in selected_dates:
-                            date = datetime.strptime(choice, '%d/%m/%Y')
+                            date = datetime.strptime(choice, '%Y-%m-%d')
                             try:
                                 wish = Shift.objects.get(date=date,
                                                          owner=request.user)
