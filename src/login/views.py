@@ -1,7 +1,8 @@
 import os
-from django.contrib.auth import views as auth_views
-from django.urls import reverse
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_http_methods
+from django.contrib.auth import logout, get_user_model, views as auth_views
+from django.urls import reverse, reverse_lazy
 from django.http import HttpResponseRedirect, FileResponse
 from django.contrib.auth import login
 from django.shortcuts import render, redirect
@@ -95,3 +96,18 @@ def all_wishes(request):
                'tendencies': tendencies,
     }
     return render(request, 'user/wishes.html', context)
+
+
+@login_required
+def delete_account(request):
+    return render(request, 'user/delete_account.html')
+
+
+@login_required
+@require_http_methods(['POST'])
+def delete(request):
+    user_pk = request.user.pk
+    logout(request)
+    user = get_user_model()
+    user.objects.filter(pk=user_pk).delete()
+    return HttpResponseRedirect(reverse('home'))

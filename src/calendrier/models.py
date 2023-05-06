@@ -8,12 +8,12 @@ class Shift(models.Model):
     shift_name = models.CharField(max_length=100)
     depot = models.ForeignKey(Depot,
                               null=True,
-                              on_delete=models.DO_NOTHING)
+                              on_delete=models.CASCADE)
     date = models.DateField()
     start_hour = models.DateTimeField(null=True)
     end_hour = models.DateTimeField(null=True)
     owner = models.ForeignKey(CustomUser,
-                              on_delete=models.DO_NOTHING)
+                              on_delete=models.CASCADE)
 
     class Meta:
         ordering = ['date']

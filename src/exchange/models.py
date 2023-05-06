@@ -5,16 +5,16 @@ from login.models import CustomUser
 
 class Give_leave(models.Model):
     shift = models.OneToOneField(Shift,
-                                 on_delete=models.DO_NOTHING)
+                                 on_delete=models.CASCADE)
     given = models.BooleanField(default=False)
     who = models.ForeignKey(CustomUser,
                             null=True,
-                            on_delete=models.DO_NOTHING)
+                            on_delete=models.CASCADE)
 
 
 class Request_tendency_log(models.Model):
     user = models.ForeignKey(CustomUser,
-                             on_delete=models.DO_NOTHING)
+                             on_delete=models.CASCADE)
     start_date = models.DateField()
     end_date = models.DateField()
     # 0 is morning, 1 is night
@@ -35,12 +35,12 @@ class Request_tendency(models.Model):
     accepted = models.BooleanField(null=True)
     confirmed = models.BooleanField(default=False)
     request = models.ForeignKey(Request_tendency_log,
-                                on_delete=models.DO_NOTHING)
+                                on_delete=models.CASCADE)
 
 
 class Request_shift_log(models.Model):
     user = models.ForeignKey(CustomUser,
-                             on_delete=models.DO_NOTHING)
+                             on_delete=models.CASCADE)
     date = models.DateField()
     start_hour1 = models.TimeField(null=True)
     start_hour2 = models.TimeField(null=True)
@@ -58,7 +58,7 @@ class Request_shift_log(models.Model):
 
 class Request_leave_log(models.Model):
     user = models.ForeignKey(CustomUser,
-                             on_delete=models.DO_NOTHING)
+                             on_delete=models.CASCADE)
     date = models.DateField()
     note = models.TextField(null=True)
     active = models.BooleanField(default=True)
@@ -71,10 +71,10 @@ class Request_leave_log(models.Model):
 class Request_leave(models.Model):
     user_shift = models.ForeignKey(Shift,
                                    related_name='requester_leave',
-                                   on_delete=models.DO_NOTHING)
+                                   on_delete=models.CASCADE)
     giver_shift = models.ForeignKey(Shift,
                                     related_name='giver_leave',
-                                    on_delete=models.DO_NOTHING)
+                                    on_delete=models.CASCADE)
     note = models.TextField(null=True)
     accepted = models.BooleanField(null=True)
     validated = models.BooleanField()
@@ -83,20 +83,20 @@ class Request_leave(models.Model):
     # Given_shift is only used once the swap is confirmed
     given_shift = models.ForeignKey(Shift,
                                     null=True,
-                                    on_delete=models.DO_NOTHING)
+                                    on_delete=models.CASCADE)
     request = models.ForeignKey(Request_leave_log,
-                                on_delete=models.DO_NOTHING)
+                                on_delete=models.CASCADE)
 
 
 class Request_shift(models.Model):
     user_shift = models.ForeignKey(Shift,
                                    related_name='requester_shift',
-                                   on_delete=models.DO_NOTHING)
+                                   on_delete=models.CASCADE)
     giver_shift = models.ForeignKey(Shift,
                                     related_name='request_shift',
-                                    on_delete=models.DO_NOTHING)
+                                    on_delete=models.CASCADE)
     note = models.TextField(null=True)
     accepted = models.BooleanField(null=True)
     confirmed = models.BooleanField(default=False)
     request = models.ForeignKey(Request_shift_log,
-                                on_delete=models.DO_NOTHING)
+                                on_delete=models.CASCADE)
