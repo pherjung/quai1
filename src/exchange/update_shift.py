@@ -15,20 +15,19 @@ def search_leaves(user, log_id):
     gifted_leaves = Give_leave.objects.filter(
         shift__date=log_id.date,
         shift__owner__depot__in=[x.id for x in user.depot.all()],
-    ).exclude(shift__owner=user).values_list('shift_id').distinct()
-    # Recover ID of all leaves not owned by requester
+    ).exclude(shift__owner=user).values_list('shift_id', flat=True).distinct()
     available_leaves = Shift.objects.filter(
         date=log_id.date,
         start_hour=None,
         shift_name__iregex=r'(C|R)T*',
         owner__depot__in=[x.id for x in user.depot.all()]
     ).exclude(owner=user).distinct()
-    return gifted_leaves, list(available_leaves)
+    return gifted_leaves, available_leaves
 
 
 def write_legal_leaves(user, log_id, user_shift):
     """
-    Write legal leaves. Remove illegal leaves offer if exist
+    Write only legal leaves
     user->CustomUser
     log_id->exchange.models.Request_leave_log
     user_shift->calendrier.models.Shift
@@ -37,22 +36,19 @@ def write_legal_leaves(user, log_id, user_shift):
     # Exclude unchangeable leaves
     to_remove = exclude_illegal(user, available_leaves)
     Request_leave.objects.filter(giver_shift_id__in=to_remove).delete()
-    [available_leaves.remove(illegal) for illegal in to_remove]
+    available_leaves = available_leaves.exclude(id__in=to_remove)
     # Save shifts
-    give_it = 0
-    gift = False  # Useful in case len(give) is 0
-    while give_it < len(available_leaves):
-        for index in enumerate(gifts):
-            gift = bool(available_leaves[give_it].id in gifts[index[0]])
-
-        Request_leave.objects.get_or_create(
+    gift = False
+    for give_it in available_leaves:
+        # Check if available leave is not already a gift
+        gift = bool(available_leaves.filter(id__in=gifts))
+        Request_leave.objects.get_or_create(  # Here create again
             user_shift=user_shift,
-            giver_shift=available_leaves[give_it],
+            giver_shift=give_it,
             note=log_id.note,
-            validated=gift,
+            validated=False,
             request=log_id,
         )
-        give_it += 1
 
 
 def search_shifts(user, form, form_date, switch):
