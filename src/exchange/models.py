@@ -77,7 +77,7 @@ class Request_leave(models.Model):
                                     on_delete=models.CASCADE)
     note = models.TextField(null=True)
     accepted = models.BooleanField(null=True)
-    validated = models.BooleanField()
+    validated = models.BooleanField(default=False)
     wished_dates = models.ManyToManyField(Shift,
                                           related_name='wished_dates')
     # Given_shift is only used once the swap is confirmed
