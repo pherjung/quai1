@@ -4,6 +4,7 @@ from django.db.models import Q
 
 from calendrier.models import Shift
 from exchange.models import Request_shift
+from exchange.rest_time import start_end_hour
 
 
 def start_or_end(log, shift):
@@ -81,10 +82,15 @@ def all_shifts(date, query, excluded, user):
     user_id->CustomUser
     return a django.db.models.query.QuerySet
     """
+    hour_range = start_end_hour(date, user.username)
     shifts = Shift.objects.filter(
         Q(**query)
-        | Q(date=date, shift_name__iregex=(r'^200'),
+        | Q(date=date,
+            shift_name__iregex=(r'^200'),
+            owner__depot__in=query['depot__in'])
     ).exclude(Q(id__in=excluded) | Q(owner=user)
+              | Q(start_hour__lt=hour_range['start_hour'])
+              | Q(end_hour__gt=hour_range['end_hour'])).distinct()
     return shifts
 
 
