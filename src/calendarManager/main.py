@@ -138,12 +138,12 @@ def update_shifts(user, request_shift_logs):
         exchange = Request_shift.objects.filter(request_id=log.id)
         excluded = []
         query = search_shifts(user, log, log.date, False)
-        user_shift = Shift.objects.get(owner=user.id, date=log.date)
+        user_shift = Shift.objects.get(owner=user, date=log.date)
         for req in exchange:
             excluded.append(req.giver_shift.id)
             update_shift(log, req)
         # Submit new shifts as exchange
-        new_shifts = all_shifts(log.date, query, excluded, user.id)
+        new_shifts = all_shifts(log.date, query, excluded, user)
         write_legal_shifts(user_shift, new_shifts, log.note, log)
         for shift in new_shifts:
             Request_shift.objects.get_or_create(

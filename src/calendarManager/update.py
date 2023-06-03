@@ -73,18 +73,18 @@ def start_or_end(log, shift):
                     ).delete()
 
 
-def all_shifts(date, query, excluded, user_id):
+def all_shifts(date, query, excluded, user):
     """Find all shifts from a choosen user
     date->datetime.date
     query->dict
     excluded->list with int
-    user_id->int
+    user_id->CustomUser
     return a django.db.models.query.QuerySet
     """
     shifts = Shift.objects.filter(
         Q(**query)
-        | Q(date=date, shift_name__iregex=(r'^200'))
-    ).exclude(Q(id__in=excluded) | Q(owner=user_id))
+        | Q(date=date, shift_name__iregex=(r'^200'),
+    ).exclude(Q(id__in=excluded) | Q(owner=user)
     return shifts
 
 
