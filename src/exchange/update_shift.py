@@ -162,15 +162,12 @@ def write_legal_shifts(user_shift, shifts, note, log):
     log->Request_shift_log object
     """
     to_remove = exclude_illegal(user_shift.owner, shifts)
-    users_shifts = list(shifts)
     Request_shift.objects.filter(giver_shift_id__in=to_remove).delete()
-    [users_shifts.remove(illegal) for illegal in to_remove]
-    shift_it = 0
-    while shift_it < len(users_shifts):
+    givers_shifts = shifts.exclude(id__in=to_remove)
+    for shift in givers_shifts:
         Request_shift.objects.create(
             user_shift=user_shift,
-            giver_shift=shifts[shift_it],
+            giver_shift=shift,
             note=note,
             request=log,
         )
-        shift_it += 1
