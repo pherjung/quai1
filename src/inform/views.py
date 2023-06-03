@@ -164,7 +164,7 @@ def retrieve_ungiven_leaves(request):
             if not it.start_hour:
                 delete.add(gift.id)
     gifted_shifts = [shift.shift for shift in gifted_leave.exclude(id__in=delete)]
-    excluded = exclude_illegal(request.user, gifted_shifts, True)
+    excluded = exclude_illegal(request.user, shifts)
     [gifted_shifts.remove(it) for it in excluded]
     for keep in gifted_shifts:
         keeped_date[keep.owner.id].append(keep.date)
@@ -334,7 +334,7 @@ def to_accept_leave(request):
                 delete.add(gift.id)
         gifted_shifts = exclude_illegal(request.user,
                                         wished.exclude(id__in=delete).order_by('date'),
-                                        True, True)
+                                        False)
         exclude = [shift.id for shift in gifted_shifts]
         union = delete.union(exclude)
         dates.extend(list(wished.exclude(id__in=union).order_by('date')))

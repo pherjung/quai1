@@ -125,7 +125,7 @@ def search_shifts(user, form, form_date, switch):
     return query
 
 
-def exclude_illegal(user, shifts, dates=False, me=False):
+def exclude_illegal(user, shifts, me=False):
     """
     Return shifts to be removed
     user->CustomUser
@@ -135,22 +135,22 @@ def exclude_illegal(user, shifts, dates=False, me=False):
     return only legal shifts
     """
     remove = set()
-    if not dates and shifts:
-        user_shift = Shift.objects.get(owner=user, date=shifts[0].date)
-    for tour in list(shifts):
-        # Check if my shift is legal for tour.owner
+    for tour in shifts:
+        # Check if shift is legal for the user
+        # Save to the logs donator's name and his shift_name
         owner = user if me else tour.owner.username
-        if dates:
-            user_shift = Shift.objects.get(date=tour.date,
-                                           owner=user)
+        if me:
+            user_shift = tour
+        else:
+            user_shift = Shift.objects.get(owner=user, date=tour.date)
 
         time_range = start_end_hour(tour.date, owner)
         if user_shift.start_hour and user_shift.start_hour < time_range['start_hour']:
-            remove.add(tour)
+            remove.add(tour.id)
         if user_shift.end_hour and user_shift.end_hour > time_range['end_hour']:
-            remove.add(tour)
+            remove.add(tour.id)
 
-    return remove
+    return shifts.filter(id__in=remove)
 
 
 def write_legal_shifts(user_shift, shifts, note, log):
