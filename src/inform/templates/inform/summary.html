@@ -41,8 +41,12 @@
       </td>
       <td>
         <strong>{% translate 'Horaire' %}</strong>
-        <p>{{ accept_shift.2|default_if_none:'-' }}</p>
-        <p>{{ accept_shift.3|default_if_none:'-' }}</p>
+        {% if accept_shift.2 %}
+          <p>{{ accept_shift.2|date:"H:i" }}</p>
+          <p>{{ accept_shift.3|date:"H:i" }}</p>
+        {% else %}
+          <p>-</p>
+        {% endif %}
       </td>
       <td>
         <strong>{% translate 'Collègue' %}</strong>
@@ -70,8 +74,12 @@
       </td>
       <td>
         <strong>{% translate 'Horaire' %}</strong>
-        <p>{{ shifts.giver_shifts.all.0.start_hour|time:"H:i" }}</p>
-        <p>{{ shifts.giver_shifts.all.0.end_hour|time:"H:i" }}</p>
+        {% if accept_shift.2 %}
+          <p>{{ shifts.giver_shifts.all.0.start_hour|time:"H:i" }}</p>
+          <p>{{ shifts.giver_shifts.all.0.end_hour|time:"H:i" }}</p>
+        {% else %}
+          <p>-</p>
+        {% endif %}
       </td>
       <td>
         <strong>{% translate 'Collègue' %}</strong>

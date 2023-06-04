@@ -13,8 +13,12 @@
       </td>
       <td>
         <strong>{% translate 'Horaire' %}</strong>
-        <p>{{ accept.user_shift.start_hour|default_if_none:'-' }}</p>
-        <p>{{ accept.user_shift.end_hour|default_if_none:'-' }}</p>
+        {% if accept.user_shift.start_hour %}
+          <p>{{ accept.user_shift.start_hour|date:"H:i" }}</p>
+          <p>{{ accept.user_shift.end_hour|date:"H:i" }}</p>
+        {% else %}
+          <p>-</p>
+        {% endif %}
       </td>
       <td>
         <strong>{% translate 'Collègue' %}</strong>
@@ -53,8 +57,12 @@
       </td>
       <td>
         <strong>{% translate 'Horaire' %}</strong>
-        <p>{{ accept_shift.2|default_if_none:'-' }}</p>
-        <p>{{ accept_shift.3|default_if_none:'-' }}</p>
+        {% if accept_shift.2 %}
+          <p>{{ accept_shift.2|date:"H:i" }}</p>
+          <p>{{ accept_shift.3|date:"H:i" }}</p>
+        {% else %}
+          <p>-</p>
+        {% endif %}
       </td>
       <td>
         <strong>{% translate 'Collègue' %}</strong>
