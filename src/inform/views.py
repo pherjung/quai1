@@ -5,6 +5,7 @@ from django.shortcuts import render
 from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.db.models import Q
+from quai1.const import LEAVES
 from exchange.models import Request_leave, Request_leave_log, Give_leave, Request_shift, Request_shift_log, Request_tendency, Request_tendency_log
 from exchange.update_shift import exclude_illegal
 from calendrier.models import Shift
@@ -310,24 +311,22 @@ def to_accept_leave(request):
     leave_forms = {}
     skills = {}
     for leave in accepted_leaves:
-        dates = []
-        wished = leave.wished_dates.all().exclude(date=today)
-        delete = set()
-        for gift in wished:
-            it = Shift.objects.get(date=gift.date,
-                                   owner=request.user)
-            if it.start_hour or it in ['200', '201']:  # I saw once a shift 201 instead of 200
-                print('removed', it.shift_name, it.id, it.date,
-                      it.owner.username)
-                delete.add(gift.id)
-        gifted_shifts = exclude_illegal(request.user,
-                                        wished.exclude(id__in=delete).order_by('date'),
-                                        False)
-        exclude = [shift.id for shift in gifted_shifts]
-        union = delete.union(exclude)
-        dates.extend(list(wished.exclude(id__in=union).order_by('date')))
+        donor_wished_dates = leave.wished_dates.all().exclude(date__lte=today)
+        donor_dates_values = donor_wished_dates.values_list('date', flat=True)
+        give_back = Shift.objects.filter(date__in=donor_dates_values,
+                                         owner=request.user,
+                                         shift_name__in=LEAVES,
+        )
+        give_back_values = give_back.values_list('date', flat=True)
+        # Keep only dates that asker can give back
+        donor_wished_dates = donor_wished_dates.filter(date__in=give_back_values)
+        dont_give_back = exclude_illegal(request.user,
+                                         donor_wished_dates,
+                                         False)
+        # Remove all illegal shifts
+        legal_donor_wished_dates = donor_wished_dates.exclude(id__in=dont_give_back)
         form = ValidateLeaveForm(request_leave=leave.id,
-                                 dates=dates)
+                                 dates=legal_donor_wished_dates)
         leave_forms[leave.id] = form.as_p()
         skills[leave.id] = compare(leave.user_shift.owner, leave.giver_shift.owner)
 
