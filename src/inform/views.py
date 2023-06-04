@@ -247,61 +247,47 @@ def accept(request):
             form = AcceptDeclineForm(request.POST, shift_id=shift, kind_id=kind)
 
         if form.is_valid():
-            selected_dates = []
-            # Check if dates has a full date
-            if len(dates) == 10:
-                selected_dates = [form.cleaned_data['accept_decline_date']]
-            else:
-                selected_dates.extend(form.cleaned_data['datepicker'].split(','))
+            accepted = status == 'Accept'
+            match kind:
+                case 'shift':
+                    Request_shift.objects.filter(
+                            user_shift=shift,
+                            giver_shift__owner=request.user
+                    ).update(accepted=accepted)
+                case 'tendency':
+                    Request_tendency.objects.filter(
+                            id=shift,
+                            giver_shifts__owner=request.user,
+                    ).distinct().update(accepted=accepted)
+                # Decline leave
+                case _ as art if not art and not accepted:
+                    Request_leave.objects.filter(
+                            user_shift=shift,
+                            giver_shift__owner=request.user
+                    ).update(accepted=False)
+                case _ as art if not art and accepted:
+                    selected_dates = []
+                    if len(dates) == 10:
+                        selected_dates = [form.cleaned_data['accept_decline_date']]
+                    else:
+                        selected_dates.extend(form.cleaned_data['datepicker'].split(','))
 
-            if status == 'Decline':
-                match kind:
-                    # Decline leave
-                    case 'shift':
-                        Request_leave.objects.filter(
-                            user_shift=shift,
-                            giver_shift__owner=request.user
-                        ).update(accepted=False)
-                    case 'tendency':
-                        Request_tendency.objects.filter(
-                            id=shift,
-                            giver_shifts__owner=request.user,
-                        ).distinct().update(accepted=False)
-                    # Decline shift
-                    case 'leave':
-                        Request_shift.objects.filter(
-                            user_shift=shift,
-                            giver_shift__owner=request.user
-                        ).update(accepted=False)
-            elif status == 'Accept':
-                reqs = Request_leave.objects.filter(
-                    user_shift=shift,
-                    giver_shift__owner=request.user)
-                reqs.update(accepted=True)
-                for choice in selected_dates:
-                    req = reqs.first()
-                    date = datetime.strptime(choice, '%Y-%m-%d')
-                    try:
-                        wish = Shift.objects.get(date=date,
-                                                 owner=request.user)
-                    except Shift.DoesNotExist:
-                        # In this case, it should be created
-                        continue
-                    if wish.start_hour or wish.shift_name in ['200', '201']:
-                        req.wished_dates.add(wish)
-                        req.save()
-                match kind:
-                    # No date provided, as it is a shift swap
-                    case 'shift':
-                        Request_shift.objects.filter(
-                            user_shift=shift,
-                            giver_shift__owner=request.user,
-                        ).update(accepted=True)
-                    case 'tendency':
-                        Request_tendency.objects.filter(
-                            id=shift,
-                            giver_shifts__owner=request.user,
-                        ).distinct().update(accepted=True)
+                    reqs = Request_leave.objects.filter(
+                        user_shift=shift,
+                        giver_shift__owner=request.user)
+                    reqs.update(accepted=True)
+                    for choice in selected_dates:
+                        req = reqs.first()
+                        date = datetime.strptime(choice, '%Y-%m-%d')
+                        try:
+                            wish = Shift.objects.get(date=date,
+                                                     owner=request.user)
+                        except Shift.DoesNotExist:
+                            # In this case, it should be created
+                            continue
+                        if wish.start_hour or wish.shift_name in ['200', '201']:
+                            req.wished_dates.add(wish)
+                            req.save()
     else:
         if 'accept_decline_date' in request.POST:
             AcceptDeclineDateForm()
