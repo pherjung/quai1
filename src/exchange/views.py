@@ -12,7 +12,7 @@ from .rest_time import define_art, start_end_hour, horary
 from .tendency import check_depot, exclude, tendency_query, filter_users, check_legality_donor, save_tendencies
 
 
-def save_leave(request):
+def gift_leave(request):
     "Gift a leave"
     if request.method == 'POST':
         form = LeaveForms(request.POST)
