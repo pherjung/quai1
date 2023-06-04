@@ -161,7 +161,7 @@ def retrieve_ungiven_leaves(request):
     for gift in gifted_leave:
         it = Shift.objects.get(date=gift.shift.date,
                                owner=request.user)
-        if it.shift_name not in ['200', '201']:  # 201 is a bug
+        if it.shift_name not in ['200', '201']:  # I saw once a shift 201 instead of 200
             if not it.start_hour:
                 delete.add(gift.id)
     gifted_shifts = gifted_leave.exclude(id__in=delete)

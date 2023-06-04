@@ -16,6 +16,7 @@ def search_leaves(user, log_id):
         shift__date=log_id.date,
         shift__owner__depot__in=[x.id for x in user.depot.all()],
     ).exclude(shift__owner=user).values_list('shift_id', flat=True).distinct()
+    # Find all leaves
     available_leaves = Shift.objects.filter(
         date=log_id.date,
         start_hour=None,
@@ -29,8 +30,8 @@ def write_legal_leaves(user, log_id, user_shift):
     """
     Write only legal leaves
     user->CustomUser
-    log_id->exchange.models.Request_leave_log
-    user_shift->calendrier.models.Shift
+    log_id->Request_leave_log
+    user_shift->Shift
     """
     gifts, available_leaves = search_leaves(user, log_id)
     # Exclude unchangeable leaves
