@@ -350,11 +350,16 @@ def confirm_leave(request):
             shift = Shift.objects.get(date=exchanged_date,
                                       owner=request.user)
             request_leave = Request_leave.objects.get(id=leave_log_id)
+            # Asker side
             Give_leave.objects.update_or_create(
                 shift=shift,
                 defaults={'given': True,
                           'who': request_leave.giver_shift.owner},
             )
+            # Donor side
+            Give_leave.objects.filter(shift=request_leave.giver_shift).update(
+                given=True,
+                who=request.user)
             Request_leave.objects.filter(
                 id=leave_log_id
             ).update(validated=True, given_shift=shift)
