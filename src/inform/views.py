@@ -327,9 +327,7 @@ def to_accept_leave(request):
         give_back_values = give_back.values_list('date', flat=True)
         # Keep only dates that asker can give back
         donor_wished_dates = donor_wished_dates.filter(date__in=give_back_values)
-        dont_give_back = exclude_illegal(request.user,
-                                         donor_wished_dates,
-                                         False)
+        dont_give_back = exclude_illegal(request.user, donor_wished_dates)
         # Remove all illegal shifts
         legal_donor_wished_dates = donor_wished_dates.exclude(id__in=dont_give_back)
         form = ValidateLeaveForm(request_leave=leave.id,
