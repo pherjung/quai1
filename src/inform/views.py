@@ -167,8 +167,15 @@ def retrieve_ungiven_leaves(request):
     gifted_shifts = gifted_leave.exclude(id__in=delete)
     gifted_shifts_ids = gifted_leave.exclude(id__in=delete).values_list('shift', flat=True)
     shifts = Shift.objects.filter(id__in=gifted_shifts_ids)
-    excluded = exclude_illegal(request.user, shifts)
-    gifted_shifts = gifted_shifts.exclude(id__in=shifts)
+    askers = shifts.order_by().distinct().values_list('owner__username', flat=True)
+    for asker in askers:
+        dates = shifts.filter(owner__username=asker).values_list('date', flat=True)
+        my_shifts = Shift.objects.filter(owner=request.user, date__in=dates)
+        excluded = exclude_illegal(asker, my_shifts)
+        excluded_dates = excluded.values_list('date', flat=True)
+        gifted_shifts = gifted_shifts.exclude(shift__owner__username=asker,
+                                              shift__date__in=excluded_dates)
+
     for keep in gifted_shifts:
         keeped_date[keep.shift.owner.id].append(keep.shift.date)
 
