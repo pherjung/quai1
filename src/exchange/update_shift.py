@@ -5,6 +5,28 @@ from .models import Give_leave, Request_leave, Request_shift
 from .rest_time import start_end_hour
 
 
+def exclude_illegal_donors(donors, user_shift):
+    """
+    Return shifts to be removed
+    donors->List of donors username
+    user_shift->Shift object
+    return only legal shifts
+    """
+    donor_to_remove = list()
+    for donor in donors:
+        # Save to the logs donator's name and his shift_name
+        time_range = start_end_hour(user_shift.date, donor)
+        print('update_shift|Check', user_shift.date, 'for', donor, 'with shift', user_shift.id)
+        if user_shift.start_hour and user_shift.start_hour < time_range['start_hour']:
+            print('update_shift|illegal start-hour', user_shift.id, donor)
+            donor_to_remove.append(donor)
+        if user_shift.end_hour and user_shift.end_hour > time_range['end_hour']:
+            print('update_shift|illegal, end-hour', user_shift.id, donor)
+            donor_to_remove.append(donor)
+
+    return donor_to_remove
+
+
 def search_leaves(user, log_id):
     """
     Search all existing wishes for a leave
@@ -34,10 +56,12 @@ def write_legal_leaves(user, log_id, user_shift):
     user_shift->Shift
     """
     gifts, available_leaves = search_leaves(user, log_id)
+    donors = available_leaves.values_list('owner__username', flat=True)
     # Exclude unchangeable leaves
-    to_remove = exclude_illegal(user, available_leaves)
-    Request_leave.objects.filter(giver_shift_id__in=to_remove).delete()
-    available_leaves = available_leaves.exclude(id__in=to_remove)
+    to_remove = exclude_illegal_donors(donors, user_shift)
+    Request_leave.objects.filter(request=log_id,
+                                 giver_shift__owner__username__in=to_remove).delete()
+    available_leaves = available_leaves.exclude(owner__username__in=to_remove)
     # Save shifts
     gift = False
     for give_it in available_leaves:
