@@ -175,7 +175,7 @@ def horary(last, datum, username):
                 if last and work_end.time() <= time(12):
                     hours = 0
                     start_raw = start_raw.replace(hour=0, minute=0)
-                elif start_raw.date() == work_day[0].start_hour.date():
+                elif not last and start_raw.date() == work_day[0].start_hour.date():
                     day += td(1)
 
             else:
