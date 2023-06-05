@@ -165,13 +165,12 @@ def horary(last, datum, username):
                     day += td(1)
         case 2:
             if last:
-                leave = work_day[0].date+td(1)
+                leave_date = work_day[0].date+td(1)
             else:
-                leave = work_day[0].date-td(1)
+                leave_date = work_day[0].date-td(1)
 
             leave = Shift.objects.get(owner__username=username,
-                                      date=leave).shift_name
-
+                                      date=leave_date).shift_name
             if leave in const.RT:
                 if last and work_end.time() <= time(12):
                     hours = 0
