@@ -146,34 +146,28 @@ def search_shifts(user, form, form_date, switch):
             query['end_hour__lt'] = plus
         case _:
             # To-do
-            print('catch false case')
+            print('update_shift|catch false case')
     return query
 
 
-def exclude_illegal(user, shifts, me=False):
+def exclude_illegal(user, shifts):
     """
     Return shifts to be removed
     user->CustomUser
     shifts->QuerySet
-    dates->Boolean. Set True if shifts has various dates
-    me->Boolean. Set True if asker give a leave back
     return only legal shifts
     """
     remove = set()
-    for tour in shifts:
-        # Check if shift is legal for the user
+    for work_day in shifts:
         # Save to the logs donator's name and his shift_name
-        owner = user if me else tour.owner.username
-        if me:
-            user_shift = tour
-        else:
-            user_shift = Shift.objects.get(owner=user, date=tour.date)
-
-        time_range = start_end_hour(tour.date, owner)
-        if user_shift.start_hour and user_shift.start_hour < time_range['start_hour']:
-            remove.add(tour.id)
-        if user_shift.end_hour and user_shift.end_hour > time_range['end_hour']:
-            remove.add(tour.id)
+        time_range = start_end_hour(work_day.date, user)
+        print('update_shift|Check', work_day.date, 'for', user, 'with shift', work_day.id)
+        if work_day.start_hour and work_day.start_hour < time_range['start_hour']:
+            print('update_shift|illegal start-hour', work_day.id, user)
+            remove.add(work_day.id)
+        if work_day.end_hour and work_day.end_hour > time_range['end_hour']:
+            print('update_shift|illegal, end-hour', work_day.id, user)
+            remove.add(work_day.id)
 
     return shifts.filter(id__in=remove)
 
