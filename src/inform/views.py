@@ -152,8 +152,9 @@ def retrieve_ungiven_leaves(request):
     # Recover all leaves requesters give
     given_leaves = {}
     # Do not propose a leave if the donor already has one
+    requester_ids_list = [uids[1] for uids in requester_ids]
     gifted_leave = Give_leave.objects.filter(
-        shift__owner__in=[uids[1] for uids in requester_ids],
+        shift__owner__in=requester_ids_list,
         shift__date__gte=datetime.now(),
         given=False
     ).exclude(shift_id__in=already_gifted)
