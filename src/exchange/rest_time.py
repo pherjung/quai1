@@ -110,7 +110,7 @@ def find(last, date, username):
     stock_leave = 0
     increment = 1
     art = None
-    while start_date.date() != serie:
+    while start_date != serie:
         new_date = date-td(days=increment) if last else date+td(days=increment)
         # Important in case a wish is set in December, where there are no shifts
         try:
@@ -146,7 +146,7 @@ def horary(last, datum, username):
     username->str
     return datetime.datetime object
     """
-    day = datum
+    day = datetime.combine(datum, time())
     hours = 12 if last else -12
     first_shift_horary, adjacent_shift, count_leaves = find(last, datum, username)
     if isinstance(adjacent_shift, Shift) and adjacent_shift.start_hour:
@@ -154,8 +154,9 @@ def horary(last, datum, username):
         work_end = adjacent_shift.end_hour
         start_raw = work_end if last else adjacent_shift.start_hour
     else:
+        type_shift = None
         hours = 0
-        work_end = datum.replace(hour=23, minute=59)
+        work_end = day.replace(hour=23, minute=59)
         start_raw = work_end if not last else datetime.combine(datum, time())
         if not last:
             day += td(1)
@@ -199,6 +200,9 @@ def horary(last, datum, username):
             if last:
                 start_raw = start_raw+td(hours=hours)
                 hours = 0
+
+            if not last and adjacent_shift.start_hour.time() >= time(9):
+                day += td(1)
 
     start_raw += td(hours=hours)
     start_raw = start_raw.replace(day.year, day.month, day.day)
