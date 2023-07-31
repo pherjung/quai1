@@ -54,6 +54,7 @@ def find_2serie(last, date, username, next_serie):
     while True:
         a = 1
         new_date = date-td(days=i) if last else date+td(days=i)
+        # Important in case a wish is set in December, where there are no shifts
         if not_exist > 2:
             break
         try:
@@ -68,6 +69,7 @@ def find_2serie(last, date, username, next_serie):
         if day.shift_name in const.LEAVES and next_serie:
             while True:
                 new_date = date-td(days=i+a) if last else date+td(days=i+a)
+                # Important in case a wish is set in December, where there are no shifts
                 try:
                     leave_day = Shift.objects.get(date=new_date,
                                                   owner__username=username)
@@ -96,7 +98,7 @@ def find_2serie(last, date, username, next_serie):
 
 def find(last, date, username):
     """
-    Find previous/next working day
+    Find previous/next working day with horary
     last->Boolean
     date->datetime.date
     username->str
@@ -108,6 +110,7 @@ def find(last, date, username):
     art = None
     while start_date != serie:
         new_date = date-td(days=increment) if last else date+td(days=increment)
+        # Important in case a wish is set in December, where there are no shifts
         try:
             day = Shift.objects.get(date=new_date,
                                     owner__username=username)
