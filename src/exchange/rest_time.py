@@ -93,7 +93,7 @@ def find_2serie(last, date, username, next_serie):
         i += 1
 
     day = day.date if day else date.date()
-    return day
+    return datetime.combine(day, time())
 
 
 def find(last, date, username):
