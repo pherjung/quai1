@@ -147,62 +147,79 @@ def horary(last, datum, username):
     return datetime.datetime object
     """
     day = datetime.combine(datum, time())
-    hours = 12 if last else -12
     first_shift_horary, adjacent_shift, count_leaves = find(last, datum, username)
     if isinstance(adjacent_shift, Shift) and adjacent_shift.start_hour:
         type_shift = define_art(adjacent_shift)
         work_end = adjacent_shift.end_hour
-        start_raw = work_end if last else adjacent_shift.start_hour
+        if last:
+            start_raw = work_end
+            hours = 12
+        else:
+            start_raw = adjacent_shift.start_hour
+            hours = -12
     else:
         type_shift = None
         hours = 0
         work_end = day.replace(hour=23, minute=59)
-        start_raw = work_end if not last else datetime.combine(datum, time())
-        if not last:
+        if last:
+            start_raw = datetime.combine(datum, time())
+        else:
+            start_raw = work_end
             day += td(1)
+
     match count_leaves:
         case 0:
-            if adjacent_shift and adjacent_shift.start_hour:
+            if type_shift:
                 if last:
                     buffer = adjacent_shift.end_hour+td(hours=hours)
                     if buffer.date() == adjacent_shift.start_hour.date():
                         start_raw = datetime.combine(datum, time())
                         hours = 0
+                        print('set hour to 0')
+                else:
+                   buffer = adjacent_shift.start_hour+td(hours=hours)
+                   if buffer.date() == adjacent_shift.start_hour.date():
+                       day += td(1)
+        case 1:
+            # log only one leave
+            if type_shift:
+                leave_date = adjacent_shift.date + (td(1) if last else td(-1))
+                leave = Shift.objects.get(owner__username=username,
+                                          date=leave_date).shift_name
+                if leave in const.RT:
+                    hours = 9 if last else -9
+                    if last and work_end.time() <= time(12) and work_end.date() == adjacent_shift.date:
+                        hours = 0
+                        start_raw = start_raw.replace(hour=0, minute=0)
+                else:
+                    if last:
+                        if adjacent_shift.start_hour.date() == work_end.date():
+                            hours = 0
+                            start_raw = start_raw.replace(hour=0, minute=0)
+            else:
+                if last:
+                    start_raw = start_raw.replace(hour=0, minute=0)
+                else:
+                    start_raw = start_raw.replace(hour=23, minute=59)
+        # If there are several leaves
+        case _:
+            if type_shift:
+                hours = 9 if last else -9
+                if last:
+                    buffer = adjacent_shift.end_hour+td(hours=hours)
+                    if buffer.date() == adjacent_shift.start_hour.date():
+                        hours = 0
+                        start_raw = start_raw.replace(hour=0, minute=0)
+                        print('1 set hour to 0')
                 else:
                     buffer = adjacent_shift.start_hour+td(hours=hours)
                     if buffer.date() == adjacent_shift.start_hour.date():
                         day += td(1)
-        case 1:
-            # log only one leave
-            if last:
-                leave_date = adjacent_shift.date+td(1)
             else:
-                leave_date = adjacent_shift.date-td(1)
-
-            # Useless if adjacent_shift has no horary
-            leave = Shift.objects.get(owner__username=username,
-                                      date=leave_date).shift_name
-            if leave in const.RT:
-                hours = 9 if last else -9
-                if last and work_end.time() <= time(12) and work_end.date() == adjacent_shift.date:
-                    hours = 0
+                if last:
                     start_raw = start_raw.replace(hour=0, minute=0)
-
-            else:
-                if last and type_shift:
-                    if adjacent_shift.start_hour.date() == work_end.date():
-                        start_raw = start_raw.replace(hour=0, minute=0)
-                        hours = 0
-        # If there are several leaves
-        case _:
-            if adjacent_shift and adjacent_shift.start_hour:
-                hours = 9 if last else -9
-            if last:
-                start_raw = start_raw+td(hours=hours)
-                hours = 0
-
-            if not last and adjacent_shift.start_hour.time() >= time(9):
-                day += td(1)
+                else:
+                    start_raw = start_raw.replace(hour=23, minute=59)
 
     start_raw += td(hours=hours)
     start_raw = start_raw.replace(day.year, day.month, day.day)
