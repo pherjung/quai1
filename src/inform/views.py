@@ -141,10 +141,6 @@ def retrieve_ungiven_leaves(request):
         requester_ids.append([user.user_shift_id, user.user_shift.owner_id,
                               user.given_shift, user.id])
 
-    keeped_date = {}
-    for users in request_leaves:
-        keeped_date[users.user_shift.owner.id] = []
-
     already_gifted = []
     for used_gift in request_leaves:
         if used_gift.given_shift:
@@ -176,6 +172,10 @@ def retrieve_ungiven_leaves(request):
         excluded_dates = excluded.values_list('date', flat=True)
         gifted_shifts = gifted_shifts.exclude(shift__owner__username=asker,
                                               shift__date__in=excluded_dates)
+
+    keeped_date = {}
+    for users in request_leaves:
+        keeped_date[users.user_shift.owner.id] = []
 
     for keep in gifted_shifts:
         keeped_date[keep.shift.owner.id].append(keep.shift.date)
