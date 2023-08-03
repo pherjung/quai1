@@ -51,7 +51,7 @@ function printForms(obj) {
   // Insert a row with all forms
   var row_forms = table.insertRow(index+1);
   // Hide forms if necessary
-  if (['give', 'received', 'wish'].includes(class_div)) {
+  if (['give', 'received', 'wish', 'gift'].includes(class_div)) {
     row_forms.className = "info hidden";
   } else {
     row_forms.className = 'info';

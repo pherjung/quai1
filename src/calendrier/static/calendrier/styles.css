@@ -132,13 +132,13 @@ body {
 #green {background-color: green}
 
 
-.default, .wish, .received, .give, .helping {
+.default, .wish, .received, .give, .helping, .gift {
   height: 55%;
   border: 1px solid black;
   padding-top: 5px;
   text-align: center;
 }
-.helping, .wish {background-color: yellow;}
+.helping, .wish, .gift {background-color: yellow;}
 .give, .received {background-color: lightgreen;}
 
 .default.selected {background-color: lightblue;}

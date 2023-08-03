@@ -68,13 +68,15 @@ def monthly_calendar(request):
             try:
                 shift = shifts.get(date=day)
                 if shift['date'].month == datum.month:
+                    top_div = 'default'
                     # User gift his leave
                     gifted = gifted_leaves.filter(shift__date=day)
+                    if gifted:
+                        top_div = 'gift'
                     # User ask for help
                     div_leave = asked_leaves.filter(date=day)
                     div_shift = asked_shifts.filter(date=day)
                     div_tendency = asked_tendencies.filter(start_date=day)
-                    top_div = 'default'
                     if div_leave or div_shift or div_tendency:
                         top_div = 'wish'
                     # User can help
