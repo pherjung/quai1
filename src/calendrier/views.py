@@ -21,7 +21,7 @@ def monthly_calendar(request):
                                            'start_hour', 'end_hour')
     # User gift his leave
     gifted_leaves = wish.Give_leave.objects.filter(
-        shift__owner=request.user,
+        Q(shift__owner=request.user) | Q(who=request.user),
         shift__date__range=[month_days[0][0],
                             month_days[-1][-1]])
     # User ask for help
@@ -69,15 +69,29 @@ def monthly_calendar(request):
                 if shift['date'].month == datum.month:
                     top_div = 'default'
                     # User gift his leave
-                    gifted = gifted_leaves.filter(shift__date=day, given=False)
-                    given_gift = gifted_leaves.filter(shift__date=day, given=True)
+                    gifted = gifted_leaves.filter(shift__owner=request.user,
+                                                  shift__date=day,
+                                                  given=False)
+                    given_gift = gifted_leaves.filter(shift__owner=request.user,
+                                                      shift__date=day,
+                                                      given=True)
                     if gifted:
                         top_div = 'gift'
 
+                    # User receive a gifted leave
+                    return_leave = gifted_leaves.filter(who=request.user,
+                                                        shift__date=day,
+                                                        given=True)
+                    if given_gift or return_leave:
+                        accepted = 'fa-arrow-right-arrow-left'
+
                     if given_gift:
                         top_div = 'received'
-                        accepted = 'fa-arrow-right-arrow-left'
                         validated_gift = leaves.get(given_shift__id=given_gift.first().shift.id)[0]
+
+                    if return_leave:
+                        top_div = 'give'
+                        validated_gift = leaves.get(given_shift__id=return_leave.first().shift.id)[0]
 
                     # User ask for help
                     div_leave = asked_leaves.filter(date=day)
