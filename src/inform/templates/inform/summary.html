@@ -28,6 +28,30 @@
   {% endfor %}
 {% endif %}
 
+{% if return_leave %}
+  {% for gifted in return_leave %}
+    <tr id="info" class="info">
+      <td>
+        <strong>{% translate 'Date' %}</strong>
+        <p>{{ gifted.4|date:"l d.m.y" }}</p>
+      </td>
+      <td>
+        <strong>{% translate 'Collègue' %}</strong>
+        <p>{{ gifted.1 }}</p>
+        <p>{{ gifted.2 }}</p>
+      </td>
+      <td>
+        <strong>{% translate 'Notes' %}</strong>
+        <p>{{ gifted.3|default_if_none:'-' }}</p>
+      </td>
+      <td colspan="4">
+        <strong>{% translate 'En échange' %}</strong>
+        <p>{{ gifted.0|date:"l d.m.y" }}</p>
+      </td>
+    </tr>
+  {% endfor %}
+{% endif %}
+
 {% if accepted_shifts %}
   {% for accept_shift in accepted_shifts %}
     <tr id="info" class="info">

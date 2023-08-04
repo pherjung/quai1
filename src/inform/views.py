@@ -515,8 +515,8 @@ def summary_received(request):
     date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
     # Given leaves
     accepted_leaves = Request_leave.objects.filter(
+        Q(giver_shift__date=date) | Q(given_shift__date=date),
         user_shift__owner=request.user,
-        giver_shift__date=date,
         accepted=True,
     ).values_list(
         'request__date',
@@ -524,6 +524,8 @@ def summary_received(request):
         'giver_shift__owner__last_name',
         'note',
         'given_shift__date')
+    # return_leave
+    return_leave = accepted_leaves.filter(given_shift__date=date)
     # Given shifts
     accepted_shifts = Request_shift.objects.filter(
         user_shift__owner=request.user,
@@ -544,7 +546,8 @@ def summary_received(request):
         accepted=True
     ).distinct()
 
-    context = {'accepted_leaves': accepted_leaves,
+    context = {'accepted_leaves': accepted_leaves.filter(giver_shift__date=date),
+               'return_leave': return_leave,
                'accepted_shifts': accepted_shifts,
                'accepted_tendencies': accepted_tendencies}
     return render(request, 'inform/summary.html', context)

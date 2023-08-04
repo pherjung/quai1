@@ -23,8 +23,7 @@ def monthly_calendar(request):
     gifted_leaves = wish.Give_leave.objects.filter(
         shift__owner=request.user,
         shift__date__range=[month_days[0][0],
-                            month_days[-1][-1]],
-        given=False)
+                            month_days[-1][-1]])
     # User ask for help
     asked_leaves = wish.Request_leave_log.objects.filter(
         user=request.user,
@@ -64,15 +63,22 @@ def monthly_calendar(request):
         week_events = []
         for day in week:
             validated = gifted = swaped = top_div = bottom_div = None
-            accepted = swaped_leave = swaped_shift = swaped_tendency = validated_tendency = validated_shift = validated_leave = False
+            accepted = swaped_leave = swaped_shift = swaped_tendency = validated_tendency = validated_gift = validated_shift = validated_leave = False
             try:
                 shift = shifts.get(date=day)
                 if shift['date'].month == datum.month:
                     top_div = 'default'
                     # User gift his leave
-                    gifted = gifted_leaves.filter(shift__date=day)
+                    gifted = gifted_leaves.filter(shift__date=day, given=False)
+                    given_gift = gifted_leaves.filter(shift__date=day, given=True)
                     if gifted:
                         top_div = 'gift'
+
+                    if given_gift:
+                        top_div = 'received'
+                        accepted = 'fa-arrow-right-arrow-left'
+                        validated_gift = leaves.get(given_shift__id=given_gift.first().shift.id)[0]
+
                     # User ask for help
                     div_leave = asked_leaves.filter(date=day)
                     div_shift = asked_shifts.filter(date=day)
@@ -167,7 +173,7 @@ def monthly_calendar(request):
 
                             swaped_tendency = shift['start_hour'] == swap1
 
-                    validated = validated_shift or validated_leave or validated_tendency
+                    validated = validated_shift or validated_leave or validated_tendency or validated_gift
                     swaped = 'green' if swaped_shift or swaped_leave or swaped_tendency else 'red'
                     if len(ok_shift_giver) > 0:
                         if not ok_shift_giver[0][0]:
