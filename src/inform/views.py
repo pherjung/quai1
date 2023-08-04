@@ -481,10 +481,12 @@ def helping(request):
     date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
     # Given leaves
     accepted_leaves = Request_leave.objects.filter(
+        Q(giver_shift__date=date) | Q(given_shift__date=date),
         giver_shift_id__owner=request.user,
-        giver_shift__date=date,
         accepted=True,
     )
+    # Return leave
+    return_leave = accepted_leaves.filter(given_shift__date=date)
     # Given shifts
     accepted_shifts = Request_shift.objects.filter(
         giver_shift_id__owner=request.user,
@@ -505,7 +507,8 @@ def helping(request):
         accepted=True
     ).distinct()
 
-    context = {'accepted_leaves': accepted_leaves,
+    context = {'accepted_leaves': accepted_leaves.filter(giver_shift__date=date),
+               'return_leave': return_leave,
                'accepted_shifts': accepted_shifts,
                'accepted_tendencies': accepted_tendencies}
     return render(request, 'inform/helping.html', context)
@@ -523,9 +526,12 @@ def summary_received(request):
         'giver_shift__owner__first_name',
         'giver_shift__owner__last_name',
         'note',
-        'given_shift__date')
+        'given_shift__date',
+        'giver_shift__owner')
     # return_leave
     return_leave = accepted_leaves.filter(given_shift__date=date)
+    return_shift = Shift.objects.get(date=date,
+                                     owner=accepted_leaves.first()[5])
     # Given shifts
     accepted_shifts = Request_shift.objects.filter(
         user_shift__owner=request.user,
@@ -548,6 +554,7 @@ def summary_received(request):
 
     context = {'accepted_leaves': accepted_leaves.filter(giver_shift__date=date),
                'return_leave': return_leave,
+               'return_shift': return_shift,
                'accepted_shifts': accepted_shifts,
                'accepted_tendencies': accepted_tendencies}
     return render(request, 'inform/summary.html', context)

@@ -32,8 +32,21 @@
   {% for gifted in return_leave %}
     <tr id="info" class="info">
       <td>
+        <strong>{% translate 'Tour' %}</strong>
+        <p>{{ return_shift.shift_name }}<p>
+      </td>
+      <td>
         <strong>{% translate 'Date' %}</strong>
         <p>{{ gifted.4|date:"l d.m.y" }}</p>
+      </td>
+      <td>
+        <strong>{% translate 'Horaire' %}</strong>
+        {% if return_shift.start_hour %}
+          <p>{{ return_shift.start_hour|date:"H:i" }}</p>
+          <p>{{ return_shift.end_hour|date:"H:i" }}</p>
+        {% else %}
+          <p>-</p>
+        {% endif %}
       </td>
       <td>
         <strong>{% translate 'Collègue' %}</strong>

@@ -26,7 +26,7 @@
         <p>{{ accept.user_shift.owner.last_name }}</p>
       </td>
       <td>
-        <strong>{% translate 'Remarque' %}</strong>
+        <strong>{% translate 'Notes' %}</strong>
         <p>{{ accept.note|default_if_none:'-' }}</p>
       </td>
       <td colspan="5">
@@ -42,6 +42,29 @@
       </td>
     </tr>
   {% endfor %}
+{% endif %}
+
+{% if return_leave %}
+  {% for return in return_leave %}
+    <tr id="info" class="info">
+      <td>
+        <strong>{% translate 'Date' %}</strong>
+        <p>{{ return.given_shift.date|date:"l d.m.y" }}</p>
+      </td>
+      <td>
+        <strong>{% translate 'Collègue' %}</strong>
+        <p>{{ return.user_shift.owner.first_name }}</p>
+        <p>{{ return.user_shift.owner.last_name }}</p>
+      </td>
+      <td>
+        <strong>{% translate 'Notes' %}</strong>
+        <p>{{ return.note|default_if_none:'-' }}</p>
+      </td>
+      <td colspan="4">
+        <strong>{% translate 'En échange' %}</strong>
+        <p>{{ return.giver_shift.date|date:"l d.m.y" }}</p>
+      </td>
+    </tr  {% endfor %}
 {% endif %}
 
 {% if accepted_shifts %}
