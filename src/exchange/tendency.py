@@ -36,8 +36,8 @@ def dates(request):
         case None:
             serie_start = True
 
-    if date.date() == day_before_weekend:
-        if date.date() == first_day_serie:
+    if date == day_before_weekend:
+        if date == first_day_serie:
             serie_start = False
             list_dates = None
         else:
@@ -54,7 +54,7 @@ def dates(request):
         list_dates.append(day_before_weekend)
 
     if toggle in ('evening', 'night-end', 'morning-end') and serie_start:
-        while date.date() != day_before_weekend:
+        while date != day_before_weekend:
             date += timedelta(days=1)
             list_dates.append(date.date())
         list_dates.sort(reverse=True)
@@ -64,10 +64,10 @@ def dates(request):
         shifts = Shift.objects.filter(date__range=[first_day_serie,
                                                    day_before_weekend],
                                       owner=request.user).exclude(shift_name='200')
-        if len(shifts) > 0 and date.date() != first_day_serie:
+        if len(shifts) > 0 and date != first_day_serie:
             list_dates = [first_day_serie]
         else:
-            while date.date() != day_before_weekend:
+            while date != day_before_weekend:
                 date += timedelta(days=1)
                 list_dates.append(date.date())
             list_dates.sort(reverse=True)
