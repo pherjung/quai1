@@ -4,7 +4,7 @@
     <label for="id_date_tendency">{% translate "Jusqu'au" %}</label>
     <select id="id_date_tendency" name="date_tendency">
         {% for date in dates %}
-            <option value="{{ date|date:'Y-m-d' }}">{{ date }}</option>
+            <option value="{{ date|date:'Y-m-d' }}">{{ date|date:'d.m.Y' }}</option>
         {% endfor %}
     </select>
     <label for="id_tendency">{% translate "Type de tendance" %}</label>
