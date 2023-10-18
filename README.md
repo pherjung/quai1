@@ -17,3 +17,8 @@ docker-compose -f docker-compose.yml --env-file .env.dev up
 On a production environment use `.env` file.
 
 On the dev environment and once docker is up, open your favourite browser (Firefox of course) and access https://localhost to display the site.
+
+To connect to the `django` container and execute the shell, execute following command:
+```
+docker container exec -it django python manage.py shell
+```
