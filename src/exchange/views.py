@@ -8,8 +8,8 @@ from calendrier.models import Shift
 from .forms import LeaveForms, RequestLeaveForms
 from .models import Give_leave, Request_shift_log, Request_leave_log, Request_tendency_log
 from .update_shift import search_shifts, write_legal_leaves, write_legal_shifts
-from .rest_time import define_art, start_end_hour, horary
-from .tendency import check_depot, exclude, tendency_query, filter_users, check_legality_donor, save_tendencies
+from .rest_time import start_end_hour, horary
+from .tendency import check_depot, exclude, tendency_query, filter_users, keep_legal_donors, save_tendencies
 
 
 def gift_leave(request):
@@ -81,11 +81,10 @@ def modify_shift(request):
                 excluded_horary = exclude(form_date, tendency_end, tendency)
                 # Search for people working on the same date range
                 shifts = Shift.objects.filter(
-                    date__range=[form_date, tendency_end],
-                    owner__depot__in=depot,
+                    Q(date__range=[form_date, tendency_end]),
+                    Q(owner__depot__in=depot),
+                    Q(start_hour__isnull=False) | Q(shift_name__in=['200', '201'])
                 ).exclude(illegal | excluded_horary).order_by('owner', 'date')
-                # Keep only users working as long as date_range
-                donors = filter_users(shifts, form_date, tendency_end)
                 log = Request_tendency_log.objects.create(
                     user=request.user,
                     start_date=form_date,
@@ -93,16 +92,15 @@ def modify_shift(request):
                     tendency=form.cleaned_data['tendency'],
                     note=note
                 )
-                # Check if it's legal for the donor
+                # Keep only legal possibilities and save them
+                donors = filter_users(shifts)
+                donations = []
                 for donor in donors:
-                    donor_legal = check_legality_donor(
-                        asker_shifts.first()[1],  # start_hour
-                        asker_shifts.last()[2],  # end_hour
-                        form_date,
-                        tendency_end,
-                        donor.owner
-                    )
-                    if donor_legal:
-                        save_tendencies(log, request.user, form_date, tendency_end, donor.owner)
+                    donations.extend(keep_legal_donors(donor, tendency, asker_shifts))
+
+                for donation in donations:
+                    save_tendencies(log, donation[0], donation[1], donation[2])
+
 
     return HttpResponseRedirect(reverse('calendar'))
+

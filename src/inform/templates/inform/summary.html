@@ -98,12 +98,27 @@
   {% endfor %}
 {% endif %}
 
+{% if possibility %}
+  <tr id="info" class="info">
+    <td>
+      <strong>Possibilité</strong>
+    </td>
+    {% for shift in possibility.given_shifts.all %}
+    {% with firstname=shift.owner.first_name|add:' ' lastname=shift.owner.last_name %}
+      <td>
+        <p>{{ shift.date|date:'d.m.Y' }} {{ firstname }} {{ lastname }}</p>
+      </td>
+    {% endwith %}
+    {% endfor %}
+  </tr>
+{% endif %}
+
 {% if accepted_tendencies %}
   {% for shifts in accepted_tendencies %}
     <tr id="info" class="info">
       <td>
         <strong>{% translate 'Tour' %}</strong>
-        <p>{{ shifts.giver_shifts.all.0.shift_name }} {{ shifts.giver_shifts.all.0.depot }}</p>
+        <p>{{ shifts.giver_shifts.all.0.shift_name }} {{ shifts.giver_shifts.all.0.depot|default_if_none:'' }}</p>
       </td>
       <td>
         <strong>{% translate 'Date' %}</strong>
@@ -131,7 +146,7 @@
     {% for shift in shifts.giver_shifts.all|slice:"1:" %}
       <tr id="info" class="info">
         <td>
-          {{ shift.shift_name }} {{ shift.depot }}
+          {{ shift.shift_name }} {{ shift.depot|default_if_none:'' }}
         </td>
         <td>
           {{ shift.date|date:"d.m.y" }}

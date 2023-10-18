@@ -1,12 +1,65 @@
 {% load i18n %}
 
+{% if possibilities.0|length != 0 %}
+  {% for possibility in possibilities %}
+      <tr id="info" class="info">
+        <td>
+          <strong>Possibilité</strong>
+        </td>
+      </tr>
+      <tr id="info" class="info">
+        {% for shift in possibility.given_shifts.all %}
+        {% with firstname=shift.owner.first_name|add:' ' lastname=shift.owner.last_name %}
+          <td>
+            <p>{{ shift.date|date:'d.m.Y' }} {{ firstname }} {{ lastname }}</p>
+          </td>
+        {% endwith %}
+        {% endfor %}
+        <td>
+          <form onclick="validate_tendency('{{ users|get_item:possibility.request.id }}', '{{ mails|get_item:possibility.request.id }}', this)" action="confirm_tendency/" method="post">
+            {% csrf_token %}
+            {{ tendency_forms|get_item:possibility.request.id }}
+            <input value="{{ possibility.request.id }}" name="id" type="hidden">
+            <input value="{% translate 'Valider' %}" name="status" type="submit"></input>
+          </form>
+        </td>
+      </tr>
+  {% endfor %}
+{% else %}
+  <tr id="info" class="info">
+    <td>
+      <strong>Aucune possibilité</strong>
+    </td>
+  </tr>
+{% endif %}
+
+{% if illegal_possibilities.0|length != 0 %}
+  {% for illegal in illegal_possibilities %}
+      <tr id="info" class="info">
+        <td>
+          <strong>Possibilité illégale</strong>
+        </td>
+      </tr>
+      <tr id="info" class="info">
+        {% for shift in illegal.given_shifts.all %}
+        {% with firstname=shift.owner.first_name|add:' ' lastname=shift.owner.last_name %}
+          <td>
+            <p>{{ shift.date|date:'d.m.Y' }} {{ firstname }} {{ lastname }}</p>
+          </td>
+        {% endwith %}
+        {% endfor %}
+      </tr>
+  {% endfor %}
+{% endif %}
+
 {% if accepted_tendencies %}
   {% for shifts in accepted_tendencies %}
     {% with firstname=shifts.giver_shifts.all.0.owner.first_name|add:' ' lastname=shifts.giver_shifts.all.0.owner.last_name %}
       <tr id="info" class="info">
         <td>
           <strong>{% translate 'Tour' %}</strong>
-          <p>{{ shifts.giver_shifts.all.0.shift_name }} {{ shifts.giver_shifts.all.0.depot }}</p>
+          <p>{{ shifts.giver_shifts.all.0.shift_name }}
+            {{ shifts.giver_shifts.all.0.depot|default_if_none:'' }}</p>
         </td>
         <td>
           <strong>{% translate 'Date' %}</strong>
@@ -22,20 +75,12 @@
           <p>{{ firstname }}</p>
           <p>{{ lastname }}</p>
         </td>
-        <td>
-          <form onclick="validate('{{ shifts.giver_shifts.all.0.owner.email }}', '{{ firstname|add:lastname }}', 'tendency', this)" action="confirm_tendency/" method="post">
-            {% csrf_token %}
-            {{ tendency_forms|get_item:shifts.request.id }}
-            <input value="{{ shifts.request.id }}" name="id" type="hidden">
-            <input value="{% translate 'Valider' %}" name="status" type="submit"></input>
-          </form>
-        </td>
       </tr>
     {% endwith %}
     {% for shift in shifts.giver_shifts.all|slice:"1:" %}
       <tr id="info" class="info">
         <td>
-          {{ shift.shift_name }} {{ shift.depot }}
+          {{ shift.shift_name }} {{ shift.depot|default_if_none:'' }}
         </td>
         <td>
           {{ shift.date|date:"d.m.y" }}

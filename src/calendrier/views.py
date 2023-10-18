@@ -106,7 +106,7 @@ def monthly_calendar(request):
                     swap_leave = leaves.filter(request__date=day,
                                                giver_shift__owner=request.user,
                                                accepted=None)
-                    swap_tendency = tendencies.filter(request__start_date=day,
+                    swap_tendency = tendencies.filter(start_date=day,
                                                       giver_shifts__owner=request.user,
                                                       accepted=None).distinct()
                     bottom_div = 'default-swap'
@@ -164,7 +164,7 @@ def monthly_calendar(request):
                         accepted=True
                     ).distinct()
                     ok_tendency_giver = tendencies.filter(
-                        request__start_date=day,
+                        start_date=day,
                         giver_shifts__owner=request.user,
                         accepted=True).distinct().values_list('confirmed')
                     if ok_tendency_asker or ok_tendency_giver:

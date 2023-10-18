@@ -281,6 +281,35 @@ function from_between(name) {
 
 }
 
+function send_mail(to, cc, subj, msg, date) {
+  mail = `mailto:${to}?cc=${cc}&subject=${subj}&body=${msg}`;
+  setTimeout(function(){
+	  var raw_url = window.location.hostname;
+	  var url = `https://${raw_url}/calendar?month=${date}`
+	  document.location.href = mail;
+	  document.location.href = url;
+  }, 250);
+
+}
+
+function validate_tendency(data, mails, obj) {
+  var to = "repartition@sbb.ch";
+  var users = JSON.parse(data);
+  var date1 = users[0]['date'][0];
+  var date2 = users[users.length-1]['date'][0];
+  var msg = gettext("Bonjour, j'échange les dates suivantes:%0D%0A%0D%0A");
+  for (let i = 0; i < users.length; i++) {
+    msg = msg.concat(`${users[i]['date'][0]}: ${users[i]['date'][1]}%0D%0A`);
+  }
+
+  var subj_txt = gettext('Échange ma tendance du');
+  var subj = `${subj_txt} ${date1} - ${date2}`;
+  var split_date = date1.split('.');
+  var back_date = `${split_date[2]}-${split_date[1]}`
+  send_mail(to, mails, subj, msg, back_date);
+
+}
+
 function validate(cc, donor, subject, obj) {
   var to = "repartition@sbb.ch";
   var date1 = obj.closest('tr').querySelector('p').textContent;
@@ -301,21 +330,9 @@ function validate(cc, donor, subject, obj) {
       var msg2 = gettext("mon tour du");
       var msg = `${msg1} ${donor} ${msg2} ${date1}`;
       break;
-    case 'tendency':
-      var subj_raw = gettext('Échange ma tendance du');
-      var date2 = obj.closest('tr').querySelector('input#id_request_leave').value;
-      var subj = `${subj_raw} ${date2}`
-      var msg2 = gettext("ma tendance du");
-      var msg = `${msg1} ${donor} ${msg2} ${date2}`
-      break;
   }
 
-  mail = `mailto:${to}?cc=${cc}&subject=${subj}&body=${msg}`;
-  setTimeout(function(){
-	  var raw_url = window.location.hostname;
-	  var url = `https://${raw_url}/calendar?month=20${date[2]}-${date[1]}`
-	  document.location.href = mail;
-	  document.location.href = url;
-  }, 250);
+  var back_date = `${date[2]}-${date[1]}`;
+  send_mail(to, cc, subj, msg, back_date);
 
 }

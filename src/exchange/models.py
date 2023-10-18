@@ -32,8 +32,19 @@ class Request_tendency_log(models.Model):
 class Request_tendency(models.Model):
     user_shifts = models.ManyToManyField(Shift, related_name='user_shifts')
     giver_shifts = models.ManyToManyField(Shift, related_name='giver_shifts')
+    start_date = models.DateField()
+    end_date = models.DateField()
     accepted = models.BooleanField(null=True)
     confirmed = models.BooleanField(default=False)
+    request = models.ForeignKey(Request_tendency_log,
+                                on_delete=models.CASCADE)
+
+
+class Request_tendency_possibility(models.Model):
+    given_shifts = models.ManyToManyField(Shift, related_name='given_shifts')
+    legal = models.BooleanField()
+    choosen = models.BooleanField(null=True)
+    #base = models.ManyToManyField(Request_tendency)
     request = models.ForeignKey(Request_tendency_log,
                                 on_delete=models.CASCADE)
 

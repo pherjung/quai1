@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+import enum
 import json
 
 from django.shortcuts import render
@@ -8,6 +9,8 @@ from calendrier.models import Shift
 from exchange.rest_time import find_2serie, define_art, horary
 from .models import Request_tendency
 from quai1.const import LEAVES
+from itertools import groupby
+from operator import itemgetter
 
 
 def dates(request):
@@ -39,7 +42,6 @@ def dates(request):
     if date == day_before_weekend:
         if date == first_day_serie:
             serie_start = False
-            list_dates = None
         else:
             serie_start = False
             list_dates = [first_day_serie]
@@ -140,63 +142,109 @@ def tendency_query(owner, start_hour, end_hour, tendency):
     """
     exclude = Q(owner=owner) | \
         Q(shift_name__in=LEAVES) | \
-        Q(date=start_hour, start_hour__lte=start_hour) | \
-        Q(date=end_hour, end_hour__gt=end_hour)
+        Q(date=start_hour.date(), start_hour__lte=start_hour) | \
+        Q(date=end_hour.date(), end_hour__gt=end_hour)
     return exclude
 
 
-def filter_users(shifts, date1, date2):
+def filter_users(shifts):
     """
     Keep only users working as long as date_range
     :option shifts: Shifts satisfying the wished tendency
     :type shifts: QuerySet
-    :option date1: Start of wished tendency
-    :type date1: datetime
-    :option date2: End of wished tendency
-    :type date2: datetime
-    return filtered QuerySet
+    return filtered list
+    return lists with continuous shifts by user
     """
-    date_range = (date2-date1).days+1
-    user_counted = shifts.values('owner').annotate(total=Count('owner'))
-    to_exclude = user_counted.exclude(total=date_range).values('owner')
-    shifts = shifts.exclude(owner__in=to_exclude)
-    return shifts.distinct('owner')
+    def order_by_dates(lst):
+        '''
+        Sort by sequencial dates
+        lst: list with all shifts
+        option: list
+        return a list with lists
+        '''
+        for k, g in groupby(enumerate(lst), lambda x: timedelta(days=x[0] - x[1].date.day)):
+            yield list(map(itemgetter(1), g))
+
+    ordered = []
+    # Sort by users and following date
+    users = shifts.distinct('owner').values_list('owner', flat=True)
+    for user in users:
+        filtered_list = list(map(lambda x: x, order_by_dates(shifts.filter(owner=user))))
+        ordered.extend(filtered_list)
+
+    return ordered
 
 
-def check_legality_donor(asker_start, asker_end, date1, date2, donor):
+
+
+def check_legality_donor(start, donor, asker):
     """
     Check that it's legal for the donor
-    :option asker_start: Start hour asker's shift
-    :type asker_start: datetime
-    :option asker_end: End hour asker's shift
-    :type asker_end: datetime
-    :option date1: Legal start hour donor
-    :type date1: datetime
-    :option date2:
-    :type date2:
-    :option donor: Donor
-    :type donor: CustomUser
+    :option start: Define limit start or end hour
+    :type start: Boolean
+    :option donor: asker's shift
+    :type donor: Shifts object
+    :option asker: asker's shift
+    :type asker: Shifts object
+    :type asker: Shift object
     return Boolean
     """
-    donor_start = horary(True, date1, donor)
-    if not asker_start:
-        asker_start = donor_start
+    legal_time = True
+    donor_time = horary(start, donor.date, donor.owner)
+    if start and asker[1]:
+        legal_time = donor_time <= asker[1]
+    elif not start and asker[2]:
+        legal_time = donor_time >= asker[2]
 
-    donor_end = horary(False, date2, donor)
-    if not donor_end:
-        asker_end = donor_end
-
-    # Only keeep legal changes
-    return asker_start >= donor_start and donor_end >= asker_end
+    return legal_time
 
 
-def save_tendencies(log, asker, date1, date2, donor):
+def keep_legal_donors(donor_shifts, tendency, asker_shifts):
+    """
+    :option donor: Donor shifts
+    :type donor: QuerySet with shifts
+    :option tendency: Define if asker whish morning or night shifts
+    :type tendency: Boolean
+    :option asker_shifts: All asker shifts
+    :type asker_shifts: List of Shifts
+    """
+    value = True
+    if tendency:
+        # Donor has morning shifts and swap with night shifts
+        ix = -1
+        hour = horary(not tendency, donor_shifts[ix].date, donor_shifts[ix].owner)
+        asker_shift = asker_shifts.get(date=donor_shifts[ix].date)
+        if asker_shift[2]:
+            value = hour >= asker_shift[2]
+    else:
+        # Donor has night shifts and swap with morning shifts
+        ix = 1
+        hour = horary(tendency, donor_shifts[ix].date, donor_shifts[ix].owner)
+        asker_shift = asker_shifts.get(date=donor_shifts[ix].date)
+        if asker_shift[1]:
+            value = hour <= asker_shift[1]
+
+    possiblities = []
+    if not value:
+        return possiblities
+
+    for idx, shift in enumerate(donor_shifts):
+        donor_shift = donor_shifts[ix*idx]
+        asker_var = asker_shifts.get(date=donor_shift.date)
+        legal = check_legality_donor(tendency, donor_shift, asker_var)
+        if legal and tendency:
+            possiblities.append([donor_shift.date, donor_shifts[ix].date, donor_shift.owner])
+        elif legal and not tendency:
+            possiblities.append([donor_shifts[ix].date, donor_shift.date, donor_shift.owner])
+
+    return possiblities
+
+
+def save_tendencies(log, date1, date2, donor):
     """
     Save tendency
     :option log: Requested tendency
     :type log: Request_tendency_log
-    :option asker: Asker
-    :type asker: CustomUser
     :option date1: Start date wished tendency
     :type date1: datetime
     :option date2: End date wished tendency
@@ -204,12 +252,17 @@ def save_tendencies(log, asker, date1, date2, donor):
     :option donor: Donor
     :type donor: CustomUser
     """
-    req = Request_tendency.objects.create(request=log)
+    req = Request_tendency.objects.create(
+        request=log,
+        start_date=date1,
+        end_date=date2
+    )
     req.user_shifts.add(*Shift.objects.filter(
-        owner=asker,
+        owner=log.user,
         date__range=[date1, date2])
     )
     req.giver_shifts.add(*Shift.objects.filter(
         owner=donor,
         date__range=[date1, date2])
     )
+    req.save()

@@ -1,16 +1,18 @@
 import json
 from datetime import datetime
+import json
 from django.template.defaulttags import register
 from django.shortcuts import render
 from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.db.models import Q
 from quai1.const import LEAVES
-from exchange.models import Request_leave, Request_leave_log, Give_leave, Request_shift, Request_shift_log, Request_tendency, Request_tendency_log
+from exchange.models import Request_leave, Request_leave_log, Give_leave, Request_shift, Request_shift_log, Request_tendency, Request_tendency_log, Request_tendency_possibility
 from exchange.update_shift import exclude_illegal
 from calendrier.models import Shift
 from skills.views import compare
 from .forms import AcceptDeclineDateForm, AcceptDeclineForm, DeleteForm, ValidateForm, ValidateLeaveForm
+import inform.possibility as poss
 
 
 @register.filter
@@ -220,7 +222,7 @@ def recover_ungiven_tendencies(request):
     """
     date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
     req = Request_tendency.objects.filter(
-        request__start_date=date,
+        start_date=date,
         giver_shifts__owner=request.user,
         accepted=None).distinct('giver_shifts__owner')
     tendencies_forms = {}
@@ -264,10 +266,20 @@ def accept(request):
                             giver_shift__owner=request.user
                     ).update(accepted=accepted)
                 case 'tendency':
-                    Request_tendency.objects.filter(
+                    log = Request_tendency.objects.filter(
                             id=shift,
                             giver_shifts__owner=request.user,
-                    ).distinct().update(accepted=accepted)
+                    )
+                    log.update(accepted=accepted)
+                    request_id = log.first().request
+                    req = Request_tendency.objects.filter(request=request_id)
+                    days = log.first().giver_shifts.all().values_list('date', flat=True)
+                    req.filter(giver_shifts__owner=request.user, giver_shifts__date__in=days).exclude(id=shift).update(accepted=False)
+                    df, users_more_days = poss.return_accepted_df(request_id.start_date, request_id.end_date, req.filter(accepted=True))
+                    possibilities = poss.construct_possibilities(df)
+                    illegal = poss.remove_illegal_first_last(request_id.tendency, users_more_days, possibilities)
+                    illegal.append(poss.remove_illegal_not_following(illegal, users_more_days, possibilities))
+                    poss.save_all_possibilities(request_id, req, possibilities, illegal)
                 # Decline leave
                 case _ as art if not art and not accepted:
                     Request_leave.objects.filter(
@@ -432,13 +444,16 @@ def confirm_shift(request):
             Request_shift_log.objects.filter(
                 id=request_shift[0]['request'],
             ).update(active=False)
-
     return HttpResponseRedirect(reverse('calendar'))
 
 
 def to_accept_tendency(request):
     "Show accepted tendency"
     date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
+    # Show legal possibilities
+    possibilities = Request_tendency_possibility.objects.filter(
+        request__user=request.user,
+        request__start_date=date)
     # Show accepted tendencies
     accepted_tendencies = Request_tendency.objects.filter(
         user_shifts__owner=request.user,
@@ -447,32 +462,60 @@ def to_accept_tendency(request):
         confirmed=False,
     ).distinct()
     tendency_forms = {}
-    for switch in accepted_tendencies:
+    users = {}
+    mails = {}
+    for switch in possibilities:
         date_range = f'{switch.request.start_date} - {switch.request.end_date}'
         tendency_forms[switch.request.id] = ValidateForm(
             request_leave=date_range,
-            exchange=switch.request.id)
-        print('debug', tendency_forms[switch.request.id])
+            exchange=switch.id)
+        query = switch.given_shifts.order_by()
+        values_raw = list(query.values_list('date', 'owner__first_name', 'owner__last_name'))
+        values = json.dumps(
+            list(map(
+                lambda x: {'date': [x[0].strftime('%d.%m.%Y'), f'{x[1]} {x[2]}']},
+                values_raw)),
+            default=str)
+        users[switch.request.id] = values
+        address = str()
+        for mail in query.distinct('owner').values_list('owner__email', flat=True):
+            address += f'{mail};'
 
-    context = {'accepted_tendencies': accepted_tendencies,
-               'tendency_forms': tendency_forms}
+        mails[switch.request.id] = address[:-1]
+
+    context = {'possibilities': possibilities.filter(legal=True),
+               'illegal_possibilities': possibilities.filter(legal=False),
+               'accepted_tendencies': accepted_tendencies,
+               'tendency_forms': tendency_forms,
+               'users': users,
+               'mails': mails}
     return render(request, 'inform/wishes_tendencies.html', context)
 
 
 def confirm_tendency(request):
     if request.method == 'POST':
         validate_data = request.POST['request_leave']
+        request_log = request.POST['id']
         exchange = request.POST['exchange']
         form = ValidateForm(request.POST,
                             request_leave=validate_data,
                             exchange=exchange)
         if form.is_valid():
-            request_tendency = Request_tendency.objects.filter(request=exchange)
+            possibilities = Request_tendency_possibility.objects.filter(
+                request=request_log,
+                request__user=request.user)
+            choosen = possibilities.filter(id=exchange)
+            choosen.update(choosen=True)
+            possibilities.exclude(id=exchange).update(choosen=False)
+            request_tendency = Request_tendency.objects.filter(
+                request=request_log,
+                request__user=request.user)
+            users = choosen.first().given_shifts.all().order_by().distinct('owner').values_list('owner', flat=True)
             request_tendency.filter(
-                user_shifts__owner=request.user
-            ).distinct().update(confirmed=True)
+                giver_shifts__owner__in=users
+            ).update(confirmed=True)
             request_tendency.exclude(confirmed=True).delete()
-            Request_tendency_log.objects.filter(id=exchange).update(active=False)
+            Request_tendency_log.objects.filter(id=request_log).update(active=False)
 
     return HttpResponseRedirect(reverse('calendar'))
 
@@ -503,7 +546,7 @@ def helping(request):
     # Given tendencies
     accepted_tendencies = Request_tendency.objects.filter(
         giver_shifts__owner=request.user,
-        request__start_date=date,
+        start_date=date,
         accepted=True
     ).distinct()
 
@@ -530,8 +573,12 @@ def summary_received(request):
         'giver_shift__owner')
     # return_leave
     return_leave = accepted_leaves.filter(given_shift__date=date)
-    return_shift = Shift.objects.get(date=date,
-                                     owner=accepted_leaves.first()[5])
+    if accepted_leaves:
+        owner = accepted_leaves.first()[5]
+    else:
+        owner = None
+    return_shift = Shift.objects.filter(date=date,
+                                        owner=owner)
     # Given shifts
     accepted_shifts = Request_shift.objects.filter(
         user_shift__owner=request.user,
@@ -545,16 +592,23 @@ def summary_received(request):
         'giver_shift__owner__first_name',
         'giver_shift__owner__last_name',
         'note')
+    # Choosen possibility
+    possibility = Request_tendency_possibility.objects.get(
+        request__user=request.user,
+        request__start_date=date,
+        choosen=True
+    )
     # Given tendencies
     accepted_tendencies = Request_tendency.objects.filter(
-        user_shifts__owner=request.user,
+        request__user=request.user,
         request__start_date=date,
         accepted=True
     ).distinct()
 
     context = {'accepted_leaves': accepted_leaves.filter(giver_shift__date=date),
                'return_leave': return_leave,
-               'return_shift': return_shift,
+               'return_shift': return_shift.first(),
                'accepted_shifts': accepted_shifts,
+               'possibility': possibility,
                'accepted_tendencies': accepted_tendencies}
     return render(request, 'inform/summary.html', context)
