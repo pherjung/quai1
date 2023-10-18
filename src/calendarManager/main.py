@@ -18,8 +18,9 @@ from calendrier.models import Shift
 from exchange.models import Request_shift, Request_shift_log, Request_leave, Request_leave_log, Request_tendency, Request_tendency_log
 from calendarManager.update import all_shifts, update_shift
 from exchange.update_shift import search_shifts, write_legal_shifts, write_legal_leaves
-from exchange.tendency import tendency_query, exclude, filter_users, check_legality_donor, check_depot, save_tendencies
+from exchange.tendency import tendency_query, exclude, filter_users, keep_legal_donors, check_depot, save_tendencies
 from exchange.rest_time import horary
+import inform.possibility as poss
 from django.db.models import Q
 from django.db.utils import OperationalError
 
@@ -223,37 +224,33 @@ def update_tendency(user, request_tendency_logs):
     :option request_tendency_logs: Request to swap tendencies
     :type request_tendency_logs: QuerySet
     """
-    logs = request_tendency_logs.values('id').order_by().distinct()
+    construct_possibilities = False
+    logs = request_tendency_logs.values('id')
     donations = Request_tendency.objects.filter(
         user_shifts__owner=user.id,
         request__id__in=logs,
-    )
-    # Update current help
+    ).distinct()
+    # Remove useless donations
     for donate in donations:
-        master = request_tendency_logs.get(id=donate.request.id)
-        shifts_asker = Shift.objects.filter(
-            owner=master.user,
-            date__in=[master.start_date, master.end_date]
-        ).values_list('start_hour', 'end_hour')
-        tendency_donor = donate.request.tendency
+        master = donate.request
+        shifts_asker = donate.user_shifts.all().values_list('depot', 'start_hour', 'end_hour')
+        tendency = master.tendency
         # Check that the help is still legal
-        donor_legal = check_legality_donor(
-            shifts_asker.first()[0],
-            shifts_asker.last()[1],
-            master.start_date,
-            master.end_date,
-            donate.giver_shifts.first().owner
-        )
+        donor_shifts = list(donate.giver_shifts.all())
+        donor_legal = keep_legal_donors(donor_shifts, tendency, shifts_asker)
         # Check that the donor still has a continuous serie
         still_serie = check_serie(donate.giver_shifts.all())
         # Check that the donor still can help
-        horary_donor = check_horary(donate.giver_shifts.all(), tendency_donor)
+        horary_donor = check_horary(donate.giver_shifts.all(), tendency)
+        # Maybe replace with not all(horary_donor, still_serie, donor_legal) ?
         if not horary_donor or not still_serie or not donor_legal:
-            Request_tendency.objects.filter(id=donate.id).delete()
+            # Request_tendency.objects.filter(id=donate.id).delete()
+            donate.delete()
+            construct_possibilities = True
 
-    excluded_donors = Q(owner__in=donations.values('giver_shifts__owner').order_by().distinct())
-    active_logs = request_tendency_logs.filter(active=True)
-    for log in active_logs:
+    # Don't search for the same persons
+    excluded_donors = Q(id__in=donations.values('giver_shifts__id').distinct())
+    for log in request_tendency_logs:
         # Check that the user still has a continuous serie
         asker_shifts = Shift.objects.filter(owner=user.id, date__range=[log.start_date, log.end_date])
         is_serie = check_serie(asker_shifts)
@@ -282,12 +279,26 @@ def update_tendency(user, request_tendency_logs):
         )
         depot = check_depot(user, asker_shifts)
         shifts = Shift.objects.filter(
-                    date__range=[log.start_date, log.end_date],
-                    owner__depot__in=depot,
+                    Q(date__range=[log.start_date, log.end_date]),
+                    Q(owner__depot__in=depot),
+                    Q(start_hour__isnull=False) | Q(shift_name__in=['200', '201'])
         ).exclude(illegal | excluded_horary | excluded_donors).order_by('owner', 'date')
-        donors = filter_users(shifts, log.start_date, log.end_date)
+        donors = filter_users(shifts)
+        gives = []
         for donor in donors:
-            save_tendencies(log, user, log.start_date, log.end_date, donor.owner)
+            gives.extend(keep_legal_donors(donor, log.tendency, asker_shifts.values_list('depot', 'start_hour', 'end_hour')))
+            construct_possibilities = True
+
+        for give in gives:
+            save_tendencies(log, give[0], give[1], give[2])
+
+        # Save new possibilities
+        if construct_possibilities:
+            df, users_more_days = poss.return_accepted_df(log.start_date, log.end_date, donations.filter(accepted=True))
+            possibilities = poss.construct_possibilities(df)
+            illegal = poss.remove_illegal_first_last(log.tendency, users_more_days, possibilities)
+            illegal.append(poss.remove_illegal_not_following(illegal, users_more_days, possibilities))
+            poss.save_all_possibilities(log, donations, possibilities, illegal)
 
 
 
