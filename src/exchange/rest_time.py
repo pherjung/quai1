@@ -221,7 +221,7 @@ def horary(last, datum, username):
 
 def start_end_hour(datum, username):
     """
-    date->datetime.date
+    date->datetime
     username->str
     return a dict with 2 datetime.time objects
     """

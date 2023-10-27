@@ -34,7 +34,7 @@ def modify_shift(request):
         if form.is_valid():
             requested_date = form.cleaned_data['date']
             form_date = datetime.strptime(requested_date, "%Y-%m-%d")
-            hour_range = start_end_hour(form_date.date(), request.user)
+            hour_range = start_end_hour(form_date, request.user)
             user_shift = Shift.objects.get(date=form_date,
                                            owner=request.user)
             note = form.cleaned_data['note']
