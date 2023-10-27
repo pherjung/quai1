@@ -331,7 +331,8 @@ def to_accept_leave(request):
     leave_forms = {}
     skills = {}
     for leave in accepted_leaves:
-        donor_wished_dates = leave.wished_dates.all().exclude(date__lte=today)
+        # donor_wished_dates = leave.wished_dates.all().exclude(date__lte=today)
+        donor_wished_dates = leave.wished_dates.all()
         donor_dates_values = donor_wished_dates.values_list('date', flat=True)
         give_back = Shift.objects.filter(date__in=donor_dates_values,
                                          owner=request.user,

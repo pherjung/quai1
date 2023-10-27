@@ -310,19 +310,19 @@ def apply(user):
     today = datetime.now()
     shifts_log = Request_shift_log.objects.filter(
         user__id=user.id,
-        date__gt=today,
+        # date__gt=today,
         active=True,
     )
     update_shifts(user, shifts_log)
     leaves_log = Request_leave_log.objects.filter(
         user=user.id,
-        date__gt=today,
+        # date__gt=today,
         active=True,
     )
     update_leave(user, leaves_log)
     tendency_logs = Request_tendency_log.objects.filter(
         user=user.id,
-        start_date__gt=today,
+        # start_date__gt=today,
         active=True,
     )
     if tendency_logs:

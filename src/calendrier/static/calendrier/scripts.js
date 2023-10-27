@@ -153,8 +153,9 @@ function displayBlock(obj, id) {
   var class_div = shift.closest('div').className;
   var shift_name = shift.className;
   var now = new Date();
-  var clicked_date = new Date(full_date);
-  if (['F', 'K', ''].includes(shift_name) || clicked_date <= now ) return;
+  // var clicked_date = new Date(full_date);
+  // if (['F', 'K', ''].includes(shift_name) || clicked_date <= now ) return;
+  if (['F', 'K', ''].includes(shift_name)) return;
   switchDisplay(obj);
   if (class_div === 'wish') {
     exchanges(full_date, '/calendar/wishes/');
