@@ -593,7 +593,7 @@ def summary_received(request):
         'giver_shift__owner__last_name',
         'note')
     # Choosen possibility
-    possibility = Request_tendency_possibility.objects.get(
+    possibility = Request_tendency_possibility.objects.filter(
         request__user=request.user,
         request__start_date=date,
         choosen=True
