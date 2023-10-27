@@ -322,7 +322,7 @@ def apply(user):
     update_leave(user, leaves_log)
     tendency_logs = Request_tendency_log.objects.filter(
         user=user.id,
-        date__gt=today,
+        start_date__gt=today,
         active=True,
     )
     if tendency_logs:
