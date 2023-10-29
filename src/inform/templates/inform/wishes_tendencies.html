@@ -1,6 +1,6 @@
 {% load i18n %}
 
-{% if possibilities.0|length != 0 %}
+{% if possibilities|length != 0 %}
   {% for possibility in possibilities %}
       <tr id="info" class="info">
         <td>
@@ -16,9 +16,9 @@
         {% endwith %}
         {% endfor %}
         <td>
-          <form onclick="validate_tendency('{{ users|get_item:possibility.request.id }}', '{{ mails|get_item:possibility.request.id }}', this)" action="confirm_tendency/" method="post">
+          <form onclick="validate_tendency('{{ users|get_item:possibility.id }}', '{{ mails|get_item:possibility.id }}', this)" action="confirm_tendency/" method="post">
             {% csrf_token %}
-            {{ tendency_forms|get_item:possibility.request.id }}
+            {{ tendency_forms|get_item:possibility.id }}
             <input value="{{ possibility.request.id }}" name="id" type="hidden">
             <input value="{% translate 'Valider' %}" name="status" type="submit"></input>
           </form>
@@ -33,7 +33,7 @@
   </tr>
 {% endif %}
 
-{% if illegal_possibilities.0|length != 0 %}
+{% if illegal_possibilities|length != 0 %}
   {% for illegal in illegal_possibilities %}
       <tr id="info" class="info">
         <td>

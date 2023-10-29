@@ -80,24 +80,55 @@ def dates(request):
     return render(request, 'tendency/dates.html', context)
 
 
-def check_depot(user, shifts):
+def check_depot(shifts):
     """
-    Check that the serie contains the same depot
-    :option user: User
-    :type user: CustomUser
+    Return a query to search each shifts
     :option shifts: Range of shifts
     :type shifts: QuerySet
-    return list with id of all depot
+    return a Query
     """
-    depots_raw = shifts.values_list('depot', flat=True).exclude(depot__isnull=True).order_by().distinct()
-    match len(depots_raw):
+    # owner_depot doesn't contain all depot
+    user_depot = shifts.first().owner.depot.all()
+    dates_depots = shifts.values_list('date', 'depot')
+    start = dates_depots.first()[0]
+    match len(dates_depots.order_by().distinct('depot')):
         case 1:
-            depots = depots_raw
-        case _:
-            print('Multiple or none depots found. Not yet properly managed')
-            depots = user.depot.all().values_list('id', flat=True)
+            end = dates_depots.last()[0]
+            # Case the default depot is None, use user's depot as default value
+            if dates_depots.first()[1]:
+                depot = dates_depots.first()[1]
+                query_depot = (
+                    Q(date__range=[start, end]) &
+                    Q(owner__depot=depot) &
+                    Q(start_hour__isnull=False)
+                )
+                query_depot |= (
+                    Q(date__range=[start, end]) &
+                    Q(owner__depot=depot) &
+                    Q(shift_name__in=['200', '201'])
+                )
+            else:
+                query_depot = (
+                    Q(date__range=[start, end]) &
+                    Q(owner__depot__in=user_depot) &
+                    Q(shift_name__in=['200', '201'])
+                )
 
-    return list(depots)
+        case _:
+            query_depot = Q(date=start) & Q(owner__depot=dates_depots[0][1])
+            for value in dates_depots[1:]:
+                query_depot |= (
+                    Q(date=value[0]) &
+                    Q(owner__depot=value[1]) &
+                    Q(start_hour__isnull=False)
+                )
+                query_depot |= (
+                    Q(date=value[0]) &
+                    Q(owner__depot__in=user_depot) &
+                    Q(shift_name__in=['200', '201'])
+                )
+
+    return query_depot
 
 
 def exclude(date1, date2, tendency):
@@ -111,23 +142,28 @@ def exclude(date1, date2, tendency):
     :type tendency: Boolean
     Return Query
     """
+    days = (date2-date1).days
+    date_range = [date1+timedelta(days=i) for i in range(0, days+1)]
     if tendency:
         # Search night shift
-        horary = Q(date=date1) & \
-            Q(start_hour__lte=date1.replace(hour=8)) | \
-            Q(date=date2) & \
-            Q(start_hour__lte=date2.replace(hour=8))
+        to_replace = date_range[0].replace(hour=8)
+        illegal_hours = Q(date=date_range[0]) & Q(start_hour__lt=to_replace)
+        for date in date_range[1:]:
+            to_replace = date.replace(hour=8)
+            illegal_hours |= Q(date=date_range[0]) & Q(start_hour__lt=to_replace)
+
     else:
         # Search morning shift
-        horary = Q(date=date1,
-                  end_hour__gt=date1.replace(hour=17)) | \
-            Q(date=date2,
-              end_hour__gt=date2.replace(hour=17))
+        to_replace = date_range[0].replace(hour=17)
+        illegal_hours = Q(date=date_range[0]) & Q(end_hour__gt=to_replace)
+        for date in date_range[1:]:
+            to_replace = date.replace(hour=17)
+            illegal_hours |= (Q(date=date) & Q(end_hour__gt=to_replace))
 
-    return horary
+    return illegal_hours
 
 
-def tendency_query(owner, start_hour, end_hour, tendency):
+def tendency_query(owner, start_hour, end_hour):
     """
     Construct the query excluding own shifts and illegal hours
     :option owner: User
@@ -140,20 +176,20 @@ def tendency_query(owner, start_hour, end_hour, tendency):
     :type tendency: Boolean
     Return Query
     """
-    exclude = Q(owner=owner) | \
+    exclude_horaries = Q(owner=owner) | \
         Q(shift_name__in=LEAVES) | \
         Q(date=start_hour.date(), start_hour__lte=start_hour) | \
         Q(date=end_hour.date(), end_hour__gt=end_hour)
-    return exclude
+    return exclude_horaries
 
 
 def filter_users(shifts):
     """
-    Keep only users working as long as date_range
+    Filter to keep only the consecutive days by user
     :option shifts: Shifts satisfying the wished tendency
     :type shifts: QuerySet
     return filtered list
-    return lists with continuous shifts by user
+    return lists with consecutive shifts by user
     """
     def order_by_dates(lst):
         '''
@@ -167,36 +203,12 @@ def filter_users(shifts):
 
     ordered = []
     # Sort by users and following date
-    users = shifts.distinct('owner').values_list('owner', flat=True)
+    users = shifts.order_by().distinct('owner').values_list('owner', flat=True)
     for user in users:
         filtered_list = list(map(lambda x: x, order_by_dates(shifts.filter(owner=user))))
         ordered.extend(filtered_list)
 
     return ordered
-
-
-
-
-def check_legality_donor(start, donor, asker):
-    """
-    Check that it's legal for the donor
-    :option start: Define limit start or end hour
-    :type start: Boolean
-    :option donor: asker's shift
-    :type donor: Shifts object
-    :option asker: asker's shift
-    :type asker: Shifts object
-    :type asker: Shift object
-    return Boolean
-    """
-    legal_time = True
-    donor_time = horary(start, donor.date, donor.owner)
-    if start and asker[1]:
-        legal_time = donor_time <= asker[1]
-    elif not start and asker[2]:
-        legal_time = donor_time >= asker[2]
-
-    return legal_time
 
 
 def keep_legal_donors(donor_shifts, tendency, asker_shifts):
@@ -210,32 +222,40 @@ def keep_legal_donors(donor_shifts, tendency, asker_shifts):
     """
     value = True
     if tendency:
-        # Donor has morning shifts and swap with night shifts
-        ix = -1
-        hour = horary(not tendency, donor_shifts[ix].date, donor_shifts[ix].owner)
-        asker_shift = asker_shifts.get(date=donor_shifts[ix].date)
-        if asker_shift[2]:
-            value = hour >= asker_shift[2]
-    else:
-        # Donor has night shifts and swap with morning shifts
         ix = 1
-        hour = horary(tendency, donor_shifts[ix].date, donor_shifts[ix].owner)
+        hour = horary(True, donor_shifts[ix].date, donor_shifts[ix].owner)
         asker_shift = asker_shifts.get(date=donor_shifts[ix].date)
         if asker_shift[1]:
-            value = hour <= asker_shift[1]
+            value = hour >= asker_shift[1]
+    else:
+        ix = -1
+        hour = horary(False, donor_shifts[ix].date, donor_shifts[ix].owner)
+        asker_shift = asker_shifts.get(date=donor_shifts[ix].date)
+        if asker_shift[2]:
+            value = asker_shift[2] <= hour
 
     possiblities = []
     if not value:
         return possiblities
 
     for idx, shift in enumerate(donor_shifts):
+        legal = True
         donor_shift = donor_shifts[ix*idx]
         asker_var = asker_shifts.get(date=donor_shift.date)
-        legal = check_legality_donor(tendency, donor_shift, asker_var)
+        if tendency:
+            legal_hour = horary(False, donor_shift.date, donor_shift.owner)
+            if asker_var[2]:
+                legal = legal_hour >= asker_var[2]
+        else:
+            legal_hour = horary(True, donor_shift.date, donor_shift.owner)
+            if asker_var[1]:
+                legal = legal_hour <= asker_var[1]
+
+
         if legal and tendency:
-            possiblities.append([donor_shift.date, donor_shifts[ix].date, donor_shift.owner])
-        elif legal and not tendency:
             possiblities.append([donor_shifts[ix].date, donor_shift.date, donor_shift.owner])
+        elif legal and not tendency:
+            possiblities.append([donor_shift.date, donor_shifts[ix].date, donor_shift.owner])
 
     return possiblities
 

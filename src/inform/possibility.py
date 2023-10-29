@@ -54,14 +54,15 @@ def remove_illegal_first_last(wished_tendency, users_more_days, all_possibilitie
     else:
         start = 0
 
-    # user_more_days should be constructed here
     # Exclude where users don't give their first/last shift
     illegal_ids = []
     for user in users_more_days.keys():
         immuable_day = users_more_days[user][start]
+        # Find each line where user is present
         user_found = all_possibilities[all_possibilities.isin([user]).any(axis=1)]
+        # Isolate eache lines where immuable_day is not owner by the user
         illegal_ids.extend(user_found.loc[user_found[immuable_day].ne(user)].index.to_list())
-    
+
     return illegal_ids
 
 
@@ -72,7 +73,9 @@ def remove_illegal_not_following(illegal_ids, users_more_days, all_possibilities
     date_range_serie = pd.Series(index=all_possibilities.columns)
     legal_possibilities = all_possibilities[~all_possibilities.index.isin(illegal_ids)]
     for line in legal_possibilities.index:
-        for user, dates in users_more_days.items():
+        user_found = legal_possibilities.loc[line].unique().tolist()
+        for user in user_found:
+            dates = users_more_days[user]
             date_range = pd.date_range(dates[0], dates[-1])
             user_occurr = legal_possibilities.loc[line][date_range].isin([user])
             line_keep_true = user_occurr[user_occurr.isin([True])]
@@ -81,7 +84,7 @@ def remove_illegal_not_following(illegal_ids, users_more_days, all_possibilities
             incremented = date_range_serie.loc[st:end].index
             if not len(line_keep_true.index) == len(incremented):
                 illegal_ids.append(line)
-    
+
     return illegal_ids
 
 

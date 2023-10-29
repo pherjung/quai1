@@ -57,8 +57,7 @@ def monthly_calendar(request):
     ).values_list('validated', 'user_shift__shift_name')
     tendencies = wish.Request_tendency.objects.filter(
         Q(user_shifts__owner=request.user) | Q(giver_shifts__owner=request.user),
-        request__start_date__range=[month_days[0][0],
-                                    month_days[-1][-1]])
+        start_date__range=[month_days[0][0], month_days[-1][-1]])
     for week in month_days:
         week_events = []
         for day in week:
@@ -170,7 +169,7 @@ def monthly_calendar(request):
                     if ok_tendency_asker or ok_tendency_giver:
                         accepted = 'fa-envelope'
                         validated_tendency = tendencies.filter(
-                            request__start_date=day,
+                            start_date=day,
                             confirmed=True).distinct()
                         asker = request.user == tendencies[0].user_shifts.all()[0].owner
                         # Check if tendency is applied

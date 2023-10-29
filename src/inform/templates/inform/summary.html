@@ -101,8 +101,10 @@
 {% if possibility %}
   <tr id="info" class="info">
     <td>
-      <strong>Possibilité</strong>
+      <strong>Possibilité sélectionnée</strong>
     </td>
+  </tr>
+  <tr id="info" class="info">
     {% for shift in possibility.given_shifts.all %}
     {% with firstname=shift.owner.first_name|add:' ' lastname=shift.owner.last_name %}
       <td>

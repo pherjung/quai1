@@ -275,11 +275,14 @@ def accept(request):
                     req = Request_tendency.objects.filter(request=request_id)
                     days = log.first().giver_shifts.all().values_list('date', flat=True)
                     req.filter(giver_shifts__owner=request.user, giver_shifts__date__in=days).exclude(id=shift).update(accepted=False)
-                    df, users_more_days = poss.return_accepted_df(request_id.start_date, request_id.end_date, req.filter(accepted=True))
+                    df, users_more_days = poss.return_accepted_df(request_id.start_date,
+                                                                  request_id.end_date,
+                                                                  req.filter(accepted=True))
                     possibilities = poss.construct_possibilities(df)
-                    illegal = poss.remove_illegal_first_last(request_id.tendency, users_more_days, possibilities)
-                    illegal.append(poss.remove_illegal_not_following(illegal, users_more_days, possibilities))
-                    poss.save_all_possibilities(request_id, req, possibilities, illegal)
+                    if not possibilities.empty:
+                        illegal = poss.remove_illegal_first_last(request_id.tendency, users_more_days, possibilities)
+                        illegal.append(poss.remove_illegal_not_following(illegal, users_more_days, possibilities))
+                        poss.save_all_possibilities(request_id, req, possibilities, illegal)
                 # Decline leave
                 case _ as art if not art and not accepted:
                     Request_leave.objects.filter(
@@ -465,9 +468,9 @@ def to_accept_tendency(request):
     tendency_forms = {}
     users = {}
     mails = {}
-    for switch in possibilities:
+    for switch in possibilities.filter(legal=True):
         date_range = f'{switch.request.start_date} - {switch.request.end_date}'
-        tendency_forms[switch.request.id] = ValidateForm(
+        tendency_forms[switch.id] = ValidateForm(
             request_leave=date_range,
             exchange=switch.id)
         query = switch.given_shifts.order_by()
@@ -477,12 +480,12 @@ def to_accept_tendency(request):
                 lambda x: {'date': [x[0].strftime('%d.%m.%Y'), f'{x[1]} {x[2]}']},
                 values_raw)),
             default=str)
-        users[switch.request.id] = values
+        users[switch.id] = values
         address = str()
         for mail in query.distinct('owner').values_list('owner__email', flat=True):
             address += f'{mail};'
 
-        mails[switch.request.id] = address[:-1]
+        mails[switch.id] = address[:-1]
 
     context = {'possibilities': possibilities.filter(legal=True),
                'illegal_possibilities': possibilities.filter(legal=False),
@@ -610,6 +613,6 @@ def summary_received(request):
                'return_leave': return_leave,
                'return_shift': return_shift.first(),
                'accepted_shifts': accepted_shifts,
-               'possibility': possibility,
+               'possibility': possibility.first(),
                'accepted_tendencies': accepted_tendencies}
     return render(request, 'inform/summary.html', context)

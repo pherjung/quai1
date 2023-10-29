@@ -72,19 +72,15 @@ def modify_shift(request):
                 tendency_end = datetime.strptime(form.cleaned_data['date_tendency'], "%Y-%m-%d")
                 end_hour = horary(False, tendency_end, request.user)
                 asker_shifts = Shift.objects.filter(owner=request.user,
-                                                   date__range=[form_date, tendency_end]
-                                                   ).values_list('depot', 'start_hour', 'end_hour')
-                depot = check_depot(request.user, asker_shifts)
+                                                   date__range=[form_date, tendency_end])
+                query = check_depot(asker_shifts)
                 # Not sexy at all. Need to find out how to normalize a ChoiceField to boolean
                 tendency = form.cleaned_data['tendency'] == 'True'
-                illegal = tendency_query(request.user, hour_range['start_hour'], end_hour, tendency)
+                illegal = tendency_query(request.user, hour_range['start_hour'], end_hour)
                 excluded_horary = exclude(form_date, tendency_end, tendency)
                 # Search for people working on the same date range
-                shifts = Shift.objects.filter(
-                    Q(date__range=[form_date, tendency_end]),
-                    Q(owner__depot__in=depot),
-                    Q(start_hour__isnull=False) | Q(shift_name__in=['200', '201'])
-                ).exclude(illegal | excluded_horary).order_by('owner', 'date')
+                shifts = Shift.objects.filter(query)
+                shifts = shifts.exclude(illegal | excluded_horary).order_by('owner', 'date')
                 log = Request_tendency_log.objects.create(
                     user=request.user,
                     start_date=form_date,
@@ -95,8 +91,9 @@ def modify_shift(request):
                 # Keep only legal possibilities and save them
                 donors = filter_users(shifts)
                 donations = []
+                asker_shifts = asker_shifts.values_list('depot', 'start_hour', 'end_hour')
                 for donor in donors:
-                    donations.extend(keep_legal_donors(donor, tendency, asker_shifts))
+                    donations.extend(keep_legal_donors(list(donor), tendency, asker_shifts))
 
                 for donation in donations:
                     save_tendencies(log, donation[0], donation[1], donation[2])

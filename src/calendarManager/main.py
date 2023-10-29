@@ -271,18 +271,14 @@ def update_tendency(user, request_tendency_logs):
         )
         start_hour = horary(True, log.start_date, user)
         end_hour = horary(False, log.end_date, user)
-        illegal = tendency_query(log.user, start_hour, end_hour, log.tendency)
+        illegal = tendency_query(log.user, start_hour, end_hour)
         excluded_horary = exclude(
             start_date,
             end_date,
             log.tendency
         )
-        depot = check_depot(user, asker_shifts)
-        shifts = Shift.objects.filter(
-                    Q(date__range=[log.start_date, log.end_date]),
-                    Q(owner__depot__in=depot),
-                    Q(start_hour__isnull=False) | Q(shift_name__in=['200', '201'])
-        ).exclude(illegal | excluded_horary | excluded_donors).order_by('owner', 'date')
+        query = check_depot(asker_shifts)
+        shifts = Shift.objects.filter(query).exclude(illegal | excluded_horary | excluded_donors).order_by('owner', 'date')
         donors = filter_users(shifts)
         gives = []
         for donor in donors:
@@ -296,9 +292,10 @@ def update_tendency(user, request_tendency_logs):
         if construct_possibilities:
             df, users_more_days = poss.return_accepted_df(log.start_date, log.end_date, donations.filter(accepted=True))
             possibilities = poss.construct_possibilities(df)
-            illegal = poss.remove_illegal_first_last(log.tendency, users_more_days, possibilities)
-            illegal.append(poss.remove_illegal_not_following(illegal, users_more_days, possibilities))
-            poss.save_all_possibilities(log, donations, possibilities, illegal)
+            if not possibilities.empty:
+                illegal = poss.remove_illegal_first_last(log.tendency, users_more_days, possibilities)
+                illegal.append(poss.remove_illegal_not_following(illegal, users_more_days, possibilities))
+                poss.save_all_possibilities(log, donations, possibilities, illegal)
 
 
 
