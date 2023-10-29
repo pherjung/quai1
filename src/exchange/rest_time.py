@@ -192,13 +192,15 @@ def horary(last, datum, username):
                         hours = 0
                         start_raw = start_raw.replace(hour=0, minute=0)
                 else:
+                    hours = 0
                     if last:
                         if adjacent_shift.date == work_end.date():
-                            hours = 0
                             start_raw = start_raw.replace(hour=0, minute=0)
                         else:
-                            hours = 0
                             start_raw = adjacent_shift.end_hour
+                    else:
+                        day += td(1)
+
         # If there are several leaves
         case _:
             if type_shift:
