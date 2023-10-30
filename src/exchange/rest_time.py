@@ -186,9 +186,13 @@ def horary(last, datum, username):
                 leave = Shift.objects.get(owner__username=username,
                                           date=leave_date).shift_name
                 if leave in const.RT:
-                    if last and work_end.time() <= time(12):
-                        hours = 0
-                        start_raw = start_raw.replace(hour=0, minute=0)
+                    if last:
+                        if work_end.time() <= time(14, 59):
+                            hours = 0
+                            start_raw = start_raw.replace(hour=0, minute=0)
+                    else:
+                        if adjacent_shift.start_hour.time() >= time(12):
+                            day += td(1)
                 else:
                     hours = 0
                     if last:
