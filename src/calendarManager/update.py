@@ -105,7 +105,7 @@ def update_shift(log, shift):
     # Remove if it's not a shift anymore
     if not re.search("^[0-9]", giver_shift.shift_name):
         # To be tested
-        # Request_shift.objects.filter(
-        #     giver_shift=shift.giver_shift,
-        #     request_id=log['id']
-        # ).delete()
+        Request_shift.objects.filter(
+            giver_shift=shift.giver_shift,
+            request_id=log.id
+        ).delete()
