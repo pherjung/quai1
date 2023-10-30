@@ -285,7 +285,16 @@ def update_tendency(user, request_tendency_logs):
             construct_possibilities = True
 
         for give in gives:
-            save_tendencies(log, give[0], give[1], give[2])
+            already_helping = Request_tendency.objects.filter(
+                accepted=True,
+                giver_shifts__owner=give[2]
+            )
+            date_found = already_helping.filter(
+                Q(start_date__gte=give[0]) |
+                Q(end_date__lte=give[1])
+            )
+            if not date_found.exists():
+                save_tendencies(log, give[0], give[1], give[2])
 
         # Save new possibilities
         if construct_possibilities:
