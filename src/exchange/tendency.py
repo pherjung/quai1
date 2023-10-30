@@ -272,10 +272,11 @@ def save_tendencies(log, date1, date2, donor):
     :option donor: Donor
     :type donor: CustomUser
     """
-    req = Request_tendency.objects.create(
+    req, created = Request_tendency.objects.update_or_create(
         request=log,
         start_date=date1,
-        end_date=date2
+        end_date=date2,
+        accepted=None,
     )
     req.user_shifts.add(*Shift.objects.filter(
         owner=log.user,

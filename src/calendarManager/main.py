@@ -249,8 +249,6 @@ def update_tendency(user, request_tendency_logs):
             donate.delete()
             construct_possibilities = True
 
-    # Don't search for the same persons
-    excluded_donors = Q(id__in=donations.values('giver_shifts__id').distinct())
     for log in request_tendency_logs:
         # Check that the user still has a continuous serie
         asker_shifts = Shift.objects.filter(owner=user.id, date__range=[log.start_date, log.end_date])
@@ -279,7 +277,7 @@ def update_tendency(user, request_tendency_logs):
             log.tendency
         )
         query = check_depot(asker_shifts)
-        shifts = Shift.objects.filter(query).exclude(illegal | excluded_horary | excluded_donors).order_by('owner', 'date')
+        shifts = Shift.objects.filter(query).exclude(illegal | excluded_horary).order_by('owner', 'date')
         donors = filter_users(shifts)
         gives = []
         for donor in donors:
