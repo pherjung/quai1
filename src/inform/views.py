@@ -270,6 +270,10 @@ def accept(request):
                             id=shift,
                             giver_shifts__owner=request.user,
                     )
+                    if not accepted:
+                        log.update(accepted=accepted, confirmed=False)
+                        return HttpResponseRedirect(reverse('calendar'))
+
                     log.update(accepted=accepted)
                     request_id = log.first().request
                     req = Request_tendency.objects.filter(request=request_id)
@@ -463,7 +467,7 @@ def to_accept_tendency(request):
         user_shifts__owner=request.user,
         request__start_date=date,
         accepted=True,
-        confirmed=False,
+        confirmed__isnull=True,
     ).distinct()
     tendency_forms = {}
     users = {}
@@ -518,7 +522,6 @@ def confirm_tendency(request):
             request_tendency.filter(
                 giver_shifts__owner__in=users
             ).update(confirmed=True)
-            request_tendency.exclude(confirmed=True).delete()
             Request_tendency_log.objects.filter(id=request_log).update(active=False)
 
     return HttpResponseRedirect(reverse('calendar'))

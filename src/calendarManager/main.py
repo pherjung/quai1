@@ -286,7 +286,7 @@ def update_tendency(user, request_tendency_logs):
 
         for give in gives:
             already_helping = Request_tendency.objects.filter(
-                accepted=True,
+                Q(accepted=True,) | (Q(accepted=False) & Q(confirmed=False)),
                 giver_shifts__owner=give[2]
             )
             date_found = already_helping.filter(

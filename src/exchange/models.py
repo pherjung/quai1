@@ -35,7 +35,9 @@ class Request_tendency(models.Model):
     start_date = models.DateField()
     end_date = models.DateField()
     accepted = models.BooleanField(null=True)
-    confirmed = models.BooleanField(default=False)
+    confirmed = models.BooleanField(null=True)
+    donor = models.ForeignKey(CustomUser,
+                              on_delete=models.CASCADE)
     request = models.ForeignKey(Request_tendency_log,
                                 on_delete=models.CASCADE)
 

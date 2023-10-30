@@ -273,6 +273,7 @@ def save_tendencies(log, date1, date2, donor):
     :type donor: CustomUser
     """
     req, created = Request_tendency.objects.update_or_create(
+        donor=donor,
         request=log,
         start_date=date1,
         end_date=date2,
@@ -286,4 +287,3 @@ def save_tendencies(log, date1, date2, donor):
         owner=donor,
         date__range=[date1, date2])
     )
-    req.save()
