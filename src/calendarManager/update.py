@@ -47,8 +47,6 @@ def start_or_end(log, shift):
             # Check end of service. From
             end1 = datetime.combine(shift.date, end)-tolerance_end
             if shift.end_hour and shift.end_hour > end1:
-                print('debug hour', shift.end_hour, end1, shift.date)
-                print("3 remove shift from exchange_request_shift", log.id, shift.id)
                 Request_shift.objects.filter(
                     giver_shift_id=shift.id,
                     request_id=log.id
@@ -106,7 +104,6 @@ def update_shift(log, shift):
     start_or_end(log, giver_shift)
     # Remove if it's not a shift anymore
     if not re.search("^[0-9]", giver_shift.shift_name):
-        print("Shift has changed. To be removed")
         # To be tested
         # Request_shift.objects.filter(
         #     giver_shift=shift.giver_shift,

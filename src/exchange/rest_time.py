@@ -175,7 +175,6 @@ def horary(last, datum, username):
                     if buffer.date() == adjacent_shift.start_hour.date():
                         start_raw = datetime.combine(datum, time())
                         hours = 0
-                        print('set hour to 0')
                 else:
                    buffer = adjacent_shift.start_hour+td(hours=hours)
                    if buffer.date() == adjacent_shift.start_hour.date():
@@ -210,7 +209,6 @@ def horary(last, datum, username):
                     if buffer.date() == adjacent_shift.start_hour.date():
                         hours = 0
                         start_raw = start_raw.replace(hour=0, minute=0)
-                        print('1 set hour to 0')
                 else:
                     buffer = adjacent_shift.start_hour+td(hours=hours)
                     if buffer.date() == adjacent_shift.start_hour.date():

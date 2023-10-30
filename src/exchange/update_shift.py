@@ -16,12 +16,9 @@ def exclude_illegal_donors(donors, user_shift):
     for donor in donors:
         # Save to the logs donator's name and his shift_name
         time_range = start_end_hour(user_shift.date, donor)
-        print('update_shift|Check', user_shift.date, 'for', donor, 'with shift', user_shift.id)
         if user_shift.start_hour and user_shift.start_hour < time_range['start_hour']:
-            print('update_shift|illegal start-hour', user_shift.id, donor)
             donor_to_remove.append(donor)
         if user_shift.end_hour and user_shift.end_hour > time_range['end_hour']:
-            print('update_shift|illegal, end-hour', user_shift.id, donor)
             donor_to_remove.append(donor)
 
     return donor_to_remove
@@ -161,12 +158,9 @@ def exclude_illegal(user, shifts):
     for work_day in shifts:
         # Save to the logs donator's name and his shift_name
         time_range = start_end_hour(work_day.date, user)
-        print('update_shift|Check', work_day.date, 'for', user, 'with shift', work_day.id)
         if work_day.start_hour and work_day.start_hour < time_range['start_hour']:
-            print('update_shift|illegal start-hour', work_day.id, user)
             remove.add(work_day.id)
         if work_day.end_hour and work_day.end_hour > time_range['end_hour']:
-            print('update_shift|illegal, end-hour', work_day.id, user)
             remove.add(work_day.id)
 
     return shifts.filter(id__in=remove)
