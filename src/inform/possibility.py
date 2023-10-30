@@ -49,11 +49,7 @@ def construct_possibilities(df):
 
 def remove_illegal_first_last(wished_tendency, users_more_days, all_possibilities):
     # Remove illegal possibilities
-    if wished_tendency:
-        start = -1
-    else:
-        start = 0
-
+    start = 0 if wished_tendency else -1
     # Exclude where users don't give their first/last shift
     illegal_ids = []
     for user in users_more_days.keys():
