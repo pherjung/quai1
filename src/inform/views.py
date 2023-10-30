@@ -224,7 +224,7 @@ def recover_ungiven_tendencies(request):
     req = Request_tendency.objects.filter(
         start_date=date,
         giver_shifts__owner=request.user,
-        accepted=None).distinct('giver_shifts__owner')
+        accepted=None).distinct('id')
     tendencies_forms = {}
     skills = {}
     for item in req:
