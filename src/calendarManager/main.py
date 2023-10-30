@@ -186,6 +186,7 @@ def check_horary(shifts, tendency):
     :type tendency: Boolean
     return Boolean
     """
+    length = 2 if len(shifts) >= 2 else 1
     hour = time(0, 0)
     start_date = datetime.combine(
         shifts.first().date,
@@ -195,9 +196,9 @@ def check_horary(shifts, tendency):
         shifts.last().date,
         hour,
     )
-    horary = exclude(start_date, end_date, tendency)
-    donor_shifts = shifts.filter(date__in=[start_date, end_date]).exclude(horary)
-    return len(donor_shifts) == 2
+    user_horary = exclude(start_date, end_date, tendency)
+    donor_shifts = shifts.filter(date__in=[start_date, end_date]).exclude(user_horary)
+    return len(donor_shifts) == length
 
 
 def check_serie(shifts):
