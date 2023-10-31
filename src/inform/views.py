@@ -153,7 +153,7 @@ def retrieve_ungiven_leaves(request):
     requester_ids_list = [uids[1] for uids in requester_ids]
     gifted_leave = Give_leave.objects.filter(
         shift__owner__in=requester_ids_list,
-        shift__date__gte=datetime.now(),
+        # shift__date__gte=datetime.now(),
         given=False
     ).exclude(shift_id__in=already_gifted)
     delete = set()
