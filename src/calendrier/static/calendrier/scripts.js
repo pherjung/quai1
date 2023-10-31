@@ -317,7 +317,6 @@ function validate_tendency(data, mails, obj) {
 function validate(cc, donor, subject, obj) {
   var to = "repartition@sbb.ch";
   var date1 = obj.closest('tr').querySelector('p').textContent;
-  var date = date1.substring(date1.length-8).split('.')
   var msg1 = gettext("Bonjour, j'échange avec");
   switch(subject) {
     case 'leave':
@@ -336,7 +335,8 @@ function validate(cc, donor, subject, obj) {
       break;
   }
 
-  var back_date = `${date[2]}-${date[1]}`;
+  var split_date = date1.split('.');
+  var back_date = `${split_date[2]}-${split_date[1]}`
   send_mail(to, cc, subj, msg, back_date);
 
 }
