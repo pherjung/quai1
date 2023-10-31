@@ -239,7 +239,7 @@ def accept(request):
         kind = request.POST.get('kind')
         if 'accept_decline_date' in request.POST:
             dates = request.POST['accept_decline_date']
-            form = AcceptDeclineDateForm(request.POST, user_dates=dates)
+            form = AcceptDeclineDateForm(request.POST, dates=[(dates, dates)])
         else:
             dates = None
             form = AcceptDeclineForm(request.POST, shift_id=shift, kind_id=kind)
