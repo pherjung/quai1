@@ -20,7 +20,9 @@
               {% csrf_token %}
               {{ leave_forms|get_item:leave.id }}
               <input value="{{ leave.id }}" name="id" type="hidden">
-              <input onclick="validate('{{ leave.giver_shift.owner.email }}', '{{ firstname|add:lastname }}', 'leave', this)" value="{% translate 'Valider' %}" name="status" type="submit"></input>
+              {% if dates|get_item:leave.id %}
+                <input onclick="validate('{{ leave.giver_shift.owner.email }}', '{{ firstname|add:lastname }}', 'leave', this)" value="{% translate 'Valider' %}" name="status" type="submit"></input>
+              {% endif %}
             </form>
         </td>
         <td>

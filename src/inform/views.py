@@ -319,7 +319,6 @@ def accept(request):
 # Should be renamed to_confirm_leave
 def to_accept_leave(request):
     """Show accepted leaves"""
-    today = datetime.today()
     date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
     accepted_leaves = Request_leave.objects.filter(
         user_shift__owner=request.user,
@@ -328,6 +327,7 @@ def to_accept_leave(request):
         validated=False)
     leave_forms = {}
     skills = {}
+    dates = {}
     for leave in accepted_leaves:
         # donor_wished_dates = leave.wished_dates.all().exclude(date__lte=today)
         donor_wished_dates = leave.wished_dates.all()
@@ -346,10 +346,12 @@ def to_accept_leave(request):
                                  dates=legal_donor_wished_dates)
         leave_forms[leave.id] = form.as_p()
         skills[leave.id] = compare(leave.user_shift.owner, leave.giver_shift.owner)
+        dates[leave.id] = True if legal_donor_wished_dates.exists() else False
 
     context = {'accepted_leaves': accepted_leaves,
                'leave_forms': leave_forms,
-               'skills': skills}
+               'skills': skills,
+               'dates': dates}
     return render(request, 'inform/wishes.html', context)
 
 
