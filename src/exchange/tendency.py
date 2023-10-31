@@ -91,9 +91,9 @@ def check_depot(shifts):
     user_depot = shifts.first().owner.depot.all()
     dates_depots = shifts.values_list('date', 'depot')
     start = dates_depots.first()[0]
+    end = dates_depots.last()[0]
     match len(dates_depots.order_by().distinct('depot')):
         case 1:
-            end = dates_depots.last()[0]
             # Case the default depot is None, use user's depot as default value
             if dates_depots.first()[1]:
                 depot = dates_depots.first()[1]
@@ -115,7 +115,11 @@ def check_depot(shifts):
                 )
 
         case _:
-            query_depot = Q(date=start) & Q(owner__depot=dates_depots[0][1])
+            query_depot = (
+                Q(date__range=[start, end]) &
+                Q(owner__depot=dates_depots[0][1]) &
+                Q(start_hour__isnull=False)
+            )
             for value in dates_depots[1:]:
                 query_depot |= (
                     Q(date=value[0]) &

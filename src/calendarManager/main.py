@@ -277,8 +277,10 @@ def update_tendency(user, request_tendency_logs):
             log.tendency
         )
         query = check_depot(asker_shifts)
+        shifts = Shift.objects.filter(query).order_by().distinct('id')
+        shifts = Shift.objects.filter(query).exclude(illegal)
         shifts = Shift.objects.filter(query).exclude(illegal | excluded_horary).order_by('owner', 'date')
-        donors = filter_users(shifts)
+        donors = filter_users(shifts.order_by().distinct('id'))
         gives = []
         for donor in donors:
             gives.extend(keep_legal_donors(donor, log.tendency, asker_shifts.values_list('depot', 'start_hour', 'end_hour')))

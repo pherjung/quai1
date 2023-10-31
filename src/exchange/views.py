@@ -79,7 +79,7 @@ def modify_shift(request):
                 illegal = tendency_query(request.user, hour_range['start_hour'], end_hour)
                 excluded_horary = exclude(form_date, tendency_end, tendency)
                 # Search for people working on the same date range
-                shifts = Shift.objects.filter(query)
+                shifts = Shift.objects.filter(query).order_by().distinct('id')
                 shifts = shifts.exclude(illegal | excluded_horary).order_by('owner', 'date')
                 log = Request_tendency_log.objects.create(
                     user=request.user,
@@ -89,7 +89,7 @@ def modify_shift(request):
                     note=note
                 )
                 # Keep only legal possibilities and save them
-                donors = filter_users(shifts)
+                donors = filter_users(shifts.order_by().distinct('id'))
                 donations = []
                 asker_shifts = asker_shifts.values_list('depot', 'start_hour', 'end_hour')
                 for donor in donors:
