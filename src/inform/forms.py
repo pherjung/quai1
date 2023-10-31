@@ -1,7 +1,9 @@
 from django import forms
 from django.utils.translation import gettext_lazy as _
+from django.core.exceptions import ValidationError
 from calendrier.models import Shift
 from exchange.models import Request_leave
+import re
 
 
 class AcceptDeclineDateForm(forms.Form):
@@ -11,6 +13,25 @@ class AcceptDeclineDateForm(forms.Form):
         self.fields['accept_decline_date'].choices = self.dates
 
 
+    def clean(self):
+        "Check AcceptDeclineDateForm is valid"
+        cleaned_data = super().clean()
+        accept_decline_date = cleaned_data.get('accept_decline_date')
+        datepicker = cleaned_data.get('datepicker')
+
+        if accept_decline_date != 'default' and datepicker:
+            raise ValidationError("Both fields are filled")
+
+        if accept_decline_date == 'default' and not datepicker:
+            raise ValidationError("One of the fields should be filled.")
+
+        if datepicker:
+            regex_match = r'[\d4]{4}-[\d]{2}-[\d]{2}'
+            dates = re.findall(regex_match, datepicker)
+            if not dates:
+                raise ValidationError("Aucune date valide")
+
+        return cleaned_data
 
     accept_decline_date = forms.ChoiceField(label="",
                                             required=False,

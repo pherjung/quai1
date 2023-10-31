@@ -1,6 +1,7 @@
 import json
 from datetime import datetime
 import json
+import re
 from django.template.defaulttags import register
 from django.shortcuts import render
 from django.http import HttpResponseRedirect
@@ -236,6 +237,7 @@ def accept(request):
     if request.method == 'POST':
         shift = request.POST['id']
         status = request.POST.get('status')
+        accepted = status == 'Accept'
         kind = request.POST.get('kind')
         if 'accept_decline_date' in request.POST:
             dates = request.POST['accept_decline_date']
@@ -245,7 +247,6 @@ def accept(request):
             form = AcceptDeclineForm(request.POST, shift_id=shift, kind_id=kind)
 
         if form.is_valid():
-            accepted = status == 'Accept'
             match kind:
                 case 'shift':
                     Request_shift.objects.filter(
@@ -280,12 +281,16 @@ def accept(request):
                             user_shift=shift,
                             giver_shift__owner=request.user
                     ).update(accepted=False)
+                # Accepted leave
                 case _ as art if not art and accepted:
                     selected_dates = []
-                    if len(dates) == 10:
-                        selected_dates = [form.cleaned_data['accept_decline_date']]
+                    if dates == 'default':
+                        datepicker = form.cleaned_data['datepicker']
+                        regex_match = r'[\d4]{4}-[\d]{2}-[\d]{2}'
+                        dates = re.findall(regex_match, datepicker)
+                        selected_dates.extend(dates)
                     else:
-                        selected_dates.extend(form.cleaned_data['datepicker'].split(','))
+                        selected_dates = [form.cleaned_data['accept_decline_date']]
 
                     reqs = Request_leave.objects.filter(
                         user_shift=shift,
