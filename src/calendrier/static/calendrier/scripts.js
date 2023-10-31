@@ -245,8 +245,11 @@ function displayRelevantForm(obj) {
 
 function toggle_datepicker(form) {
   var dates = form.value
-  var attr = (dates === 'default') ? 'dates' : 'dates-hidden'
+  var attr = (dates === 'default') ? 'dates' : 'dates-hidden';
   form.closest('td').querySelector("input[name='datepicker']").id = attr;
+  if (attr === 'dates-hidden') {
+    form.closest('td').querySelector("input[name='datepicker']").value = '';
+  }
 }
 
 function start_now(name) {
