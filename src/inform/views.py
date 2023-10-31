@@ -307,7 +307,6 @@ def accept(request):
                             continue
                         if wish.start_hour or wish.shift_name in ['200', '201']:
                             req.wished_dates.add(wish)
-                            req.save()
     else:
         if 'accept_decline_date' in request.POST:
             AcceptDeclineDateForm()
