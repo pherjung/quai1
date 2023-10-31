@@ -63,7 +63,7 @@
         </td>
         <td>
           <strong>{% translate 'Date' %}</strong>
-          <p>{{ shifts.giver_shifts.all.0.date|date:"d.m.y" }}</p>
+          <p>{{ shifts.giver_shifts.all.0.date|date:"d.m.Y" }}</p>
         </td>
         <td>
           <strong>{% translate 'Horaire' %}</strong>
@@ -83,7 +83,7 @@
           {{ shift.shift_name }} {{ shift.depot|default_if_none:'' }}
         </td>
         <td>
-          {{ shift.date|date:"d.m.y" }}
+          {{ shift.date|date:"d.m.Y" }}
         </td>
         <td>
           <p>{{ shift.start_hour|time:"H:i" }}</p>

@@ -5,7 +5,7 @@
     <tr id="info" class="info">
       <td>
         <strong>{% translate 'Date' %}</strong>
-        <p>{{ accept.0|date:"l d.m.y" }}</p>
+        <p>{{ accept.0|date:"l d.m.Y" }}</p>
       </td>
       <td>
         <strong>{% translate 'Collègue' %}</strong>
@@ -19,7 +19,7 @@
       <td colspan="5">
         <strong>{% translate 'En échange' %}</strong>
         {% if accept.4 %}
-          <p>{{ accept.4|date:"l d.m.y" }}</p>
+          <p>{{ accept.4|date:"l d.m.Y" }}</p>
         {% else %}
           <p>{% translate 'À discuter' %}</p>
         {% endif %}
@@ -37,7 +37,7 @@
       </td>
       <td>
         <strong>{% translate 'Date' %}</strong>
-        <p>{{ gifted.4|date:"l d.m.y" }}</p>
+        <p>{{ gifted.4|date:"l d.m.Y" }}</p>
       </td>
       <td>
         <strong>{% translate 'Horaire' %}</strong>
@@ -59,7 +59,7 @@
       </td>
       <td colspan="4">
         <strong>{% translate 'En échange' %}</strong>
-        <p>{{ gifted.0|date:"l d.m.y" }}</p>
+        <p>{{ gifted.0|date:"l d.m.Y" }}</p>
       </td>
     </tr>
   {% endfor %}
@@ -74,7 +74,7 @@
       </td>
       <td>
         <strong>{% translate 'Date' %}</strong>
-        <p>{{ accept_shift.1|date:"l d.m.y" }}</p>
+        <p>{{ accept_shift.1|date:"l d.m.Y" }}</p>
       </td>
       <td>
         <strong>{% translate 'Horaire' %}</strong>
@@ -124,7 +124,7 @@
       </td>
       <td>
         <strong>{% translate 'Date' %}</strong>
-        <p>{{ shifts.giver_shifts.all.0.date|date:"d.m.y" }}</p>
+        <p>{{ shifts.giver_shifts.all.0.date|date:"d.m.Y" }}</p>
       </td>
       <td>
         <strong>{% translate 'Horaire' %}</strong>
@@ -151,7 +151,7 @@
           {{ shift.shift_name }} {{ shift.depot|default_if_none:'' }}
         </td>
         <td>
-          {{ shift.date|date:"d.m.y" }}
+          {{ shift.date|date:"d.m.Y" }}
         </td>
         <td>
           <p>{{ shift.start_hour|time:"H:i" }}</p>

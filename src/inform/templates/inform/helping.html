@@ -9,7 +9,7 @@
       </td>
       <td>
         <strong>{% translate 'Date' %}</strong>
-        <p>{{ accept.user_shift.date|date:"l d.m.y" }}</p>
+        <p>{{ accept.user_shift.date|date:"l d.m.Y" }}</p>
       </td>
       <td>
         <strong>{% translate 'Horaire' %}</strong>
@@ -49,7 +49,7 @@
     <tr id="info" class="info">
       <td>
         <strong>{% translate 'Date' %}</strong>
-        <p>{{ return.given_shift.date|date:"l d.m.y" }}</p>
+        <p>{{ return.given_shift.date|date:"l d.m.Y" }}</p>
       </td>
       <td>
         <strong>{% translate 'Collègue' %}</strong>
@@ -62,7 +62,7 @@
       </td>
       <td colspan="4">
         <strong>{% translate 'En échange' %}</strong>
-        <p>{{ return.giver_shift.date|date:"l d.m.y" }}</p>
+        <p>{{ return.giver_shift.date|date:"l d.m.Y" }}</p>
       </td>
     </tr  {% endfor %}
 {% endif %}
@@ -76,7 +76,7 @@
       </td>
       <td>
         <strong>{% translate 'Date' %}</strong>
-        <p>{{ accept_shift.1|date:"l d.m.y" }}</p>
+        <p>{{ accept_shift.1|date:"l d.m.Y" }}</p>
       </td>
       <td>
         <strong>{% translate 'Horaire' %}</strong>
@@ -109,7 +109,7 @@
       </td>
       <td>
         <strong>{% translate 'Date' %}</strong>
-        <p>{{ shifts.user_shifts.all.0.date|date:"d.m.y" }}</p>
+        <p>{{ shifts.user_shifts.all.0.date|date:"d.m.Y" }}</p>
       </td>
       <td>
         <strong>{% translate 'Horaire' %}</strong>
@@ -132,7 +132,7 @@
           {{ shift.shift_name }} {{ shift.depot|default_if_none:'' }}
         </td>
         <td>
-          {{ shift.date|date:"d.m.y" }}
+          {{ shift.date|date:"d.m.Y" }}
         </td>
         <td>
           <p>{{ shift.start_hour|time:"H:i" }}</p>

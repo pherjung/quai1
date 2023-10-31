@@ -5,8 +5,8 @@
     <tr id="info" class="info">
       <td colspan="2">
         <strong>{% translate 'Date' %}</strong>
-	<p>{{ serie.1|date:"l d.m.y" }}</p>
-	<p>{{ serie.2|date:"l d.m.y" }}</p>
+	<p>{{ serie.1|date:"l d.m.Y" }}</p>
+	<p>{{ serie.2|date:"l d.m.Y" }}</p>
       </td>
       <td colspan='2'>
         <strong>{% translate 'Tendance souhaitée' %}</strong>
@@ -34,7 +34,7 @@
     <tr id="info" class="info">
       <td>
         <strong>{% translate 'Date' %}</strong>
-        <p>{{ wish.1|date:"l d.m.y" }}</p>
+        <p>{{ wish.1|date:"l d.m.Y" }}</p>
       </td>
       <td>
         <strong>{% translate 'Souhait' %}</strong>
@@ -61,7 +61,7 @@
     <tr id="info" class="info">
       <td>
         <strong>{% translate 'Date' %}</strong>
-        <p>{{ day.0|date:"l d.m.y" }}</p>
+        <p>{{ day.0|date:"l d.m.Y" }}</p>
       </td>
       <td>
         <strong>{% translate 'Souhait' %}</strong>
