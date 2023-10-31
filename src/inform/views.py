@@ -137,56 +137,43 @@ def retrieve_ungiven_leaves(request):
         giver_shift_id__owner=request.user,
         user_shift__date=date,
         accepted=None)
-    # Recover all requesters
-    requester_ids = []
-    for user in request_leaves:
-        requester_ids.append([user.user_shift_id, user.user_shift.owner_id,
-                              user.given_shift, user.id])
-
-    already_gifted = []
-    for used_gift in request_leaves:
-        if used_gift.given_shift:
-            already_gifted.append(used_gift.given_shift.id)
-    # Recover all leaves requesters give
-    given_leaves = {}
+    already_gifted = list(
+        request_leaves.order_by().distinct('given_shift').values_list('given_shift')
+    )
     # Do not propose a leave if the donor already has one
-    requester_ids_list = [uids[1] for uids in requester_ids]
+    requester_ids_list = request_leaves.order_by().distinct(
+        'user_shift__owner').values_list('user_shift__owner', flat=True)
     gifted_leave = Give_leave.objects.filter(
         shift__owner__in=requester_ids_list,
         # shift__date__gte=datetime.now(),
         given=False
     ).exclude(shift_id__in=already_gifted)
-    delete = set()
-    for gift in gifted_leave:
-        it = Shift.objects.get(date=gift.shift.date,
-                               owner=request.user)
-        if it.shift_name not in ['200', '201']:  # I saw once a shift 201 instead of 200
-            if not it.start_hour:
-                delete.add(gift.id)
-    gifted_shifts = gifted_leave.exclude(id__in=delete)
-    gifted_shifts_ids = gifted_leave.exclude(id__in=delete).values_list('shift', flat=True)
-    shifts = Shift.objects.filter(id__in=gifted_shifts_ids)
-    askers = shifts.order_by().distinct().values_list('owner__username', flat=True)
-    for asker in askers:
-        dates = shifts.filter(owner__username=asker).values_list('date', flat=True)
-        my_shifts = Shift.objects.filter(owner=request.user, date__in=dates)
-        excluded = exclude_illegal(asker, my_shifts)
+    # Check that donor can receive the gift
+    giver_dates = gifted_leave.order_by().distinct('shift__date').values('shift__date')
+    donor_shifts = Shift.objects.filter(
+        (Q(owner=request.user) & Q(date__in=giver_dates)) &
+        (Q(start_hour__isnull=False) | Q(shift_name__in=['200', '201']))
+    )
+    gifted_shifts = gifted_leave.filter(shift__date__in=donor_shifts.values('date'))
+    # Check that asker can swap back
+    for gift in gifted_shifts:
+        my_shifts = donor_shifts.filter(date=gift.shift.date)
+        excluded = exclude_illegal(gift.shift.owner, my_shifts)
         excluded_dates = excluded.values_list('date', flat=True)
-        gifted_shifts = gifted_shifts.exclude(shift__owner__username=asker,
+        gifted_shifts = gifted_shifts.exclude(shift__owner__username=gift.shift.owner,
                                               shift__date__in=excluded_dates)
 
-    keeped_date = {}
-    for users in request_leaves:
-        keeped_date[users.user_shift.owner.id] = []
-
-    for keep in gifted_shifts:
-        keeped_date[keep.shift.owner.id].append(keep.shift.date)
-
-    for i in requester_ids:
-        values = gifted_leave.filter(shift__date__in=keeped_date[i[1]],
+    given_leaves = {}
+    for i in request_leaves.values_list('user_shift', 'user_shift__owner'):
+        dates = gifted_shifts.filter(shift__owner=i[1]).values_list('shift__date', flat=True)
+        values = gifted_leave.filter(shift__date__in=list(dates),
                                      shift__owner=i[1]
-                                     ).values_list('shift__date', flat=True)
-        given_leaves[i[0]] = AcceptDeclineDateForm(user_dates=values).as_p()
+                                     ).values_list('shift__date', 'shift__date')
+        default = [('default', ('Sélectionner des dates'))]
+        if values.exists():
+            default = list(values) + default
+        given_leaves[i[0]] = AcceptDeclineDateForm(dates=default).as_p()
+
     context = {'request_leaves': request_leaves.filter(request__date=date,
                                                        accepted=None),
                'given_leaves': given_leaves}

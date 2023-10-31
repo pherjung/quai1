@@ -6,19 +6,11 @@ from exchange.models import Request_leave
 
 class AcceptDeclineDateForm(forms.Form):
     def __init__(self, *args, **kwargs):
-        self.dates = kwargs.pop('user_dates')
+        self.dates = kwargs.pop('dates')
         super().__init__(*args, **kwargs)
+        self.fields['accept_decline_date'].choices = self.dates
 
-        self.options = []
-        if isinstance(self.dates, str):
-            # Needed when verificate
-            self.options.append((self.dates, self.dates))
-        else:
-            for date in self.dates:
-                self.options.append((date, date))
-            self.options.append(('default', _('À discuter')))
 
-        self.fields['accept_decline_date'].choices = self.options
 
     accept_decline_date = forms.ChoiceField(label="",
                                             required=False,
