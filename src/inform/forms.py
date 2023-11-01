@@ -67,7 +67,7 @@ class AcceptDeclineForm(forms.Form):
         self.fields['shift'].initial = self.shift_id
         self.fields['kind'].initial = self.kind_id
 
-    flexibility = forms.BooleanField(label="Échange immuable",
+    flexibility = forms.BooleanField(label="Échange en un seul bloc",
                                      help_text="Échanger uniquement du début à la fin. Réduit considérablement les chances d'échange",
                                      required=False)
     shift = forms.CharField(label="",
