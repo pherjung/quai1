@@ -56,7 +56,7 @@ def remove_illegal_first_last(wished_tendency, users_more_days, all_possibilitie
         immuable_day = users_more_days[user][start]
         # Find each line where user is present
         user_found = all_possibilities[all_possibilities.isin([user]).any(axis=1)]
-        # Isolate eache lines where immuable_day is not owner by the user
+        # Isolate each lines where immuable_day is not owner by the user
         illegal_ids.extend(user_found.loc[user_found[immuable_day].ne(user)].index.to_list())
 
     return illegal_ids
