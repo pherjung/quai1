@@ -26,7 +26,7 @@ def public_wishes(request):
                     user_shift__depot=depot,
                 )
                 leaves = Request_leave_log.objects.filter(
-                    Q(public=True) & Q(date__gte=today)
+                    Q(public=True) & Q(date__gte=today) &
                     # Q(public=True) &
                     (Q(user_shift__start_hour__isnull=True) & Q(user__depot=depot)) |
                     (Q(user_shift__start_hour__isnull=False) & Q(user_shift__depot=depot))
