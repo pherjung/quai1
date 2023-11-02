@@ -533,12 +533,12 @@ def helping(request):
         request__date=date,
         accepted=True,
     ).values_list(
-        'user_shift__shift_name',
-        'user_shift__date',
-        'user_shift__start_hour',
-        'user_shift__end_hour',
-        'user_shift__owner__first_name',
-        'user_shift__owner__last_name',
+        'request__user_shift__shift_name',
+        'request__user_shift__date',
+        'request__user_shift__start_hour',
+        'request__user_shift__end_hour',
+        'request__user_shift__owner__first_name',
+        'request__user_shift__owner__last_name',
         'note')
     # Given tendencies
     accepted_tendencies = Request_tendency.objects.filter(
