@@ -24,6 +24,7 @@ from calendarManager import views as cal
 urlpatterns = [
     path('', LoginView.as_view(), name='home'),
     path('calendar/jsi18n/', JavaScriptCatalog.as_view(), name='javascript-catalog'),
+    path('wishes/', quai1.public_wishes, name='public_wishes'),
     path('admin/', admin.site.urls),
     path('accounts/', include('login.urls')),
     path('accounts/', include('django.contrib.auth.urls')),

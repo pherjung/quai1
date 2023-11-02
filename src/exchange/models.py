@@ -7,6 +7,7 @@ class Give_leave(models.Model):
     shift = models.OneToOneField(Shift,
                                  on_delete=models.CASCADE)
     given = models.BooleanField(default=False)
+    public = models.BooleanField(default=False)
     who = models.ForeignKey(CustomUser,
                             null=True,
                             on_delete=models.CASCADE)
@@ -21,6 +22,7 @@ class Request_tendency_log(models.Model):
     # 0 is morning, 1 is night
     tendency = models.BooleanField()
     note = models.TextField(null=True)
+    public = models.BooleanField(default=False)
     active = models.BooleanField(default=True)
 
     class Meta:
@@ -66,6 +68,7 @@ class Request_shift_log(models.Model):
     end_hour2 = models.TimeField(null=True)
     tolerance_end = models.DurationField(null=True)
     note = models.TextField(null=True)
+    public = models.BooleanField(default=False)
     active = models.BooleanField(default=True)
 
     class Meta:
@@ -81,6 +84,7 @@ class Request_leave_log(models.Model):
                                    on_delete=models.CASCADE)
     date = models.DateField()
     note = models.TextField(null=True)
+    public = models.BooleanField(default=False)
     active = models.BooleanField(default=True)
 
     class Meta:

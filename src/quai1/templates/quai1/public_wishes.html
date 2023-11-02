@@ -1,0 +1,69 @@
+{% extends '../login/base.html' %}
+{% load i18n %}
+
+{% block title %}{% translate 'Souhaits publics' %}{% endblock %}
+
+{% block content %}
+    <form id="public_wishes" method="get">
+        {{ depot }}
+        <button type="submit">{% translate 'Continuer' %}</button>
+    </form>
+
+    {% if shifts %}
+        <p>Souhaite échanger son tour</p>
+        {% for shift in shifts %}
+            <p>
+                {{ shift.date }} : Tour {{ shift.user_shift.shift_name }} {{ shift.user_shift.depot }}, {{ shift.user_shift.start_hour|date:'H:m' }} {{ shift.user_shift.end_hour|date:'H:m' }}</br>
+                {{ shift.user.first_name }} {{ shift.user.last_name }}</br>
+                {{ shift.note }}</br>
+                Souhait:
+                {% if shift.start_hour1 %}
+                    Dès {{ shift.start_hour1 }}
+                {% elif shift.start_hour1 and shift.start_hour2%}
+                    Début entre {{ shift.start_hour1 }} et {{ shift.start_hour2 }}
+                {% elif shift.end_hour1 %}
+                    Jusqu'à {{ shift.end_hour1 }}
+                {% elif shift.end_hour1 and shift.end_hour2 %}
+                    Fin entre {{ shift.end_hour1 }} et {{ shift.end_hour2 }}
+                {% endif %}
+            </p>
+            <p>--</p>
+        {% endfor %}
+    {% endif %}
+
+    {% if leaves %}
+        <p>Souhaite congé</p>
+        {% for leave in leaves %}
+            <p>
+                {{ leave.date }}</br>
+                {{ leave.user_shift.shift_name }} {{ leave.user_shift.depot }} : {{ leave.user_shift.start_hour|date:'H:m' }} - {{ leave.user_shift.end_hour|date:'H:m' }}</br>
+                {{ leave.user.first_name }} {{ leave.user.last_name }}
+                {{ leave.note }}</br>
+            </p>
+            <p>--</p>
+        {% endfor %}
+    {% endif %}
+
+    {% if gifted_leaves %}
+        <p>Viens travailler pour toi</p>
+        {% for gift in gifted_leaves %}
+            <p>{{ gift.shift.date }}</p>
+            <p>{{ gift.shift.owner.first_name }} {{ gift.shift.owner.last_name }}</p>
+            <p>--</p>
+        {% endfor %}
+    {% endif %}
+
+    {% if tendencies %}
+        <p>Souhaite échange de tendance</p>
+        {% for tendency in tendencies %}
+            <p>{{ tendency.start_date }} au {{ tendency.end_date }}</p>
+            <p>{{ tendency.user.first_name }} {{tendency.user.last_name }}</p>
+            {{ tendency.note }}</br>
+            {% for shift_td in tendency.user_shifts.all %}
+                <p> {{ shift_td.date }} Tour {{ shift_td.shift_name }} de {{ shift_td.start_hour|date:'H:m' }} - {{ shift_td.end_hour|date:'H:m' }}</p>
+            {% endfor %}
+            <p>--</p>
+        {% endfor %}
+    {% endif %}
+
+{% endblock %}

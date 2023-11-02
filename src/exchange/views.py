@@ -38,12 +38,14 @@ def modify_shift(request):
             user_shift = Shift.objects.get(date=form_date,
                                            owner=request.user)
             note = form.cleaned_data['note']
+            public = form.cleaned_data['public']
             if form.cleaned_data['request_leave'] == 'request_leave':
                 wishes = Request_leave_log.objects.create(
                     user=request.user,
                     date=form_date,
                     user_shift=user_shift,
                     note=note,
+                    public=public,
                 )
                 write_legal_leaves(request.user, wishes, user_shift)
             elif form.cleaned_data['request_leave'] == 'schedule':
@@ -68,6 +70,7 @@ def modify_shift(request):
                     end_hour1=form.cleaned_data['end_hour_1'],
                     end_hour2=form.cleaned_data['end_hour_2'],
                     tolerance_end=form.cleaned_data['tolerance_end'],
+                    public=public,
                     note=note
                 )
                 write_legal_shifts(user_shift, shifts, note, log)
@@ -89,6 +92,7 @@ def modify_shift(request):
                     start_date=form_date,
                     end_date=tendency_end,
                     tendency=tendency,
+                    public=public,
                     note=note
                 )
                 log.user_shifts.add(*asker_shifts)
