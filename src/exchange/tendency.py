@@ -226,7 +226,7 @@ def keep_legal_donors(donor_shifts, tendency, asker_shifts):
     """
     value = True
     if tendency:
-        ix = 1
+        ix = 0
         hour = horary(True, donor_shifts[ix].date, donor_shifts[ix].owner)
         asker_shift = asker_shifts.get(date=donor_shifts[ix].date)
         if asker_shift[1]:
