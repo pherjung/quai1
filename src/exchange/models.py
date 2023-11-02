@@ -15,6 +15,7 @@ class Give_leave(models.Model):
 class Request_tendency_log(models.Model):
     user = models.ForeignKey(CustomUser,
                              on_delete=models.CASCADE)
+    user_shifts = models.ManyToManyField(Shift, related_name='user_shifts_log')
     start_date = models.DateField()
     end_date = models.DateField()
     # 0 is morning, 1 is night
@@ -54,6 +55,9 @@ class Request_tendency_possibility(models.Model):
 class Request_shift_log(models.Model):
     user = models.ForeignKey(CustomUser,
                              on_delete=models.CASCADE)
+    user_shift = models.ForeignKey(Shift,
+                                   related_name='requester_shift',
+                                   on_delete=models.CASCADE)
     date = models.DateField()
     start_hour1 = models.TimeField(null=True)
     start_hour2 = models.TimeField(null=True)
@@ -72,6 +76,9 @@ class Request_shift_log(models.Model):
 class Request_leave_log(models.Model):
     user = models.ForeignKey(CustomUser,
                              on_delete=models.CASCADE)
+    user_shift = models.ForeignKey(Shift,
+                                   related_name='requester_leave',
+                                   on_delete=models.CASCADE)
     date = models.DateField()
     note = models.TextField(null=True)
     active = models.BooleanField(default=True)
@@ -82,9 +89,6 @@ class Request_leave_log(models.Model):
 
 
 class Request_leave(models.Model):
-    user_shift = models.ForeignKey(Shift,
-                                   related_name='requester_leave',
-                                   on_delete=models.CASCADE)
     giver_shift = models.ForeignKey(Shift,
                                     related_name='giver_leave',
                                     on_delete=models.CASCADE)
@@ -102,9 +106,6 @@ class Request_leave(models.Model):
 
 
 class Request_shift(models.Model):
-    user_shift = models.ForeignKey(Shift,
-                                   related_name='requester_shift',
-                                   on_delete=models.CASCADE)
     giver_shift = models.ForeignKey(Shift,
                                     related_name='request_shift',
                                     on_delete=models.CASCADE)

@@ -42,21 +42,21 @@ def monthly_calendar(request):
     ).values_list('id')
     # User can help or has an accepted swap offer
     work = wish.Request_shift.objects.filter(
-        Q(user_shift__owner=request.user) | Q(giver_shift__owner=request.user),
+        Q(request__user=request.user) | Q(giver_shift__owner=request.user),
         request__date__range=[month_days[0][0],
                               month_days[-1][-1]],
     ).values_list('accepted', 'confirmed',
                   'giver_shift__start_hour',
                   'giver_shift__end_hour',
-                  'user_shift__start_hour',
-                  'user_shift__end_hour')
+                  'request__user_shift__start_hour',
+                  'request__user_shift__end_hour')
     leaves = wish.Request_leave.objects.filter(
-        Q(user_shift__owner=request.user) | Q(giver_shift__owner=request.user),
+        Q(request__user=request.user) | Q(giver_shift__owner=request.user),
         request__date__range=[month_days[0][0],
                               month_days[-1][-1]],
-    ).values_list('validated', 'user_shift__shift_name')
+    ).values_list('validated', 'request__user_shift__shift_name')
     tendencies = wish.Request_tendency.objects.filter(
-        Q(user_shifts__owner=request.user) | Q(giver_shifts__owner=request.user),
+        Q(request__user=request.user) | Q(donor=request.user),
         start_date__range=[month_days[0][0], month_days[-1][-1]])
     for week in month_days:
         week_events = []
@@ -159,12 +159,12 @@ def monthly_calendar(request):
                     # Accepted swap offer - tendency
                     ok_tendency_asker = tendencies.filter(
                         request__start_date=day,
-                        user_shifts__owner=request.user,
+                        request__user=request.user,
                         accepted=True
                     ).distinct()
                     ok_tendency_giver = tendencies.filter(
                         start_date=day,
-                        giver_shifts__owner=request.user,
+                        donor=request.user,
                         accepted=True).distinct().values_list('confirmed')
                     if ok_tendency_asker or ok_tendency_giver:
                         accepted = 'fa-envelope'

@@ -40,8 +40,10 @@ def modify_shift(request):
             note = form.cleaned_data['note']
             if form.cleaned_data['request_leave'] == 'request_leave':
                 wishes = Request_leave_log.objects.create(
-                    user=request.user, date=form_date,
-                    note=note, active=True
+                    user=request.user,
+                    date=form_date,
+                    user_shift=user_shift,
+                    note=note,
                 )
                 write_legal_leaves(request.user, wishes, user_shift)
             elif form.cleaned_data['request_leave'] == 'schedule':
@@ -58,6 +60,7 @@ def modify_shift(request):
                           ).distinct()
                 log = Request_shift_log.objects.create(
                     user=request.user,
+                    user_shift=user_shift,
                     date=form_date,
                     start_hour1=form.cleaned_data['start_hour_1'],
                     start_hour2=form.cleaned_data['start_hour_2'],
@@ -88,6 +91,7 @@ def modify_shift(request):
                     tendency=form.cleaned_data['tendency'],
                     note=note
                 )
+                log.user_shifts.add(*asker_shifts)
                 # Keep only legal possibilities and save them
                 donors = filter_users(shifts.order_by().distinct('id'))
                 donations = []

@@ -148,7 +148,6 @@ def update_shifts(user, request_shift_logs):
         write_legal_shifts(user_shift, new_shifts, log.note, log)
         for shift in new_shifts:
             Request_shift.objects.get_or_create(
-                user_shift=user_shift,
                 giver_shift=shift,
                 note=log.note,
                 request=log
@@ -228,7 +227,7 @@ def update_tendency(user, request_tendency_logs):
     construct_possibilities = False
     logs = request_tendency_logs.values('id')
     donations = Request_tendency.objects.filter(
-        user_shifts__owner=user.id,
+        request__user=user.id,
         request__id__in=logs,
     ).distinct()
     # Remove useless donations
@@ -316,7 +315,7 @@ def apply(user):
     """
     today = datetime.now()
     shifts_log = Request_shift_log.objects.filter(
-        user__id=user.id,
+        user=user.id,
         # date__gt=today,
         active=True,
     )

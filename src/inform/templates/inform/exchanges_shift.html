@@ -5,16 +5,16 @@
     <tr id="info" class="info">
       <td>
         <strong>{% translate 'Tour' %}</strong>
-        </br>{{ shift.user_shift.shift_name }} - {{ shift.user_shift.depot }}
+        </br>{{ shift.request.user_shift.shift_name }} - {{ shift.request.user_shift.depot }}
       </td>
       <td>
         <strong>{% translate 'Horaire' %}</strong>
-        <p>{{ shift.user_shift.start_hour|time:"H:i" }}</p>
-        <p>{{ shift.user_shift.end_hour|time:"H:i" }}</p>
+        <p>{{ shift.request.user_shift.start_hour|time:"H:i" }}</p>
+        <p>{{ shift.request.user_shift.end_hour|time:"H:i" }}</p>
       </td>
       <td>
         <strong>{% translate 'Remarque' %}</strong>
-        {{ shift.note|default_if_none:'' }}
+        {{ shift.request.note|default_if_none:'' }}
       </td>
       {% with know=skills|get_item:shift.request.id %}
         {% include 'inform/skills.html' %}
@@ -22,8 +22,8 @@
       <td colspan='3'>
         <form id="shift" action="exchanges/accept/" method="post">
           {% csrf_token %}
-          {{ request_shifts_forms|get_item:shift.user_shift }}
-          <input value="{{ shift.user_shift.id }}" name="id" type="hidden">
+          {{ request_shifts_forms|get_item:shift.request.user_shift }}
+          <input value="{{ shift.request.user_shift.id }}" name="id" type="hidden">
           <button value="Accept" name="status" type="submit">{% translate 'Accepter' %}</button>
           <button value="Decline" name="status" type="submit">{% translate 'Décliner' %}</button>
         </form>

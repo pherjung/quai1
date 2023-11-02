@@ -5,23 +5,23 @@
     <tr id="info" class="info">
       <td>
         <strong>{% translate 'Tour' %}</strong>
-        </br>{{ data.user_shift.shift_name }} - {{ data.user_shift.depot }}
+        </br>{{ data.request.user_shift.shift_name }} - {{ data.request.user_shift.depot }}
       </td>
       <td>
         <strong>{% translate 'Horaire' %}</strong>
-        <p>{{ data.user_shift.start_hour|time:"H:i" }}</p>
-        <p>{{ data.user_shift.end_hour|time:"H:i" }}</p>
+        <p>{{ data.request.user_shift.start_hour|time:"H:i" }}</p>
+        <p>{{ data.request.user_shift.end_hour|time:"H:i" }}</p>
       </td>
       <td>
         <strong>{% translate 'Remarque' %}</strong>
-        {{ data.note|default_if_none:'' }}
+        {{ data.request.note|default_if_none:'' }}
       </td>
       <td colspan='3'>
         <strong>{% translate 'Congés en échange' %}</strong>
         <form id="leave" action="exchanges/accept/" method="post">
           {% csrf_token %}
-          {{ given_leaves|get_item:data.user_shift.id }}
-          <input value="{{ data.user_shift.id }}" name="id" type="hidden">
+          {{ given_leaves|get_item:data.request.user_shift.id }}
+          <input value="{{ data.request.user_shift.id }}" name="id" type="hidden">
           <button value="Accept" name="status" type="submit">{% translate 'Accepter' %}</button>
           <button value="Decline" name="status" type="submit">{% translate 'Décliner' %}</button>
         </form>

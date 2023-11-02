@@ -65,7 +65,6 @@ def write_legal_leaves(user, log_id, user_shift):
         # Check if available leave is not already a gift
         gift = bool(available_leaves.filter(id__in=gifts))
         Request_leave.objects.get_or_create(  # Here create again
-            user_shift=user_shift,
             giver_shift=give_it,
             note=log_id.note,
             validated=False,
@@ -179,7 +178,6 @@ def write_legal_shifts(user_shift, shifts, note, log):
     givers_shifts = shifts.exclude(id__in=to_remove)
     for shift in givers_shifts:
         Request_shift.objects.create(
-            user_shift=user_shift,
             giver_shift=shift,
             note=note,
             request=log,
