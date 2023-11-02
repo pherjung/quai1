@@ -60,10 +60,8 @@ def write_legal_leaves(user, log_id, user_shift):
                                  giver_shift__owner__username__in=to_remove).delete()
     available_leaves = available_leaves.exclude(owner__username__in=to_remove)
     # Save shifts
-    gift = False
     for give_it in available_leaves:
         # Check if available leave is not already a gift
-        gift = bool(available_leaves.filter(id__in=gifts))
         Request_leave.objects.get_or_create(  # Here create again
             giver_shift=give_it,
             note=log_id.note,

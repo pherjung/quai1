@@ -12,8 +12,8 @@ from exchange.models import Request_leave, Request_leave_log, Give_leave, Reques
 from exchange.update_shift import exclude_illegal
 from calendrier.models import Shift
 from skills.views import compare
-from .forms import AcceptDeclineDateForm, AcceptDeclineForm, DeleteForm, ValidateForm, ValidateLeaveForm
 import inform.possibility as poss
+from .forms import AcceptDeclineDateForm, AcceptDeclineForm, DeleteForm, ValidateForm, ValidateLeaveForm
 
 
 @register.filter
@@ -466,9 +466,7 @@ def to_accept_tendency(request):
     mails = {}
     for switch in possibilities.filter(legal=True):
         date_range = f'{switch.request.start_date} - {switch.request.end_date}'
-        tendency_forms[switch.id] = ValidateForm(
-            request_leave=date_range,
-            exchange=switch.id)
+        tendency_forms[switch.id] = ValidateForm(request_leave=date_range, exchange=switch.id)
         query = switch.given_shifts.order_by()
         values_raw = list(query.values_list('date', 'owner__first_name', 'owner__last_name'))
         values = json.dumps(

@@ -106,6 +106,7 @@ class ValidateLeaveForm(forms.Form):
             depot = a.depot.name if a.depot else '-'
             data = f"{a.date}, {depot}, {a.shift_name}"
             self.choices.append((a.date, data))
+
         if not self.choices:
             self.choices.append(('no date', 'Veuillez contacter votre collègue'))
 

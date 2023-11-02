@@ -244,7 +244,6 @@ def update_tendency(user, request_tendency_logs):
         horary_donor = check_horary(donate.giver_shifts.all(), tendency)
         # Maybe replace with not all(horary_donor, still_serie, donor_legal) ?
         if not horary_donor or not still_serie or not donor_legal:
-            # Request_tendency.objects.filter(id=donate.id).delete()
             donate.delete()
             construct_possibilities = True
 
