@@ -163,6 +163,25 @@ def exclude_illegal(user, shifts):
     return shifts.filter(id__in=remove)
 
 
+def exclude_illegal_shift(asker_shift, donor_shifts):
+    """
+    Exclude shifts that are illegal for donor
+    :option asker_shift: Shift askers want to give
+    :type asker_shift: Shift object
+    :option donor_shifts: All shifts that asker could switch with
+    :type donor_shifts: QuerySet with Shift object
+    """
+    remove = set()
+    for donation in donor_shifts:
+        time_range = start_end_hour(donation.date, donation.owner)
+        if asker_shift.start_hour and asker_shift.start_hour < time_range['start_hour']:
+            remove.add(donation.id)
+        if asker_shift.end_hour and asker_shift.end_hour > time_range['end_hour']:
+            remove.add(asker_shift.id)
+
+    return donor_shifts.filter(id__in=remove)
+
+
 def write_legal_shifts(user_shift, shifts, note, log):
     """
     Write legal shifts. Remove illegal swap offer if exists
@@ -171,7 +190,7 @@ def write_legal_shifts(user_shift, shifts, note, log):
     note->str
     log->Request_shift_log object
     """
-    to_remove = exclude_illegal(user_shift.owner, shifts)
+    to_remove = exclude_illegal_shift(user_shift, shifts)
     Request_shift.objects.filter(giver_shift_id__in=to_remove).delete()
     givers_shifts = shifts.exclude(id__in=to_remove)
     for shift in givers_shifts:

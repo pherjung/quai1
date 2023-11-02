@@ -146,12 +146,6 @@ def update_shifts(user, request_shift_logs):
         # Submit new shifts as exchange
         new_shifts = all_shifts(log.date, query, excluded, user)
         write_legal_shifts(user_shift, new_shifts, log.note, log)
-        for shift in new_shifts:
-            Request_shift.objects.get_or_create(
-                giver_shift=shift,
-                note=log.note,
-                request=log
-            )
 
 
 def update_leave(user, request_leave_logs):
