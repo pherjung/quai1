@@ -25,6 +25,7 @@ urlpatterns = [
     path('', LoginView.as_view(), name='home'),
     path('calendar/jsi18n/', JavaScriptCatalog.as_view(), name='javascript-catalog'),
     path('wishes/', quai1.public_wishes, name='public_wishes'),
+    path('info/', quai1.info, name='info'),
     path('admin/', admin.site.urls),
     path('accounts/', include('login.urls')),
     path('accounts/', include('django.contrib.auth.urls')),
@@ -32,6 +33,5 @@ urlpatterns = [
     path('calendar/', include('exchange.urls')),
     path('calendar/', include('inform.urls')),
     path('calendar/calendar', views.values, name='value'),
-    path('info/', quai1.info, name='info'),
     path('update/', cal.save_calendar, name='update'),
 ]
