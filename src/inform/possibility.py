@@ -18,7 +18,7 @@ def return_accepted_df(start, end, accepted_requests):
     multi_index = pd.MultiIndex.from_arrays([numbers, users], names=('index', 'donors'))
     df = pd.DataFrame(columns=date_range, index=multi_index)
     # users_more_days should be constructed outside this function
-    users_more_days = {}
+    users_more_days = {key: [] for key in users.distinct()}
     for pos, acc in enumerate(accepted_requests):
         user_date_range = pd.date_range(acc.start_date, acc.end_date)
         values_raw = df.columns.isin(user_date_range)
@@ -53,11 +53,14 @@ def remove_illegal_first_last(wished_tendency, users_more_days, all_possibilitie
     # Exclude where users don't give their first/last shift
     illegal_ids = []
     for user in users_more_days.keys():
-        immuable_day = users_more_days[user][start]
-        # Find each line where user is present
-        user_found = all_possibilities[all_possibilities.isin([user]).any(axis=1)]
-        # Isolate each lines where immuable_day is not owner by the user
-        illegal_ids.extend(user_found.loc[user_found[immuable_day].ne(user)].index.to_list())
+        for dates in users_more_days[user]:
+            immuable_day = dates[start]
+            date_range = pd.date_range(dates[0], dates[-1])
+            # Find each line where user is present
+            user_found = all_possibilities.loc[:, date_range]
+            user_fnd = user_found[user_found.isin([user]).any(axis=1)]
+            # Isolate each lines where immuable_day is not owner by the user
+            illegal_ids.extend(user_fnd.loc[user_fnd[immuable_day].ne(user)].index.to_list())
 
     return illegal_ids
 
@@ -71,15 +74,24 @@ def remove_illegal_not_following(illegal_ids, users_more_days, all_possibilities
     for line in legal_possibilities.index:
         user_found = legal_possibilities.loc[line].unique().tolist()
         for user in user_found:
+            # In case an user gives only 1 day, he will not appear in the dict
+            if not users_more_days.get(user):
+                continue
+
             dates = users_more_days[user]
-            date_range = pd.date_range(dates[0], dates[-1])
-            user_occurr = legal_possibilities.loc[line][date_range].isin([user])
-            line_keep_true = user_occurr[user_occurr.isin([True])]
-            st = line_keep_true.index[0]
-            end = line_keep_true.index[-1]
-            incremented = date_range_serie.loc[st:end].index
-            if not len(line_keep_true.index) == len(incremented):
-                illegal_ids.append(line)
+            for user_range in dates:
+                date_range = pd.date_range(user_range[0], user_range[-1])
+                user_occurr = legal_possibilities.loc[line][date_range].isin([user])
+                line_keep_true = user_occurr[user_occurr.isin([True])]
+                # If empty, means user doesn't appear at all
+                if not line_keep_true.any():
+                    continue
+
+                st = line_keep_true.index[0]
+                end = line_keep_true.index[-1]
+                incremented = date_range_serie.loc[st:end].index
+                if not len(line_keep_true.index) == len(incremented):
+                    illegal_ids.append(line)
 
     return illegal_ids
 

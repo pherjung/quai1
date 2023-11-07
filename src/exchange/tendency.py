@@ -113,24 +113,37 @@ def check_depot(shifts):
                     Q(owner__depot__in=user_depot) &
                     Q(shift_name__in=['200', '201'])
                 )
-
-        case _:
-            query_depot = (
-                Q(date__range=[start, end]) &
-                Q(owner__depot=dates_depots[0][1]) &
-                Q(start_hour__isnull=False)
-            )
-            for value in dates_depots[1:]:
                 query_depot |= (
-                    Q(date=value[0]) &
-                    Q(owner__depot=value[1]) &
+                    Q(date__range=[start, end]) &
+                    Q(owner__depot__in=user_depot) &
                     Q(start_hour__isnull=False)
                 )
-                query_depot |= (
-                    Q(date=value[0]) &
-                    Q(owner__depot__in=user_depot) &
-                    Q(shift_name__in=['200', '201'])
-                )
+
+        case _:
+            query_depot = Q()
+            for value in dates_depots:
+                if value[1]:
+                    query_depot |= (
+                        Q(date=value[0]) &
+                        Q(owner__depot=value[1]) &
+                        Q(start_hour__isnull=False)
+                    )
+                    query_depot |= (
+                        Q(date=value[0]) &
+                        Q(owner__depot=value[1]) &
+                        Q(shift_name__in=['200', '201'])
+                    )
+                else:
+                    query_depot |= (
+                        Q(date=value[0]) &
+                        Q(owner__depot__in=user_depot) &
+                        Q(start_hour__isnull=False)
+                    )
+                    query_depot |= (
+                        Q(date=value[0]) &
+                        Q(owner__depot__in=user_depot) &
+                        Q(shift_name__in=['200', '201'])
+                    )
 
     return query_depot
 
@@ -154,7 +167,7 @@ def exclude(date1, date2, tendency):
         illegal_hours = Q(date=date_range[0]) & Q(start_hour__lt=to_replace)
         for date in date_range[1:]:
             to_replace = date.replace(hour=8)
-            illegal_hours |= Q(date=date_range[0]) & Q(start_hour__lt=to_replace)
+            illegal_hours |= Q(date=date) & Q(start_hour__lt=to_replace)
 
     else:
         # Search morning shift
@@ -226,17 +239,19 @@ def keep_legal_donors(donor_shifts, tendency, asker_shifts):
     """
     value = True
     if tendency:
-        ix = 0
-        hour = horary(True, donor_shifts[ix].date, donor_shifts[ix].owner)
-        asker_shift = asker_shifts.get(date=donor_shifts[ix].date)
-        if asker_shift[1]:
-            value = hour >= asker_shift[1]
-    else:
+        # Check end hour of donor's last day
         ix = -1
         hour = horary(False, donor_shifts[ix].date, donor_shifts[ix].owner)
         asker_shift = asker_shifts.get(date=donor_shifts[ix].date)
         if asker_shift[2]:
-            value = asker_shift[2] <= hour
+            value = hour >= asker_shift[2]
+    else:
+        # Check start hour of donor's first day
+        ix = 1
+        hour = horary(True, donor_shifts[0].date, donor_shifts[0].owner)
+        asker_shift = asker_shifts.get(date=donor_shifts[0].date)
+        if asker_shift[1]:
+            value =  hour <= asker_shift[1]
 
     possiblities = []
     if not value:
@@ -247,19 +262,19 @@ def keep_legal_donors(donor_shifts, tendency, asker_shifts):
         donor_shift = donor_shifts[ix*idx]
         asker_var = asker_shifts.get(date=donor_shift.date)
         if tendency:
-            legal_hour = horary(False, donor_shift.date, donor_shift.owner)
-            if asker_var[2]:
-                legal = legal_hour >= asker_var[2]
-        else:
             legal_hour = horary(True, donor_shift.date, donor_shift.owner)
             if asker_var[1]:
                 legal = legal_hour <= asker_var[1]
+        else:
+            legal_hour = horary(False, donor_shift.date, donor_shift.owner)
+            if asker_var[2]:
+                legal = legal_hour >= asker_var[2]
 
 
         if legal and tendency:
-            possiblities.append([donor_shifts[ix].date, donor_shift.date, donor_shift.owner])
-        elif legal and not tendency:
             possiblities.append([donor_shift.date, donor_shifts[ix].date, donor_shift.owner])
+        elif legal and not tendency:
+            possiblities.append([donor_shifts[0].date, donor_shift.date, donor_shift.owner])
 
     return possiblities
 
