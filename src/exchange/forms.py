@@ -5,7 +5,8 @@ from django.core.exceptions import ValidationError
 
 class LeaveForms(forms.Form):
     # forms related to leave
-    public = forms.BooleanField(label="Rendre le souhait publique")
+    public = forms.BooleanField(label="Rendre le souhait publique",
+                                required=False)
     OPTIONS = [
         ('give_leave', _('Mettre le congé en concours')),
     ]
