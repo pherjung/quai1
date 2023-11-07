@@ -59,7 +59,20 @@ class DeleteForm(forms.Form):
                             widget=forms.HiddenInput())
 
 
-class AcceptDeclineForm(forms.Form):
+class AcceptDeclineShiftForm(forms.Form):
+    def __init__(self, *args, **kwargs):
+        self.shift_id = kwargs.pop('shift_id')
+        self.kind_id = kwargs.pop('kind_id')
+        super().__init__(*args, **kwargs)
+        self.fields['shift'].initial = self.shift_id
+        self.fields['kind'].initial = self.kind_id
+
+    shift = forms.CharField(label="",
+                            widget=forms.HiddenInput())
+    kind = forms.CharField(label="", widget=forms.HiddenInput())
+
+
+class AcceptDeclineTendencyForm(forms.Form):
     def __init__(self, *args, **kwargs):
         self.shift_id = kwargs.pop('shift_id')
         self.kind_id = kwargs.pop('kind_id')

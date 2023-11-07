@@ -13,7 +13,7 @@ from exchange.update_shift import exclude_illegal
 from calendrier.models import Shift
 from skills.views import compare
 import inform.possibility as poss
-from .forms import AcceptDeclineDateForm, AcceptDeclineForm, DeleteForm, ValidateForm, ValidateLeaveForm
+from .forms import AcceptDeclineDateForm, AcceptDeclineShiftForm, AcceptDeclineTendencyForm, DeleteForm, ValidateForm, ValidateLeaveForm
 
 
 @register.filter
@@ -192,7 +192,7 @@ def recover_ungiven_shifts(request):
     skills = {}
     shifts_forms = {}
     for item2 in req:
-        shifts_forms[item2.request.user_shift] = AcceptDeclineForm(
+        shifts_forms[item2.request.user_shift] = AcceptDeclineShiftForm(
             shift_id=item2.request.user_shift.shift_name,
             kind_id='shift').as_p()
         skills[item2.id] = compare(item2.giver_shift.owner, item2.request.user)
@@ -215,7 +215,7 @@ def recover_ungiven_tendencies(request):
     tendencies_forms = {}
     skills = {}
     for item in req:
-        tendencies_forms[item.id] = AcceptDeclineForm(
+        tendencies_forms[item.id] = AcceptDeclineTendencyForm(
             shift_id=item.id,
             kind_id='tendency').as_p()
         giver = item.giver_shifts.first().owner
@@ -241,9 +241,12 @@ def accept(request):
         if 'accept_decline_date' in request.POST:
             dates = request.POST['accept_decline_date']
             form = AcceptDeclineDateForm(request.POST, dates=[(dates, dates)])
+        elif 'flexibility' in request.POST:
+            dates = None
+            form = AcceptDeclineTendencyForm(request.POST, shift_id=shift, kind_id=kind)
         else:
             dates = None
-            form = AcceptDeclineForm(request.POST, shift_id=shift, kind_id=kind)
+            form = AcceptDeclineShiftForm(request.POST, shift_id=shift, kind_id=kind)
 
         if form.is_valid():
             match kind:
@@ -309,8 +312,10 @@ def accept(request):
     else:
         if 'accept_decline_date' in request.POST:
             AcceptDeclineDateForm()
+        elif 'flexibility' in request.POST:
+            AcceptDeclineTendencyForm()
         else:
-            AcceptDeclineForm()
+            AcceptDeclineShiftForm()
 
     return HttpResponseRedirect(reverse('calendar'))
 
