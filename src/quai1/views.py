@@ -1,14 +1,14 @@
 from datetime import datetime
 
 from django.shortcuts import render
-from django.utils.translation import get_language_from_request
+from django.utils.translation import get_language
 from django.db.models import Q
 from exchange.models import Request_leave_log, Request_shift_log, Request_tendency_log, Give_leave
 from .forms import PublicWishes
 
 
 def info(request):
-    file = f'quai1/info_{get_language_from_request(request)}.html'
+    file = f'quai1/info_{get_language()}.html'
     return render(request, file)
 
 

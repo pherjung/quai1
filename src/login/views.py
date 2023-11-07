@@ -6,7 +6,7 @@ from django.urls import reverse, reverse_lazy
 from django.http import HttpResponseRedirect, FileResponse
 from django.contrib.auth import login
 from django.shortcuts import render, redirect
-from django.utils.translation import get_language_from_request
+from django.utils.translation import get_language
 from .forms import User, CustomUserCreationForm, CustomUserChangeForm
 from skills.forms import SkillForm
 from exchange import models
@@ -30,7 +30,7 @@ def SignUpView(request):
 
 
 def url_file(request):
-    file_lang = f'url_sopre_{get_language_from_request(request)}.pdf'
+    file_lang = f'url_sopre_{get_language}.pdf'
     file = os.path.join('login', 'static', 'login', file_lang)
     return FileResponse(open(file, 'rb'))
 
