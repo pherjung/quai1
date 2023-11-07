@@ -90,13 +90,13 @@ def check_depot(shifts):
     # owner_depot doesn't contain all depot
     user_depot = shifts.first().owner.depot.all()
     dates_depots = shifts.values_list('date', 'depot')
+    depot = dates_depots.first()[1]
     start = dates_depots.first()[0]
     end = dates_depots.last()[0]
     match len(dates_depots.order_by().distinct('depot')):
         case 1:
             # Case the default depot is None, use user's depot as default value
-            if dates_depots.first()[1]:
-                depot = dates_depots.first()[1]
+            if depot:
                 query_depot = (
                     Q(date__range=[start, end]) &
                     Q(owner__depot=depot) &

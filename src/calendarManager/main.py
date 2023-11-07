@@ -243,7 +243,8 @@ def update_tendency(user, request_tendency_logs):
 
     for log in request_tendency_logs:
         # Check that the user still has a continuous serie
-        asker_shifts = Shift.objects.filter(owner=user.id, date__range=[log.start_date, log.end_date])
+        asker_shifts = Shift.objects.filter(owner=user.id,
+                                            date__range=[log.start_date, log.end_date])
         is_serie = check_serie(asker_shifts)
         # Check that the user still needs help
         horary_asker = check_horary(asker_shifts, log.tendency)
@@ -324,7 +325,7 @@ def apply(user):
         # start_date__gt=today,
         active=True,
     )
-    if tendency_logs:
+    if tendency_logs.exists():
         update_tendency(user, tendency_logs)
 
 

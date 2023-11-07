@@ -345,7 +345,7 @@ def to_accept_leave(request):
                                  dates=legal_donor_wished_dates)
         leave_forms[leave.id] = form.as_p()
         skills[leave.id] = compare(leave.request.user, leave.giver_shift.owner)
-        dates[leave.id] = True if legal_donor_wished_dates.exists() else False
+        dates[leave.id] = legal_donor_wished_dates.exists()
 
     context = {'accepted_leaves': accepted_leaves,
                'leave_forms': leave_forms,
@@ -382,9 +382,9 @@ def confirm_leave(request):
                 id=leave_log_id
             ).update(validated=True, given_shift=shift)
             Request_leave.objects.filter(
-                Q(request__user=request.user)
-                | Q(giver_shift__owner=request_leave.giver_shift.owner),
                 request__date=request_leave.user_shift.date,
+                Q(request__user=request.user) |
+                Q(giver_shift__owner=request_leave.giver_shift.owner),
             ).exclude(id=leave_log_id).delete()
             Request_leave_log.objects.filter(
                 user=request.user,
@@ -442,7 +442,7 @@ def confirm_shift(request):
                 giver_shift=form.cleaned_data['exchange'],
             ).delete()
             Request_shift_log.objects.filter(
-                id=request_shift[0]['request'],
+                id=request_shift.first()['request'],
             ).update(active=False)
     return HttpResponseRedirect(reverse('calendar'))
 
@@ -508,10 +508,8 @@ def confirm_tendency(request):
             request_tendency = Request_tendency.objects.filter(
                 request=request_log,
                 request__user=request.user)
-            users = choosen.first().given_shifts.all().order_by().distinct('owner').values_list('owner', flat=True)
-            request_tendency.filter(
-                giver_shifts__owner__in=users
-            ).update(confirmed=True)
+            users = choosen.first().given_shifts.all().order_by().distinct('owner').values_list('owner')
+            request_tendency.filter(giver_shifts__owner__in=users).update(confirmed=True)
             Request_tendency_log.objects.filter(id=request_log).update(active=False)
 
     return HttpResponseRedirect(reverse('calendar'))
@@ -574,8 +572,8 @@ def summary_received(request):
         owner = accepted_leaves.first()[5]
     else:
         owner = None
-    return_shift = Shift.objects.filter(date=date,
-                                        owner=owner)
+
+    return_shift = Shift.objects.filter(date=date, owner=owner)
     # Given shifts
     accepted_shifts = Request_shift.objects.filter(
         request__user=request.user,

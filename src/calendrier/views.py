@@ -22,18 +22,15 @@ def monthly_calendar(request):
     # User gift his leave
     gifted_leaves = wish.Give_leave.objects.filter(
         Q(shift__owner=request.user) | Q(who=request.user),
-        shift__date__range=[month_days[0][0],
-                            month_days[-1][-1]])
+        shift__date__range=[month_days[0][0], month_days[-1][-1]])
     # User ask for help
     asked_leaves = wish.Request_leave_log.objects.filter(
         user=request.user,
-        date__range=[month_days[0][0],
-                     month_days[-1][-1]],
+        date__range=[month_days[0][0], month_days[-1][-1]],
         active=True).values_list('id')
     asked_shifts = wish.Request_shift_log.objects.filter(
         user=request.user,
-        date__range=[month_days[0][0],
-                     month_days[-1][-1]],
+        date__range=[month_days[0][0], month_days[-1][-1]],
         active=True).values_list('id')
     asked_tendencies = wish.Request_tendency_log.objects.filter(
         user=request.user,
@@ -43,8 +40,7 @@ def monthly_calendar(request):
     # User can help or has an accepted swap offer
     work = wish.Request_shift.objects.filter(
         Q(request__user=request.user) | Q(giver_shift__owner=request.user),
-        request__date__range=[month_days[0][0],
-                              month_days[-1][-1]],
+        request__date__range=[month_days[0][0], month_days[-1][-1]],
     ).values_list('accepted', 'confirmed',
                   'giver_shift__start_hour',
                   'giver_shift__end_hour',
@@ -52,8 +48,7 @@ def monthly_calendar(request):
                   'request__user_shift__end_hour')
     leaves = wish.Request_leave.objects.filter(
         Q(request__user=request.user) | Q(giver_shift__owner=request.user),
-        request__date__range=[month_days[0][0],
-                              month_days[-1][-1]],
+        request__date__range=[month_days[0][0], month_days[-1][-1]],
     ).values_list('validated', 'request__user_shift__shift_name')
     tendencies = wish.Request_tendency.objects.filter(
         Q(request__user=request.user) | Q(donor=request.user),
@@ -74,21 +69,21 @@ def monthly_calendar(request):
                     given_gift = gifted_leaves.filter(shift__owner=request.user,
                                                       shift__date=day,
                                                       given=True)
-                    if gifted:
+                    if gifted.exists():
                         top_div = 'gift'
 
                     # User receive a gifted leave
                     return_leave = gifted_leaves.filter(who=request.user,
                                                         shift__date=day,
                                                         given=True)
-                    if given_gift or return_leave:
+                    if given_gift.exists() or return_leave.exists():
                         accepted = 'fa-arrow-right-arrow-left'
 
-                    if given_gift:
+                    if given_gift.exists():
                         top_div = 'received'
                         validated_gift = leaves.get(given_shift__id=given_gift.first().shift.id)[0]
 
-                    if return_leave:
+                    if return_leave.exists():
                         top_div = 'give'
                         validated_gift = leaves.get(given_shift__id=return_leave.first().shift.id)[0]
 
@@ -96,7 +91,7 @@ def monthly_calendar(request):
                     div_leave = asked_leaves.filter(date=day)
                     div_shift = asked_shifts.filter(date=day)
                     div_tendency = asked_tendencies.filter(start_date=day)
-                    if div_leave or div_shift or div_tendency:
+                    if div_leave.exists() or div_shift.exists() or div_tendency.exists():
                         top_div = 'wish'
                     # User can help
                     swap_shift = work.filter(request__date=day,
@@ -124,19 +119,19 @@ def monthly_calendar(request):
                                                  giver_shift__owner=request.user,
                                                  accepted=True).values_list('confirmed')
                     # Mandatory because filter is used instead of get
-                    if ok_shift_asker or ok_shift_giver:
+                    if ok_shift_asker.exists() or ok_shift_giver.exists():
                         accepted = 'fa-envelope'
                         validated_shift = work.filter(request__date=day,
                                                       confirmed=True)
                         # Check if swap is applied
-                        if validated_shift:
+                        if validated_shift.exists():
                             top_div = 'give' if ok_shift_giver else 'received'
                             accepted = 'fa-arrow-right-arrow-left'
                             hours = work.filter(request__date=day,
                                                 confirmed=True)
-                            if hours:
+                            if hours.exists():
                                 # Set a boolean value if hour are the same
-                                swaped_shift = hours[0][2:4] == hours[0][4:]
+                                swaped_shift = hours.first()[2:4] == hours.first()[4:]
 
                     # Accepted swap offer - leave
                     ok_leave_asker = leaves.filter(request__date=day,
@@ -146,14 +141,14 @@ def monthly_calendar(request):
                                                    giver_shift__owner=request.user,
                                                    accepted=True)
                     # Mandatory because filter is used instead of get
-                    if ok_leave_asker or ok_leave_giver:
+                    if ok_leave_asker.exists() or ok_leave_giver.exists():
                         accepted = 'fa-envelope'
                         validated_leave = leaves.filter(request__date=day,
                                                         validated=True)
                         # Check if swap is applied
-                        if validated_leave:
+                        if validated_leave.exists():
                             accepted = 'fa-arrow-right-arrow-left'
-                            swaped_leave = validated_leave[0][1] in LEAVES
+                            swaped_leave = validated_leave.first()[1] in LEAVES
                             top_div = 'give' if ok_leave_giver else 'received'
 
                     # Accepted swap offer - tendency
@@ -166,40 +161,40 @@ def monthly_calendar(request):
                         start_date=day,
                         donor=request.user,
                         accepted=True).distinct().values_list('confirmed')
-                    if ok_tendency_asker or ok_tendency_giver:
+                    if ok_tendency_asker.exists() or ok_tendency_giver.exists():
                         accepted = 'fa-envelope'
                         validated_tendency = tendencies.filter(
                             start_date=day,
                             confirmed=True).distinct()
-                        asker = request.user == tendencies[0].user_shifts.all()[0].owner
+                        asker = request.user == tendencies.first().user_shifts.all().first().owner
                         # Check if tendency is applied
                         if validated_tendency:
                             accepted = 'fa-arrow-right-arrow-left'
                             top_div = 'received' if asker else 'give'
                             # Find out who asked for help
                             if asker:
-                                swap1 = tendencies[0].giver_shifts.all()[0].start_hour
-                                swap2 = tendencies[0].user_shifts.all()[0].start_hour
+                                swap1 = tendencies.first().giver_shifts.all().first().start_hour
+                                swap2 = tendencies.first().user_shifts.all().first().start_hour
                             else:
-                                swap1 = tendencies[0].user_shifts.all()[0].start_hour
-                                swap2 = tendencies[0].giver_shifts.all()[0].start_hour
+                                swap1 = tendencies.first().user_shifts.all().first().start_hour
+                                swap2 = tendencies.first().giver_shifts.all().first().start_hour
 
                             swaped_tendency = shift['start_hour'] == swap1
 
                     validated = validated_shift or validated_leave or validated_tendency or validated_gift
                     swaped = 'green' if swaped_shift or swaped_leave or swaped_tendency else 'red'
                     if len(ok_shift_giver) > 0:
-                        if not ok_shift_giver[0][0]:
+                        if not ok_shift_giver.first()[0]:
                             top_div = 'helping'
                             accepted = 'fa-clock'
 
                     if len(ok_leave_giver) > 0:
-                        if not ok_leave_giver[0][0]:
+                        if not ok_leave_giver.first()[0]:
                             top_div = 'helping'
                             accepted = 'fa-clock'
 
                     if len(ok_tendency_giver) > 0:
-                        if not ok_tendency_giver[0][0]:
+                        if not ok_tendency_giver.first()[0]:
                             top_div = 'helping'
                             accepted = 'fa-clock'
                 else:

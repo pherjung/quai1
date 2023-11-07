@@ -52,13 +52,13 @@ def modify_shift(request):
                 query = search_shifts(request.user, form, form_date, True)
                 # Shift starting from range start_hour_1 +/- tolerance
                 shifts = Shift.objects.filter(
-                    Q(**query)
-                    | Q(date=form_date,
-                        shift_name__iregex=(r'^200'),
-                        owner__depot__in=query['depot__in'])
-                ).exclude(Q(owner=request.user)
-                          | Q(start_hour__lt=hour_range['start_hour'])
-                          | Q(end_hour__gt=hour_range['end_hour'])
+                    Q(**query) |
+                    Q(date=form_date,
+                      shift_name__iregex=(r'^200'),
+                      owner__depot__in=query['depot__in'])
+                ).exclude(Q(owner=request.user) |
+                          Q(start_hour__lt=hour_range['start_hour']) |
+                          Q(end_hour__gt=hour_range['end_hour'])
                           ).distinct()
                 log = Request_shift_log.objects.create(
                     user=request.user,
@@ -108,4 +108,3 @@ def modify_shift(request):
 
 
     return HttpResponseRedirect(reverse('calendar'))
-

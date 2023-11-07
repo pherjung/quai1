@@ -14,23 +14,23 @@ def return_accepted_df(start, end, accepted_requests):
     # date_range = pd.date_range(log.first().request.start_date, log.first().request.end_date)
     date_range = pd.date_range(start, end)
     numbers = [id for id in range(len(accepted_requests))]
-    # As owner comes from giver_shifts, I don't get each owner of each accepted_requests
-    # users = accepted_requests.values_list('giver_shifts__owner', flat=True)
-    users = [accepted_requests[i].giver_shifts.order_by().distinct().values_list('owner', flat=True) for i in numbers]
+    users = accepted_requests.values_list('donor', flat=True)
     multi_index = pd.MultiIndex.from_arrays([numbers, users], names=('index', 'donors'))
     df = pd.DataFrame(columns=date_range, index=multi_index)
     # users_more_days should be constructed outside this function
     users_more_days = {}
     for pos, acc in enumerate(accepted_requests):
-        donor = acc.giver_shifts.first().owner.id
         user_date_range = pd.date_range(acc.start_date, acc.end_date)
         values_raw = df.columns.isin(user_date_range)
         # Keep only users swaping more than 1 day
         if np.count_nonzero(values_raw == True) > 1:
-            users_more_days[donor] = user_date_range.to_list()
+            users_more_days[acc.donor.id].append(user_date_range.to_list())
 
-        values = list(map(lambda x: donor if x else False, values_raw))
+        values = list(map(lambda x: acc.donor.id if x else False, values_raw))
         df.iloc[pos] = values
+
+    # Remove all users giving only one day
+    users_more_days = {key: value for key, value in users_more_days.items() if value}
 
     return df, users_more_days
 
@@ -94,7 +94,7 @@ def save_all_possibilities(request_id, req, all_possibilities, illegal_ids):
     def new_possibilities(x, legality):
         poss = Request_tendency_possibility.objects.create(request=request_id, legal=legality)
         for a in x.index:
-            shift = req.filter(giver_shifts__owner=x[a], giver_shifts__date=a).first().giver_shifts.get(date=a)
+            shift = req.filter(donor=x[a], giver_shifts__date=a).first().giver_shifts.get(date=a)
             poss.given_shifts.add(shift)
         poss.save()
 
