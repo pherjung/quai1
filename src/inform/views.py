@@ -382,9 +382,9 @@ def confirm_leave(request):
                 id=leave_log_id
             ).update(validated=True, given_shift=shift)
             Request_leave.objects.filter(
-                request__date=request_leave.user_shift.date,
                 Q(request__user=request.user) |
                 Q(giver_shift__owner=request_leave.giver_shift.owner),
+                request__date=request_leave.request.user_shift.date,
             ).exclude(id=leave_log_id).delete()
             Request_leave_log.objects.filter(
                 user=request.user,

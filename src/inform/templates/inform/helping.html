@@ -5,25 +5,25 @@
     <tr id="info" class="info">
       <td>
         <strong>{% translate 'Tour' %}</strong>
-        <p>{{ accept.user_shift.shift_name }}<p>
+        <p>{{ accept.request.user_shift.shift_name }}<p>
       </td>
       <td>
         <strong>{% translate 'Date' %}</strong>
-        <p>{{ accept.user_shift.date|date:"l d.m.Y" }}</p>
+        <p>{{ accept.request.user_shift.date|date:"l d.m.Y" }}</p>
       </td>
       <td>
         <strong>{% translate 'Horaire' %}</strong>
-        {% if accept.user_shift.start_hour %}
-          <p>{{ accept.user_shift.start_hour|date:"H:i" }}</p>
-          <p>{{ accept.user_shift.end_hour|date:"H:i" }}</p>
+        {% if accept.request.user_shift.start_hour %}
+          <p>{{ accept.request.user_shift.start_hour|date:"H:i" }}</p>
+          <p>{{ accept.request.user_shift.end_hour|date:"H:i" }}</p>
         {% else %}
           <p>-</p>
         {% endif %}
       </td>
       <td>
         <strong>{% translate 'Collègue' %}</strong>
-        <p>{{ accept.user_shift.owner.first_name }}</p>
-        <p>{{ accept.user_shift.owner.last_name }}</p>
+        <p>{{ accept.request.user_shift.owner.first_name }}</p>
+        <p>{{ accept.request.user_shift.owner.last_name }}</p>
       </td>
       <td>
         <strong>{% translate 'Notes' %}</strong>
@@ -53,8 +53,8 @@
       </td>
       <td>
         <strong>{% translate 'Collègue' %}</strong>
-        <p>{{ return.user_shift.owner.first_name }}</p>
-        <p>{{ return.user_shift.owner.last_name }}</p>
+        <p>{{ return.request.user_shift.owner.first_name }}</p>
+        <p>{{ return.request.user_shift.owner.last_name }}</p>
       </td>
       <td>
         <strong>{% translate 'Notes' %}</strong>
