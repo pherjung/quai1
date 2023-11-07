@@ -248,7 +248,7 @@ def update_tendency(user, request_tendency_logs):
         is_serie = check_serie(asker_shifts)
         # Check that the user still needs help
         horary_asker = check_horary(asker_shifts, log.tendency)
-        if horary_asker or not is_serie:
+        if not horary_asker or not is_serie:
             Request_tendency_log.objects.filter(id=log.id).update(active=False)
             Request_tendency.objects.filter(request=log.id).delete()
 
