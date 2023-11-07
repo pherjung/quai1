@@ -5,7 +5,7 @@ from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 
 from quai1.const import LEAVES
-from exchange.forms import LeaveForms, RequestLeaveForms
+from exchange.forms import LeaveForms, RequestForms
 from exchange import models as wish
 from .models import Shift
 
@@ -211,7 +211,7 @@ def monthly_calendar(request):
 def view_calendar(request):
     context = monthly_calendar(request)
     context['form'] = LeaveForms()
-    context['shift_form'] = RequestLeaveForms()
+    context['shift_form'] = RequestForms()
     return render(request, 'calendrier/body.html', context)
 
 

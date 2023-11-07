@@ -16,7 +16,7 @@ class LeaveForms(forms.Form):
                                    required=True)
 
 
-class RequestLeaveForms(forms.Form):
+class RequestForms(forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if args and 'date_tendency' in args[0]:

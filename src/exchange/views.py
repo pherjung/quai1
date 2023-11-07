@@ -5,7 +5,7 @@ from django.db import IntegrityError
 from django.db.models import Q
 
 from calendrier.models import Shift
-from .forms import LeaveForms, RequestLeaveForms
+from .forms import LeaveForms, RequestForms
 from .models import Give_leave, Request_shift_log, Request_leave_log, Request_tendency_log
 from .update_shift import search_shifts, write_legal_leaves, write_legal_shifts
 from .rest_time import start_end_hour, horary
@@ -30,7 +30,7 @@ def gift_leave(request):
 def modify_shift(request):
     "Ask for a leave, to change the shift or to change the tendency"
     if request.method == 'POST':
-        form = RequestLeaveForms(request.POST)
+        form = RequestForms(request.POST)
         if form.is_valid():
             requested_date = form.cleaned_data['date']
             form_date = datetime.strptime(requested_date, "%Y-%m-%d")
