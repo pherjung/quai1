@@ -171,6 +171,11 @@ function displayBlock(obj, id) {
     exchanges(full_date, '/calendar/gifts/');
   }
   var swap = shift.closest('td').querySelector('#exchange');
+  if (swap.className === 'swap') {
+    exchanges(full_date, '/calendar/exchanges_shift');
+    exchanges(full_date, '/calendar/exchanges_leave');
+    exchanges(full_date, '/calendar/exchanges_tendency');
+  }
   if (swap.className === 'swap-shift') {
     exchanges(full_date, '/calendar/exchanges_shift');
   }

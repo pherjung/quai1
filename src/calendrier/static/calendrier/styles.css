@@ -143,11 +143,11 @@ body {
 
 .default.selected {background-color: lightblue;}
 
-.none-swap, .swap-shift, .swap-leave, .swap-tendency, .default-swap {
+.none-swap, .swap, .default-swap {
   height: 20%;
   border: 1px solid black;
 }
-.swap-shift, .swap-leave, .swap-tendency {background-color: green;}
+.swap {background-color: green;}
 .default-swap {background-color: lightgrey;}
 
 .table {

@@ -104,12 +104,8 @@ def monthly_calendar(request):
                                                       giver_shifts__owner=request.user,
                                                       accepted=None).distinct()
                     bottom_div = 'default-swap'
-                    if swap_shift:
-                        bottom_div = 'swap-shift'
-                    if swap_leave:
-                        bottom_div = 'swap-leave'
-                    if swap_tendency:
-                        bottom_div = 'swap-tendency'
+                    if any([swap_shift.exists(), swap_leave.exists(), swap_tendency.exists()]):
+                        bottom_div = 'swap'
 
                     # Accepted swap offer - shift
                     ok_shift_asker = work.filter(request__date=day,
