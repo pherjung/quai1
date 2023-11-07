@@ -223,7 +223,7 @@ def update_tendency(user, request_tendency_logs):
     donations = Request_tendency.objects.filter(
         request__user=user.id,
         request__id__in=logs,
-    ).distinct()
+    )
     # Remove useless donations
     for donate in donations:
         master = donate.request
