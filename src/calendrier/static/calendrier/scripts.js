@@ -176,15 +176,6 @@ function displayBlock(obj, id) {
     exchanges(full_date, '/calendar/exchanges_leave');
     exchanges(full_date, '/calendar/exchanges_tendency');
   }
-  if (swap.className === 'swap-shift') {
-    exchanges(full_date, '/calendar/exchanges_shift');
-  }
-  if (swap.className === 'swap-leave') {
-    exchanges(full_date, '/calendar/exchanges_leave');
-  }
-  if (swap.className === 'swap-tendency') {
-    exchanges(full_date, '/calendar/exchanges_tendency');
-  }
   var validate = shift.closest('td').querySelector('#accepted');
   if (validate?.className === 'fa-solid fa-envelope') {
     exchanges(full_date, '/calendar/to_accept_leave');
@@ -214,7 +205,7 @@ function displayRelevantForm(obj) {
   }
 
   // Choose right form
-  var forms = document.getElementsByTagName('form');
+  var forms = document.getElementsByClassName('form');
   var reg_leaves = /^(C|R)T*/
   if (reg_leaves.test(shift_class)) {
     var form = 'leave_form';
