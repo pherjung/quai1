@@ -34,9 +34,7 @@ def dates(request):
             serie_start = False
             list_dates.append(first_day_serie)
             tendencies = [(False, _('Matin'))]
-        case 'night-start' | 'morning-start' | 'middle':
-            serie_start = True
-        case None:
+        case 'night-start' | 'morning-start' | 'middle' | None:
             serie_start = True
 
     if date == day_before_weekend:
@@ -63,8 +61,7 @@ def dates(request):
         tendencies = [(False, _('Matin'))]
 
     if toggle is None:
-        shifts = Shift.objects.filter(date__range=[first_day_serie,
-                                                   day_before_weekend],
+        shifts = Shift.objects.filter(date__range=[first_day_serie, day_before_weekend],
                                       owner=request.user).exclude(shift_name='200')
         if len(shifts) > 0 and date != first_day_serie:
             list_dates = [first_day_serie]
