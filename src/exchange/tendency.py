@@ -48,7 +48,7 @@ def dates(request):
     toggle = define_art(user_shift)
     if toggle in ('night-start', 'morning-start') and serie_start:
         list_dates.append(day_before_weekend)
-        if toggle_last_day:
+        if toggle_last_day in ('night-start', 'morning-start'):
             tendencies = [(True, _('Soir'))]
 
     if toggle == 'middle':
@@ -59,7 +59,7 @@ def dates(request):
             date += timedelta(days=1)
             list_dates.append(date.date())
         list_dates.sort(reverse=True)
-        if toggle_last_day:
+        if toggle_last_day in ('evening', 'night-end', 'morning-end'):
             tendencies = [(False, _('Matin'))]
 
     if toggle is None:
