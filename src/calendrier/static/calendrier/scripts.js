@@ -23,7 +23,7 @@ function next_month(){
     mode: 'same-origin',
     url: "/calendar/calendar?month="+next.attr('id'),
     success: function(data){
-      $('div.parent').last().append("<div class='calendar' id='calendar'></div>")
+      $('div.parent').last().append("<div class='calendar' id='calendar'></div>");
       $('.calendar').last().html(data);
     }
   });
@@ -42,7 +42,7 @@ function printForms(obj) {
   index.insertAdjacentHTML("afterend", "<div class='info'></div>");
   var info = $('.info');
   var xmark = document.getElementById('xmark');
-  xmark.className += " responsive"
+  xmark.className += " responsive";
   // Insert a row with all forms
   info.append(xmark);
   const row_forms = document.createElement('div');
@@ -62,9 +62,9 @@ function printForms(obj) {
 function toggleSelected(obj) {
   var div = obj.querySelector('#main');
   if (div.className === 'default') {
-      div.className += ' selected'
+      div.className += ' selected';
   } else {
-      div.className = 'default'
+      div.className = 'default';
   }
 }
 
@@ -73,7 +73,7 @@ function switchDisplay(obj) {
   var element = document.getElementById('xmark');
   var forms = document.getElementById('box');
   if (element.className === 'xmark') {
-    printForms(obj)
+    printForms(obj);
   } else {
     // Copy xmark outside the calendar
     element.className = 'xmark';
@@ -181,7 +181,7 @@ function displayRelevantForm(obj) {
   //User selected an option from the list
   if (obj?.id === 'id_request_leave') {
     var shift_class = obj.name;
-    var date = obj.form.querySelector('#id_date').getAttribute('value')
+    var date = obj.form.querySelector('#id_date').getAttribute('value');
   //User clicked on a date on the calendar
   } else {
     var shift_class = obj.querySelector("#shift").className;
@@ -212,9 +212,9 @@ function displayRelevantForm(obj) {
     forms[i].style.display = "none";
   }
   //Display relevant form
-  document.getElementById(form).style.display = ""
+  document.getElementById(form).style.display = "";
 
-  form = document.getElementById("id_request_leave").value
+  form = document.getElementById("id_request_leave").value;
   switch(form) {
     case 'request_leave':
       document.getElementById("schedule").style.display = "none";
@@ -234,7 +234,7 @@ function displayRelevantForm(obj) {
 }
 
 function toggle_datepicker(form) {
-  var dates = form.value
+  var dates = form.value;
   var attr = (dates === 'default') ? 'dates' : 'dates-hidden';
   form.closest('div').querySelector("input[name='datepicker']").id = attr;
   if (attr === 'dates-hidden') {
@@ -251,15 +251,15 @@ function start_now(name) {
 
   }
 
-  start = document.getElementById('id_start').checked
-  end = document.getElementById('id_end').checked
+  start = document.getElementById('id_start').checked;
+  end = document.getElementById('id_end').checked;
 
 }
 
 function from_between(name) {
-  field1 = document.getElementById('id_' + name + '_hour_1').value
-  field2 = document.getElementById('id_' + name + '_hour_2').value
-  text = document.getElementById('info_' + name)
+  field1 = document.getElementById('id_' + name + '_hour_1').value;
+  field2 = document.getElementById('id_' + name + '_hour_2').value;
+  text = document.getElementById('info_' + name);
   if (field1 && field2) {
     text.innerHTML = gettext('Entre :');
   } else {
@@ -279,7 +279,7 @@ function send_mail(to, cc, subj, msg, date) {
   mail = `mailto:${to}?cc=${cc}&subject=${subj}&body=${msg}`;
   setTimeout(function(){
 	  var raw_url = window.location.hostname;
-	  var url = `https://${raw_url}/calendar?month=${date}`
+	  var url = `https://${raw_url}/calendar?month=${date}`;
 	  document.location.href = mail;
 	  document.location.href = url;
   }, 250);
@@ -326,7 +326,7 @@ function validate(cc, donor, subject, obj) {
   }
 
   var split_date = date1.split('.');
-  var back_date = `${split_date[2]}-${split_date[1]}`
+  var back_date = `${split_date[2]}-${split_date[1]}`;
   send_mail(to, cc, subj, msg, back_date);
 
 }
