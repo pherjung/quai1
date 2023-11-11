@@ -76,9 +76,11 @@ class AcceptDeclineTendencyForm(forms.Form):
     def __init__(self, *args, **kwargs):
         self.shift_id = kwargs.pop('shift_id')
         self.kind_id = kwargs.pop('kind_id')
+        self.flexibility_id = kwargs.pop('flexibility_id')
         super().__init__(*args, **kwargs)
         self.fields['shift'].initial = self.shift_id
         self.fields['kind'].initial = self.kind_id
+        self.fields['flexibility'].initial = self.flexibility_id
 
     flexibility = forms.BooleanField(label="Échange en un seul bloc",
                                      help_text="Échanger uniquement du début à la fin. Réduit considérablement les chances d'échange",

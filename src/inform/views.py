@@ -217,7 +217,8 @@ def recover_ungiven_tendencies(request):
     for item in req:
         tendencies_forms[item.id] = AcceptDeclineTendencyForm(
             shift_id=item.id,
-            kind_id='tendency').as_p()
+            kind_id='tendency',
+            flexibility_id=False).as_p()
         giver = item.giver_shifts.first().owner
         asker = item.request.user
         skills[item.request.id] = compare(giver, asker)
@@ -238,15 +239,17 @@ def accept(request):
         status = request.POST.get('status')
         accepted = status == 'Accept'
         kind = request.POST.get('kind')
-        if 'accept_decline_date' in request.POST:
-            dates = request.POST['accept_decline_date']
-            form = AcceptDeclineDateForm(request.POST, dates=[(dates, dates)])
-        elif 'flexibility' in request.POST:
-            dates = None
-            form = AcceptDeclineTendencyForm(request.POST, shift_id=shift, kind_id=kind)
-        else:
-            dates = None
-            form = AcceptDeclineShiftForm(request.POST, shift_id=shift, kind_id=kind)
+        match kind:
+            case 'shift':
+                dates = None
+                form = AcceptDeclineShiftForm(request.POST, shift_id=shift, kind_id=kind)
+            case 'tendency':
+                dates = None
+                flexibility = request.POST.get('flexibility')
+                form = AcceptDeclineTendencyForm(request.POST, shift_id=shift, kind_id=kind, flexibility_id=flexibility)
+            case _:
+                dates = request.POST['accept_decline_date']
+                form = AcceptDeclineDateForm(request.POST, dates=[(dates, dates)])
 
         if form.is_valid():
             match kind:
