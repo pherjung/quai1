@@ -5,7 +5,7 @@
 </a>
 
 <div class="box" id="box">
-  <p id="full_date"></p>
+  <span id="full_date"></span>
   <form class="form" id="leave_form" action="validate/" method="post">
     {% csrf_token %}
     {{ form.as_p }}
@@ -14,7 +14,7 @@
   <form class="form" id="shift_form" action="validate_shift/" method="post">
     {% csrf_token %}
     {{ shift_form.date }}
-    <p id="wish_label">{{ shift_form.request_leave.label }} :</p>
+    <span id="wish_label">{{ shift_form.request_leave.label }} :</span>
     {{ shift_form.request_leave }}
     <div id="schedule">
       {{ shift_form.start.label }}
@@ -50,7 +50,7 @@
     <div id="textarea">
       {{ shift_form.note.label }} :</br>
       {{ shift_form.note }}
-    </div>
+    </div></br>
     <input id="shift_form" type="submit" value="{%translate 'Valider' %}">
   </form>
 </div>

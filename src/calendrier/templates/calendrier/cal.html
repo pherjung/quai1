@@ -1,39 +1,39 @@
-<div class="month"><p>{{ full_date|date:"F Y" }}</p></div>
-<table class="calendar" id="{{ next_month.0 }}-{{ next_month.1 }}">
+<div class="month_name"><p>{{ full_date|date:"F Y" }}</p></div>
+<div class="month" id="{{ next_month.0 }}-{{ next_month.1 }}">
   {% for week in events %}
-  <tr>
+  <div class="week">
     {% for shifts, accepted, validated, swaped, gifted, top_div, bottom_div in week %}
-      <td id="{{ shifts.date|date:"Y-m-d" }}"class="{{ shifts.date|date:"l_d_F_Y" }}" onclick="displayBlock(this, 'calendar')">
+      <div id="{{ shifts.date|date:"Y-m-d" }}" class="day {{ shifts.date|date:"l_d_F_Y" }}" onclick="displayBlock(this, 'calendar')">
         <div class="container {{ shifts|yesno:'date,None' }}">
-          <div class='row'>
-            <div class='col-sm-1'>{{ shifts.date|date:"j" }}</div>
-            {% if gifted %}
-              <div class='col-sm-1'>
-                <i class="fa-solid fa-gift"></i>
-              </div>
-            {% endif %}
-            {% if accepted and validated %}
-              <div class='col-sm-1'>
-                <i class="fa-solid {{ accepted }}"></i>
-              </div>
-              <div class='col-sm-1' id="{{ swaped }}"></div>
-            {% elif accepted %}
-              <div class='col-sm-1'>
-                <i id='accepted' class="fa-solid {{ accepted }}"></i>
-              </div>
+          <div>{{ shifts.date|date:"j" }}</div>
+          {% if gifted %}
+            <div class='day_number'>
+              <i class="fa-solid fa-gift"></i>
+            </div>
           {% endif %}
-          </div>
+          {% if accepted and validated %}
+            <div class='swapped'>
+              <i class="fa-solid {{ accepted }}"></i>
+            </div>
+            <div class='sync' id="{{ swaped }}"></div>
+          {% elif accepted %}
+            <div class='swapped'>
+              <i id='accepted' class="fa-solid {{ accepted }}"></i>
+            </div>
+          {% endif %}
         </div>
         <div id="main" class="{{ top_div }}">
           <strong>
-            <p id='shift' class="{{ shifts.shift_name }}">{{ shifts.shift_name|truncatechars:5 }}</p>
+            <span id='shift' class="{{ shifts.shift_name }}">{{ shifts.shift_name|truncatechars:5 }}</span>
           </strong>
-          <p>{{ shifts.start_hour.time|default_if_none:"" }}</p>
-          <p>{{ shifts.end_hour.time|default_if_none:"" }}</p>
+          <p>
+            {{ shifts.start_hour.time|default_if_none:"" }}</br>
+            {{ shifts.end_hour.time|default_if_none:"" }}
+          </p>
         </div>
         <div id="exchange" class="{{ bottom_div }}"></div>
-      </td>
+      </div>
     {% endfor %}
-  </tr>
+  </div>
  {% endfor %}
-</table>
+</div>

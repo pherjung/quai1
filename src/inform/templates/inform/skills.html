@@ -1,7 +1,7 @@
 {% load i18n %}
 
 {% if know %}
-  <td>
+  <div>
     <strong style="color: red;">{% translate 'Mon tour ne doit pas contenir :' %}</strong>
     {% for r1 in know.0 %}
       <p>* {{ r1.0 }}</p>
@@ -9,5 +9,5 @@
     {% for v1 in know.1 %}
       <p>- {{ v1.0 }}</p>
     {% endfor %}
-  </td>
+  </div>
 {% endif %}

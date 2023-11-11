@@ -16,7 +16,7 @@ function getCookie(name) {
 function next_month(){
   $('button').attr('disabled', 'disabled');
   const csrftoken = getCookie('csrftoken');
-  var next = $('table').last();
+  var next = $('.month').last();
   $.ajax({
     type: 'POST',
     headers: {'X-CSRFToken': csrftoken},
@@ -36,20 +36,16 @@ function next_month(){
 function printForms(obj) {
   var shift = obj.querySelector("#shift");
   var class_div = shift.closest('div').className;
-  var table = shift.closest('table');
-  var index = shift.closest('tr').rowIndex+1;
+  var table = shift.closest('.month');
+  var index = shift.closest('.week');
   // Insert a row with a cross
-  var row_cross = table.insertRow(index);
-  row_cross.className = 'info';
-  col_th = document.createElement('th');
-  col_th.setAttribute('colspan', '7');
-  row_cross.appendChild(col_th);
+  index.insertAdjacentHTML("afterend", "<div class='info'></div>");
+  var info = $('.info');
   var xmark = document.getElementById('xmark');
   xmark.className += " responsive"
-  table.appendChild(xmark);
-  col_th.appendChild(xmark);
   // Insert a row with all forms
-  var row_forms = table.insertRow(index+1);
+  info.append(xmark);
+  const row_forms = document.createElement('div');
   // Hide forms if necessary
   if (['give', 'received', 'wish', 'gift'].includes(class_div)) {
     row_forms.className = "info hidden";
@@ -57,12 +53,9 @@ function printForms(obj) {
     row_forms.className = 'info';
   }
 
-  var col_td = document.createElement('td');
-  col_td.setAttribute('colspan', '7');
-  row_forms.appendChild(col_td);
   var box = document.getElementById('box');
   box.className += " responsive";
-  col_td.appendChild(box);
+  info.append(box);
   displayRelevantForm(obj);
 }
 
@@ -85,7 +78,6 @@ function switchDisplay(obj) {
     // Copy xmark outside the calendar
     element.className = 'xmark';
     forms.className = 'box';
-    var box_index = element.closest('tr').rowIndex;
     var parent = document.getElementById('parent');
     // Copy cross and forms outside the calendar
     parent.append(element);
@@ -93,9 +85,10 @@ function switchDisplay(obj) {
     // Remove all elements with the class info
     $('.info').remove();
     // Open once again if user clicked on a day.
-    const date_cal = obj.className.replace(/_/g, ' ')
-    const date_form = forms.querySelector('#full_date').textContent
-    if (obj.localName === 'td' && date_cal != date_form) {
+    var date_cal = obj.className.replace(/_/g, ' ');
+    date_cal = date_cal.replace('day ', '');
+    const date_form = forms.querySelector('#full_date').textContent;
+    if (obj.localName === 'div' && date_cal != date_form) {
       printForms(obj);
     }
   }
@@ -122,7 +115,7 @@ function exchanges(date, url) {
             format: 'yyyy-mm-dd',
             toggleActive: true
           });
-          toggle_datepicker(cal_forms[a].closest('td').querySelector('#id_accept_decline_date'));
+          toggle_datepicker(cal_forms[a].closest('div').querySelector('#id_accept_decline_date'));
         }
       }
     }
@@ -166,17 +159,17 @@ function displayBlock(obj, id) {
   if (class_div === 'received') {
     exchanges(full_date, '/calendar/summary_received/');
   }
-  gifted = shift.closest('td').querySelector('i');
+  gifted = shift.closest('.day').querySelector('i');
   if (gifted?.className === 'fa-solid fa-gift') {
     exchanges(full_date, '/calendar/gifts/');
   }
-  var swap = shift.closest('td').querySelector('#exchange');
+  var swap = shift.closest('.day').querySelector('#exchange');
   if (swap.className === 'swap') {
     exchanges(full_date, '/calendar/exchanges_shift');
     exchanges(full_date, '/calendar/exchanges_leave');
     exchanges(full_date, '/calendar/exchanges_tendency');
   }
-  var validate = shift.closest('td').querySelector('#accepted');
+  var validate = shift.closest('.day').querySelector('#accepted');
   if (validate?.className === 'fa-solid fa-envelope') {
     exchanges(full_date, '/calendar/to_accept_leave');
     exchanges(full_date, '/calendar/to_accept_shift');
@@ -194,6 +187,7 @@ function displayRelevantForm(obj) {
     var shift_class = obj.querySelector("#shift").className;
     // Get the full date
     var full_date = obj.className.replace(/_/g, ' ');
+    var full_date = full_date.replace('day ', '');
     var date = obj.id;
     // Set the full date
     document.getElementById("full_date").innerHTML = full_date;
@@ -242,9 +236,9 @@ function displayRelevantForm(obj) {
 function toggle_datepicker(form) {
   var dates = form.value
   var attr = (dates === 'default') ? 'dates' : 'dates-hidden';
-  form.closest('td').querySelector("input[name='datepicker']").id = attr;
+  form.closest('div').querySelector("input[name='datepicker']").id = attr;
   if (attr === 'dates-hidden') {
-    form.closest('td').querySelector("input[name='datepicker']").value = '';
+    form.closest('div').querySelector("input[name='datepicker']").value = '';
   }
 }
 

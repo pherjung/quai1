@@ -2,29 +2,26 @@
 
 {% if request_tendencies %}
     {% for shifts in request_tendencies %}
-      <tr id="info" class="info">
-        <td>
-          <strong>{% translate 'Tours' %}</strong>
-          </br>{{ shifts.user_shifts.all.0.shift_name }}
+      <div id="info" class="info help-tendency">
+        <div>
+          <strong>{% translate 'Tours' %}</strong></br>
+          {{ shifts.user_shifts.all.0.shift_name }}</br>
           {{ shifts.user_shifts.all.0.depot|default_if_none:'' }}
-        </td>
-        <td>
-          <strong>{% translate 'Date' %}</strong>
-          </br>{{ shifts.user_shifts.all.0.date|date:"d.m.Y" }}
-        </td>
-        <td>
-          <strong>{% translate 'Horaire' %}</strong>
-          <p>{{ shifts.user_shifts.all.0.start_hour|time:"H:i" }}</p>
-          <p>{{ shifts.user_shifts.all.0.end_hour|time:"H:i" }}</p>
-        </td>
-        <td>
-          <strong>{% translate 'Remarque' %}</strong>
+        </div>
+        <div>
+          <strong>{% translate 'Date' %}</strong></br>
+          {{ shifts.user_shifts.all.0.date|date:"d.m.Y" }}
+        </div>
+        <div>
+          <strong>{% translate 'Horaire' %}</strong></br>
+          {{ shifts.user_shifts.all.0.start_hour|time:"H:i" }}</br>
+          {{ shifts.user_shifts.all.0.end_hour|time:"H:i" }}
+        </div>
+        <div>
+          <strong>{% translate 'Remarque' %}</strong></br>
           {{ shifts.request.note|default_if_none:'' }}
-        </td>
-        {% with know=skills|get_item:shifts.request.id %}
-          {% include 'inform/skills.html' %}
-        {% endwith %}
-        <td colspan='3'>
+        </div>
+        <div>
           <form id="tendency" action="exchanges/accept/" method="post">
             {% csrf_token %}
             {{ request_tendencies_forms|get_item:shifts.id }}
@@ -32,21 +29,27 @@
             <button value="Accept" name="status" type="submit">{% translate 'Accepter' %}</button>
             <button value="Decline" name="status" type="submit">{% translate 'Décliner' %}</button>
           </form>
-        </td>
-      </tr>
+        </div>
+      </div>
       {% for shift in shifts.user_shifts.all|slice:"1:" %}
-        <tr id="info" class="info">
-          <td>
-            {{ shift.shift_name }} {{ shift.depot|default_if_none:'' }}
-          </td>
-          <td>
+        <div id="info" class="info help-tendency-shifts">
+          <div>
+            {{ shift.shift_name }}</br>
+            {{ shift.depot|default_if_none:'' }}
+          </div>
+          <div>
             {{ shift.date|date:"d.m.Y" }}
-          </td>
-          <td>
-            <p>{{ shift.start_hour|time:"H:i" }}</p>
-            <p>{{ shift.end_hour|time:"H:i" }}</p>
-          </td>
-        </tr>
+          </div>
+          <div>
+            {{ shift.start_hour|time:"H:i" }}</br>
+            {{ shift.end_hour|time:"H:i" }}
+          </div>
+        </div>
         {% endfor %}
+        <div class="info">
+          {% with know=skills|get_item:shifts.request.id %}
+            {% include 'inform/skills.html' %}
+          {% endwith %}
+        </div>
     {% endfor %}
 {% endif %}

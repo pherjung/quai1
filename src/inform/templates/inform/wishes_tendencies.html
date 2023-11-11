@@ -1,89 +1,89 @@
 {% load i18n %}
 
-{% if possibilities|length != 0 %}
+{% if possibilities %}
   {% for possibility in possibilities %}
-      <tr id="info" class="info">
-        <td>
+      <div id="info" class="info final-possibility">
+        <div>
           <strong>Possibilité</strong>
-        </td>
-      </tr>
-      <tr id="info" class="info">
+        </div>
+      </div>
+      <div id="info" class="info final-possibility-shits">
         {% for shift in possibility.given_shifts.all %}
         {% with firstname=shift.owner.first_name|add:' ' lastname=shift.owner.last_name %}
-          <td>
-            <p>{{ shift.date|date:'d.m.Y' }} {{ firstname }} {{ lastname }}</p>
-          </td>
+          <div>
+            {{ shift.date|date:'d.m.Y' }} {{ firstname }} {{ lastname }}
+          </div>
         {% endwith %}
         {% endfor %}
-        <td>
+        <div>
           <form onclick="validate_tendency('{{ users|get_item:possibility.id }}', '{{ mails|get_item:possibility.id }}', this)" action="confirm_tendency/" method="post">
             {% csrf_token %}
             {{ tendency_forms|get_item:possibility.id }}
             <input value="{{ possibility.request.id }}" name="id" type="hidden">
             <input value="{% translate 'Valider' %}" name="status" type="submit"></input>
           </form>
-        </td>
-      </tr>
+        </div>
+      </div>
   {% endfor %}
 {% endif %}
 
-{% if illegal_possibilities|length != 0 %}
+{% if illegal_possibilities %}
   {% for illegal in illegal_possibilities %}
-      <tr id="info" class="info">
-        <td>
+      <div id="info" class="info final-illegal-tendency">
+        <div>
           <strong>Possibilité illégale</strong>
-        </td>
-      </tr>
-      <tr id="info" class="info">
+        </div>
+      </div>
+      <div id="info" class="info final-illegal-tendency-shifts">
         {% for shift in illegal.given_shifts.all %}
         {% with firstname=shift.owner.first_name|add:' ' lastname=shift.owner.last_name %}
-          <td>
-            <p>{{ shift.date|date:'d.m.Y' }} {{ firstname }} {{ lastname }}</p>
-          </td>
+          <div>
+            {{ shift.date|date:'d.m.Y' }} {{ firstname }} {{ lastname }}
+          </div>
         {% endwith %}
         {% endfor %}
-      </tr>
+      </div>
   {% endfor %}
 {% endif %}
 
 {% if accepted_tendencies %}
   {% for shifts in accepted_tendencies %}
     {% with firstname=shifts.giver_shifts.all.0.owner.first_name|add:' ' lastname=shifts.giver_shifts.all.0.owner.last_name %}
-      <tr id="info" class="info">
-        <td>
-          <strong>{% translate 'Tour' %}</strong>
-          <p>{{ shifts.giver_shifts.all.0.shift_name }}
-            {{ shifts.giver_shifts.all.0.depot|default_if_none:'' }}</p>
-        </td>
-        <td>
-          <strong>{% translate 'Date' %}</strong>
-          <p>{{ shifts.giver_shifts.all.0.date|date:"d.m.Y" }}</p>
-        </td>
-        <td>
-          <strong>{% translate 'Horaire' %}</strong>
-          <p>{{ shifts.giver_shifts.all.0.start_hour|time:"H:i" }}</p>
-          <p>{{ shifts.giver_shifts.all.0.end_hour|time:"H:i" }}</p>
-        </td>
-        <td>
-          <strong>{% translate 'Collègue' %}</strong>
-          <p>{{ firstname }}</p>
-          <p>{{ lastname }}</p>
-        </td>
-      </tr>
+      <div id="info" class="info final-tendency">
+        <div>
+          <strong>{% translate 'Tour' %}</strong><br>
+          {{ shifts.giver_shifts.all.0.shift_name }}<br>
+          {{ shifts.giver_shifts.all.0.depot|default_if_none:'' }}
+        </div>
+        <div>
+          <strong>{% translate 'Date' %}</strong><br>
+          {{ shifts.giver_shifts.all.0.date|date:"d.m.Y" }}
+        </div>
+        <div>
+          <strong>{% translate 'Horaire' %}</strong><br>
+          {{ shifts.giver_shifts.all.0.start_hour|time:"H:i" }}<br>
+          {{ shifts.giver_shifts.all.0.end_hour|time:"H:i" }}
+        </div>
+        <div>
+          <strong>{% translate 'Collègue' %}</strong><br>
+          {{ firstname }}<br>
+          {{ lastname }}
+        </div>
+      </div>
     {% endwith %}
     {% for shift in shifts.giver_shifts.all|slice:"1:" %}
-      <tr id="info" class="info">
-        <td>
+      <div id="info" class="info final-tendency-shifts">
+        <div>
           {{ shift.shift_name }} {{ shift.depot|default_if_none:'' }}
-        </td>
-        <td>
+        </div>
+        <div>
           {{ shift.date|date:"d.m.Y" }}
-        </td>
-        <td>
-          <p>{{ shift.start_hour|time:"H:i" }}</p>
-          <p>{{ shift.end_hour|time:"H:i" }}</p>
-        </td>
-      </tr>
+        </div>
+        <div>
+          {{ shift.start_hour|time:"H:i" }}<br>
+          {{ shift.end_hour|time:"H:i" }}
+        </div>
+      </div>
     {% endfor %}
   {% endfor %}
 {% endif %}

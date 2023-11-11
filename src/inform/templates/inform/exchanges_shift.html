@@ -2,24 +2,25 @@
 
 {% if request_shifts %}
   {% for shift in request_shifts %}
-    <tr id="info" class="info">
-      <td>
-        <strong>{% translate 'Tour' %}</strong>
-        </br>{{ shift.request.user_shift.shift_name }} - {{ shift.request.user_shift.depot }}
-      </td>
-      <td>
-        <strong>{% translate 'Horaire' %}</strong>
-        <p>{{ shift.request.user_shift.start_hour|time:"H:i" }}</p>
-        <p>{{ shift.request.user_shift.end_hour|time:"H:i" }}</p>
-      </td>
-      <td>
-        <strong>{% translate 'Remarque' %}</strong>
+    <div id="info" class="info helping-schedule">
+      <div>
+        <strong>{% translate 'Tour' %}</strong></br>
+        {{ shift.request.user_shift.shift_name }}</br>
+        {{ shift.request.user_shift.depot }}
+      </div>
+      <div>
+        <strong>{% translate 'Horaire' %}</strong></br>
+        {{ shift.request.user_shift.start_hour|time:"H:i" }}</br>
+        {{ shift.request.user_shift.end_hour|time:"H:i" }}
+      </div>
+      <div>
+        <strong>{% translate 'Remarque' %}</strong></br>
         {{ shift.request.note|default_if_none:'' }}
-      </td>
+      </div>
       {% with know=skills|get_item:shift.request.id %}
         {% include 'inform/skills.html' %}
       {% endwith %}
-      <td colspan='3'>
+      <div>
         <form id="shift" action="exchanges/accept/" method="post">
           {% csrf_token %}
           {{ request_shifts_forms|get_item:shift.request.user_shift }}
@@ -27,7 +28,7 @@
           <button value="Accept" name="status" type="submit">{% translate 'Accepter' %}</button>
           <button value="Decline" name="status" type="submit">{% translate 'Décliner' %}</button>
         </form>
-      </td>
-    </tr>
+      </div>
+    </div>
   {% endfor %}
 {% endif %}

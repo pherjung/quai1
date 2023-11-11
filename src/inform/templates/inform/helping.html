@@ -2,143 +2,146 @@
 
 {% if accepted_leaves %}
   {% for accept in accepted_leaves %}
-    <tr id="info" class="info">
-      <td>
-        <strong>{% translate 'Tour' %}</strong>
-        <p>{{ accept.request.user_shift.shift_name }}<p>
-      </td>
-      <td>
-        <strong>{% translate 'Date' %}</strong>
-        <p>{{ accept.request.user_shift.date|date:"l d.m.Y" }}</p>
-      </td>
-      <td>
-        <strong>{% translate 'Horaire' %}</strong>
+    <div id="info" class="info accepted-leave">
+      <div>
+        <strong>{% translate 'Tour' %}</strong><br>
+        {{ accept.request.user_shift.shift_name }}
+      </div>
+      <div>
+        <strong>{% translate 'Date' %}</strong><br>
+        {{ accept.request.user_shift.date|date:"l d.m.Y" }}
+      </div>
+      <div>
+        <strong>{% translate 'Horaire' %}</strong><br>
         {% if accept.request.user_shift.start_hour %}
-          <p>{{ accept.request.user_shift.start_hour|date:"H:i" }}</p>
-          <p>{{ accept.request.user_shift.end_hour|date:"H:i" }}</p>
+          {{ accept.request.user_shift.start_hour|date:"H:i" }}<br>
+          {{ accept.request.user_shift.end_hour|date:"H:i" }}
         {% else %}
-          <p>-</p>
+          -
         {% endif %}
-      </td>
-      <td>
-        <strong>{% translate 'Collègue' %}</strong>
-        <p>{{ accept.request.user_shift.owner.first_name }}</p>
-        <p>{{ accept.request.user_shift.owner.last_name }}</p>
-      </td>
-      <td>
-        <strong>{% translate 'Notes' %}</strong>
-        <p>{{ accept.note|default_if_none:'-' }}</p>
-      </td>
-      <td colspan="5">
+      </div>
+      <div>
+        <strong>{% translate 'Collègue' %}</strong><br>
+        {{ accept.request.user_shift.owner.first_name }}<br>
+        {{ accept.request.user_shift.owner.last_name }}
+      </div>
+      <div>
+        <strong>{% translate 'Notes' %}</strong><br>
+        {{ accept.note|default_if_none:'-' }}
+      </div>
+      <div colspan="5">
         {% if accept.given_shift %}
-        <strong>{% translate 'En échange' %}</strong>
-          <p>{{ accept.given_shift.date }}</p>
+        <strong>{% translate 'En échange' %}</strong><br>
+          {{ accept.given_shift.date }}
         {% else %}
-        <strong>{% translate 'Échange à définir' %}</strong>
+        <strong>{% translate 'Échange à définir' %}</strong><br>
           {% for give_back in accept.wished_dates.all %}
-            <p>{{ give_back.date }}</p>
+            {{ give_back.date }}
           {% endfor %}
         {% endif %}
-      </td>
-    </tr>
+      </div>
+    </div>
   {% endfor %}
 {% endif %}
 
 {% if return_leave %}
   {% for return in return_leave %}
-    <tr id="info" class="info">
-      <td>
-        <strong>{% translate 'Date' %}</strong>
-        <p>{{ return.given_shift.date|date:"l d.m.Y" }}</p>
-      </td>
-      <td>
-        <strong>{% translate 'Collègue' %}</strong>
-        <p>{{ return.request.user_shift.owner.first_name }}</p>
-        <p>{{ return.request.user_shift.owner.last_name }}</p>
-      </td>
-      <td>
-        <strong>{% translate 'Notes' %}</strong>
-        <p>{{ return.note|default_if_none:'-' }}</p>
-      </td>
-      <td colspan="4">
-        <strong>{% translate 'En échange' %}</strong>
-        <p>{{ return.giver_shift.date|date:"l d.m.Y" }}</p>
-      </td>
-    </tr  {% endfor %}
+    <div id="info" class="info accepted-leave-back">
+      <div>
+        <strong>{% translate 'Date' %}</strong><br>
+        {{ return.given_shift.date|date:"l d.m.Y" }}
+      </div>
+      <div>
+        <strong>{% translate 'Collègue' %}</strong><br>
+        {{ return.request.user_shift.owner.first_name }}<br>
+        {{ return.request.user_shift.owner.last_name }}
+      </div>
+      <div>
+        <strong>{% translate 'Notes' %}</strong><br>
+        {{ return.note|default_if_none:'-' }}
+      </div>
+      <div>
+        <strong>{% translate 'En échange' %}</strong><br>
+        {{ return.giver_shift.date|date:"l d.m.Y" }}
+      </div>
+    </div>
+  {% endfor %}
 {% endif %}
 
 {% if accepted_shifts %}
   {% for accept_shift in accepted_shifts %}
-    <tr id="info" class="info">
-      <td>
-        <strong>{% translate 'Tour' %}</strong>
-        <p>{{ accept_shift.0 }}</p>
-      </td>
-      <td>
-        <strong>{% translate 'Date' %}</strong>
-        <p>{{ accept_shift.1|date:"l d.m.Y" }}</p>
-      </td>
-      <td>
-        <strong>{% translate 'Horaire' %}</strong>
+    <div id="info" class="info accepted-shift">
+      <div>
+        <strong>{% translate 'Tour' %}</strong><br>
+        {{ accept_shift.0 }}
+      </div>
+      <div>
+        <strong>{% translate 'Date' %}</strong><br>
+        {{ accept_shift.1|date:"l d.m.Y" }}
+      </div>
+      <div>
+        <strong>{% translate 'Horaire' %}</strong><br>
         {% if accept_shift.2 %}
-          <p>{{ accept_shift.2|date:"H:i" }}</p>
-          <p>{{ accept_shift.3|date:"H:i" }}</p>
+          {{ accept_shift.2|date:"H:i" }}<br>
+          {{ accept_shift.3|date:"H:i" }}
         {% else %}
-          <p>-</p>
+          -
         {% endif %}
-      </td>
-      <td>
-        <strong>{% translate 'Collègue' %}</strong>
-        <p>{{ accept_shift.4 }}</p>
-        <p>{{ accept_shift.5 }}</p>
-      </td>
-      <td>
-        <strong>{% translate 'Notes' %}</strong>
-        <p>{{ accept_shift.6|default_if_none:'-' }}</p>
-      </td>
-    </tr>
+      </div>
+      <div>
+        <strong>{% translate 'Collègue' %}</strong><br>
+        {{ accept_shift.4 }}<br>
+        {{ accept_shift.5 }}
+      </div>
+      <div>
+        <strong>{% translate 'Notes' %}</strong><br>
+        {{ accept_shift.6|default_if_none:'-' }}
+      </div>
+    </div>
   {% endfor %}
 {% endif %}
 
 {% if accepted_tendencies %}
   {% for shifts in accepted_tendencies %}
-    <tr id="info" class="info">
-      <td>
-        <strong>{% translate 'Tour' %}</strong>
-        <p>{{ shifts.user_shifts.all.0.shift_name }} {{ shifts.user_shifts.all.0.depot|default_if_none:'' }}</p>
-      </td>
-      <td>
-        <strong>{% translate 'Date' %}</strong>
-        <p>{{ shifts.user_shifts.all.0.date|date:"d.m.Y" }}</p>
-      </td>
-      <td>
-        <strong>{% translate 'Horaire' %}</strong>
-        <p>{{ shifts.user_shifts.all.0.start_hour|time:"H:i" }}</p>
-        <p>{{ shifts.user_shifts.all.0.end_hour|time:"H:i" }}</p>
-      </td>
-      <td>
-        <strong>{% translate 'Collègue' %}</strong>
-        <p>{{ shifts.user_shifts.all.0.owner.first_name }}</p>
-        <p>{{ shifts.user_shifts.all.0.owner.last_name }}</p>
-      </td>
-      <td>
-        <strong>{% translate 'Notes' %}</strong>
-        <p>{{ shifts.request.note|default_if_none:'-' }}</p>
-      </td>
-    </tr>
-    {% for shift in shifts.user_shifts.all|slice:"1:" %}
-      <tr id="info" class="info">
-        <td>
-          {{ shift.shift_name }} {{ shift.depot|default_if_none:'' }}
-        </td>
-        <td>
-          {{ shift.date|date:"d.m.Y" }}
-        </td>
-        <td>
-          <p>{{ shift.start_hour|time:"H:i" }}</p>
-          <p>{{ shift.end_hour|time:"H:i" }}</p>
-        </td>
-      </tr>
-    {% endfor %}
+    <div id="info" class="info accepted-tendency-parent">
+      <div id="info" class="info accepted-tendency">
+        <div>
+          <strong>{% translate 'Tour' %}</strong><br>
+          {{ shifts.user_shifts.all.0.shift_name }} {{ shifts.user_shifts.all.0.depot|default_if_none:'' }}
+        </div>
+        <div>
+          <strong>{% translate 'Date' %}</strong><br>
+          {{ shifts.user_shifts.all.0.date|date:"d.m.Y" }}
+        </div>
+        <div>
+          <strong>{% translate 'Horaire' %}</strong><br>
+          {{ shifts.user_shifts.all.0.start_hour|time:"H:i" }}<br>
+          {{ shifts.user_shifts.all.0.end_hour|time:"H:i" }}
+        </div>
+        <div>
+          <strong>{% translate 'Collègue' %}</strong><br>
+          {{ shifts.user_shifts.all.0.owner.first_name }}<br>
+          {{ shifts.user_shifts.all.0.owner.last_name }}
+        </div>
+        <div>
+          <strong>{% translate 'Notes' %}</strong><br>
+          {{ shifts.request.note|default_if_none:'-' }}
+        </div>
+      </div>
+      {% for shift in shifts.user_shifts.all|slice:"1:" %}
+        <div id="info" class="info accepted-tendency-shifts">
+          <div>
+            {{ shift.shift_name }} {{ shift.depot|default_if_none:'' }}
+          </div>
+          <div>
+            {{ shift.date|date:"d.m.Y" }}
+          </div>
+          <div>
+            {{ shift.start_hour|time:"H:i" }}<br>
+            {{ shift.end_hour|time:"H:i" }}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
   {% endfor %}
 {% endif %}

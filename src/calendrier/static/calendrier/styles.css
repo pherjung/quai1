@@ -32,12 +32,6 @@ body {
   display: none;
 }
 
-#info {
-  margin-top: 10px;
-  margin-left: 20%;
-  margin-right: 20%;
-}
-
 .box {display: none;}
 .xmark {display: none;}
 .xmark a.icon {color: black;}
@@ -55,13 +49,6 @@ body {
     margin: auto;
   }
 
-  .calendar {
-    width: 800px;
-    margin-top: 10px;
-    margin-bottom: 10px;
-    margin-left: 45px;
-  }
-
   .info.hidden {
     display: none;
   }
@@ -74,7 +61,6 @@ body {
 
   .box.responsive {
     display: block;
-    padding-left: 5%;
   }
 
   #full_date {
@@ -91,17 +77,10 @@ body {
   padding-top: 10px;
   width: 805px;
   margin: auto;
+  margin-bottom: 10px;
 }
 
-.calendar td {
-  vertical-align: top;
-  width: 100px;
-  height: 150px;
-}
-
-.calendar p {margin: auto;}
-
-.month {
+.month_name {
   position: absolute;
   margin-top: 10px;
   font-size: 25px;
@@ -111,61 +90,93 @@ body {
   height: max-content;
 }
 
-.date {
-  padding-top: 5%;
-  padding-bottom: 5%;
-  background-color: grey;
-  border: 1px solid black;
-}
-.date p {
-  text-align: left;
-  padding-top: 10px;
-  padding-bottom: 5px;
-  padding-left: 15px;
-}
-
-#red, #green {
-  width: 10px;
-  height: 20px;
-}
-#red {background-color: red}
-#green {background-color: green}
-
-
-.default, .wish, .received, .give, .helping, .gift {
-  height: 55%;
-  border: 1px solid black;
-  padding-top: 5px;
-  text-align: center;
-}
-.helping, .wish, .gift {background-color: yellow;}
-.give, .received {background-color: lightgreen;}
-
-.default.selected {background-color: lightblue;}
 
 .none-swap, .swap, .default-swap {
   height: 20%;
   border: 1px solid black;
-}
-.swap {background-color: green;}
-.default-swap {background-color: lightgrey;}
-
-.table {
-  margin: auto;
-  text-align: center;
-}
-
-.td-bottom td {
-  border-bottom: 1px solid #ddd;
 }
 
 #dates-hidden {display: none;}
 #dates {display: flex;}
 
 #button {
+  padding-top: 10px;
   padding-bottom: 10px;
 }
 
-#info > td {
-  height: 60px
+.month {
+  margin-left: 45px;
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 115px);
+  height: 150px;
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.day {
+  display: grid;
+  grid-template-rows: auto;
+}
+
+.container.date {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  height: 30px;
+  width: 115px;
+  align-self: start;
+  text-align: left;
+  background-color: grey;
+  border: 1px solid black;
+}
+#red, #green {
+  width: 15px;
+  height: 20px;
+}
+#red {background-color: red}
+#green {background-color: green}
+
+.default, .wish, .received, .give, .helping, .gift {
+  grid-row: 2;
+  height: 90px;
+  align-self: center;
+  text-align: center;
+  border: 1px solid black;
+}
+.helping, .wish, .gift {background-color: yellow;}
+.give, .received {background-color: lightgreen;}
+
+.default-swap, .swap {
+  grid-row: 3;
+  height: 30px;
+  border: 1px solid black;
+}
+.default-swap {background-color: lightgrey;}
+.swap {background-color: green;}
+
+.gifted {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+}
+
+.leave, .schedule, .tendency, .help-tendency-shifts, .accepted-tendency-shifts, .final-tendency-shifts, .summary-tendency-shifts {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+}
+
+.helping-leave, .confirm-leave, .summary-leave, .accepted-leave-back, .helping-schedule, .final-tendency {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+}
+
+.accepted-shift, .confirm-shift, .accepted-tendency, .summary-shift, .summary-tendency {
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+}
+
+.accepted-leave, .help-tendency, .summary-return-leave {
+  display: grid;
+  grid-template-columns: repeat(6, auto);
 }

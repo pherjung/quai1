@@ -2,19 +2,19 @@
 {% if accepted_leaves %}
   {% for leave in accepted_leaves %}
     {% with firstname=leave.giver_shift.owner.first_name|add:' ' lastname=leave.giver_shift.owner.last_name %}
-      <tr id="info" class="info">
-        <td>
-          <strong>{% translate 'Date' %}</strong>
-          <p>{{ leave.request.user_shift.date|date:"l d.m.Y" }}</p>
-        </td>
-        <td>
+      <div id="info" class="info confirm-leave">
+        <div>
+          <strong>{% translate 'Date' %}</strong></br>
+          {{ leave.request.user_shift.date|date:"l d.m.Y" }}
+        </div>
+        <div>
           <strong>{% translate 'Collègue' %}</strong>
           <p>
             {{ firstname }}</br>
             {{ lastname }}
           </p>
-        </td>
-        <td colspan="3">
+        </div>
+        <div>
           <strong>{% translate 'Je travaille en échange' %}</strong>
             <form action="confirm_leave/" method="post">
               {% csrf_token %}
@@ -24,11 +24,11 @@
                 <input onclick="validate('{{ leave.giver_shift.owner.email }}', '{{ firstname|add:lastname }}', 'leave', this)" value="{% translate 'Valider' %}" name="status" type="submit"></input>
               {% endif %}
             </form>
-        </td>
-        <td>
+        </div>
+        <div>
           <a href="https://leaprint.sbb.ch" target="_blank">{% translate 'Vérifier la comptabilité' %}</a>
-        </td>
-      </tr>
+        </div>
+      </div>
     {% endwith %}
   {% endfor %}
 {% endif %}
@@ -36,32 +36,36 @@
 {% if accepted_shifts %}
   {% for shift in accepted_shifts %}
     {% with firstname=shift.1|add:' '  lastname=shift.2 %}
-      <tr id="info" class="info">
-        <td>
-          <strong>{% translate 'Date' %}</strong>
-          <p>{{ shift.0|date:"l d.m.Y" }}</p>
-        </td>
-        <td>
+      <div id="info" class="info confirm-shift">
+        <div>
+          <strong>{% translate 'Date' %}</strong></br>
+          {{ shift.0|date:"l d.m.Y" }}
+        </div>
+        <div>
           <strong>{% translate 'Collègue' %}</strong>
           <p>
             {{ firstname }}</br>
             {{ lastname }}
           </p>
-        </td>
-        <td colspan='2'>
-          <strong>{% translate 'Horaire de son tour' %}</strong>
-          <p>{{ shift.3|time:"H:i" }}</p>
-          <p>{{ shift.4|time:"H:i" }}</p>
-        </td>
-        <td colspan='3'>
+        </div>
+        <div>
+          <strong>{% translate 'Son tour' %}</strong><br>
+          {{ shift.9 }}
+        </div>
+        <div>
+          <strong>{% translate 'Horaire de son tour' %}</strong></br>
+          {{ shift.3|time:"H:i" }}</br>
+          {{ shift.4|time:"H:i" }}
+        </div>
+        <div>
           <form onclick="validate('{{ shift.8 }}', '{{ firstname|add:lastname }}', 'shift', this)" action="confirm_shift/" method="post">
             {% csrf_token %}
             {{ shift_forms|get_item:shift.7 }}
             <input value="{{ shift.7 }}" name="id" type="hidden">
             <input value="{% translate 'Valider' %}" name="status" type="submit"></input>
           </form>
-        </td>
-      </tr>
+        </div>
+      </div>
     {% endwith %}
   {% endfor %}
 {% endif %}

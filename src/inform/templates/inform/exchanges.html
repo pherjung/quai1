@@ -2,21 +2,21 @@
 
 {% if request_leaves %}
   {% for data in request_leaves %}
-    <tr id="info" class="info">
-      <td>
+    <div id="info" class="info helping-leave">
+      <div>
         <strong>{% translate 'Tour' %}</strong>
         </br>{{ data.request.user_shift.shift_name }} - {{ data.request.user_shift.depot }}
-      </td>
-      <td>
+      </div>
+      <div>
         <strong>{% translate 'Horaire' %}</strong>
         <p>{{ data.request.user_shift.start_hour|time:"H:i" }}</p>
         <p>{{ data.request.user_shift.end_hour|time:"H:i" }}</p>
-      </td>
-      <td>
+      </div>
+      <div>
         <strong>{% translate 'Remarque' %}</strong>
         {{ data.request.note|default_if_none:'' }}
-      </td>
-      <td colspan='3'>
+      </div>
+      <div>
         <strong>{% translate 'Congés en échange' %}</strong>
         <form id="leave" action="exchanges/accept/" method="post">
           {% csrf_token %}
@@ -25,7 +25,7 @@
           <button value="Accept" name="status" type="submit">{% translate 'Accepter' %}</button>
           <button value="Decline" name="status" type="submit">{% translate 'Décliner' %}</button>
         </form>
-      </td>
-    </tr>
+      </div>
+    </div>
   {% endfor %}
 {% endif %}
