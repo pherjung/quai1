@@ -156,12 +156,7 @@ body {
 .default-swap {background-color: lightgrey;}
 .swap {background-color: green;}
 
-.gifted {
-  display: grid;
-  grid-template-columns: repeat(2, auto);
-}
-
-.leave, .schedule, .tendency, .help-tendency-shifts, .accepted-tendency-shifts, .final-tendency-shifts, .summary-tendency-shifts {
+.gifted, .leave, .schedule, .tendency, .help-tendency-shifts, .accepted-tendency-shifts, .final-tendency-shifts, .summary-tendency-shifts {
   display: grid;
   grid-template-columns: repeat(3, auto);
 }
