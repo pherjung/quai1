@@ -422,7 +422,8 @@ def to_accept_shift(request):
         'request__user_shift',
         'giver_shift',
         'request',
-        'giver_shift__owner__email')
+        'giver_shift__owner__email',
+        'giver_shift__shift_name')
     shift_forms = {}
     for switch in accepted_shifts:
         shift_forms[switch[7]] = ValidateForm(request_leave=switch[5],
