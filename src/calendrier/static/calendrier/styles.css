@@ -148,20 +148,20 @@ body {
 .helping, .wish, .gift {background-color: yellow;}
 .give, .received {background-color: lightgreen;}
 
-.default-swap, .swap {
+.default-swap, .shift, .leave, .tendency {
   grid-row: 3;
   height: 30px;
   border: 1px solid black;
 }
 .default-swap {background-color: lightgrey;}
-.swap {background-color: green;}
+.shift, .leave, .tendency {background-color: green;}
 
-.gifted, .schedule, .tendency, .help-tendency-shifts, .accepted-tendency-shifts, .final-tendency-shifts, .summary-tendency-shifts {
+.gifted, .schedule-wish, .tendency-wish, .help-tendency-shifts, .accepted-tendency-shifts, .final-tendency-shifts, .summary-tendency-shifts {
   display: grid;
   grid-template-columns: repeat(3, auto);
 }
 
-.leave, .helping-leave, .confirm-leave, .summary-leave, .accepted-leave-back, .helping-schedule, .final-tendency {
+.leave-wish, .helping-leave, .confirm-leave, .summary-leave, .accepted-leave-back, .helping-schedule, .final-tendency {
   display: grid;
   grid-template-columns: repeat(4, auto);
 }

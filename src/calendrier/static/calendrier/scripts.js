@@ -164,11 +164,11 @@ function displayBlock(obj, id) {
     exchanges(full_date, '/calendar/gifts/');
   }
   var swap = shift.closest('.day').querySelector('#exchange');
-  if (swap.className === 'swap') {
-    exchanges(full_date, '/calendar/exchanges_shift');
-    exchanges(full_date, '/calendar/exchanges_leave');
-    exchanges(full_date, '/calendar/exchanges_tendency');
+  var swap_array = swap.className.split(' ');
+  for (let a = 0; a < swap_array.length; a++) {
+    exchanges(full_date, '/calendar/exchanges_'+swap_array[a]);
   }
+
   var validate = shift.closest('.day').querySelector('#accepted');
   if (validate?.className === 'fa-solid fa-envelope') {
     exchanges(full_date, '/calendar/to_accept_leave');

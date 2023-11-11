@@ -56,7 +56,7 @@ def monthly_calendar(request):
     for week in month_days:
         week_events = []
         for day in week:
-            validated = gifted = swaped = top_div = bottom_div = None
+            validated = gifted = swaped = top_div = bottom = None
             accepted = swaped_leave = swaped_shift = swaped_tendency = validated_tendency = validated_gift = validated_shift = validated_leave = False
             try:
                 shift = shifts.get(date=day)
@@ -103,10 +103,20 @@ def monthly_calendar(request):
                     swap_tendency = tendencies.filter(start_date=day,
                                                       giver_shifts__owner=request.user,
                                                       accepted=None).distinct()
-                    bottom_div = 'default-swap'
-                    if any([swap_shift.exists(), swap_leave.exists(), swap_tendency.exists()]):
-                        bottom_div = 'swap'
+                    bottom_div = []
+                    if swap_shift.exists():
+                        bottom_div.append('shift')
 
+                    if swap_leave.exists():
+                        bottom_div.append('leave')
+
+                    if swap_tendency.exists():
+                        bottom_div.append('tendency')
+
+                    if not any([swap_shift.exists(), swap_leave.exists(), swap_tendency.exists()]):
+                        bottom_div = ['default-swap']
+
+                    bottom = ' '.join(bottom_div)
                     # Accepted swap offer - shift
                     ok_shift_asker = work.filter(request__date=day,
                                                  request__user=request.user,
@@ -198,7 +208,7 @@ def monthly_calendar(request):
             except Shift.DoesNotExist:
                 shift = None
             week_events += [[shift, accepted, validated, swaped,
-                             gifted, top_div, bottom_div]]
+                             gifted, top_div, bottom]]
 
         events.append(week_events)
     context = {'events': events,

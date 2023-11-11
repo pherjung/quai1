@@ -1,7 +1,7 @@
 {% load i18n %}
 
 {% if tendency %}
-  <div id="info" class="info tendency">
+  <div id="info" class="info tendency-wish">
     <div>
       <strong>{% translate 'Date' %}</strong></br>
 	    {{ tendency.0.1|date:"l d.m.Y" }}</br>
@@ -28,7 +28,7 @@
 {% endif %}
 
 {% if wishes %}
-  <div id="info" class="info leave">
+  <div id="info" class="info leave-wish">
     <div>
       <strong>{% translate 'Date' %}</strong><br>
       {{ wishes.0.1 }}
@@ -53,7 +53,7 @@
 {% endif %}
 
 {% if schedules %}
-  <div id="info" class="info schedule">
+  <div id="info" class="info schedule-wish">
     <div>
       <strong>{% translate 'Souhait' %}</strong></br>
       {% if schedules.0.2 or schedules.0.3 %}
