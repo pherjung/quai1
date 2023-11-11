@@ -30,9 +30,10 @@ def gifts(request):
     ).values_list(
         'shift',
         'shift__date')
-    gifts_form = {}
-    for item in gifted_leaves:
-        gifts_form[item[0]] = DeleteForm(leave_id=item[0])
+    if gifted_leaves.exists():
+        gifts_form = DeleteForm(leave_id=gifted_leaves.first()[0])
+    else:
+        gifts_form = None
 
     context = {'gifts': gifted_leaves,
                'gifts_form': gifts_form}

@@ -1,20 +1,18 @@
 {% load i18n %}
 
-{% if gifts %}
-  {% for gift in gifts %}
-    <div id="info" class="info gifted">
-      <div>
-        <strong>{% translate 'Souhait' %}</strong></br>
-        <span>Offrir son congé</span>
-      </div>
-      <div>
-        <form action="wish/delete/" method="post">
-          {% csrf_token %}
-          {{ gifts_form|get_item:gift.0 }}
-          <input value="gift" name="shift" type="hidden">
-          <input value="{% translate 'Supprimer' %}" name="status" type="submit"></input>
-        </form>
-      </div>
+{% if gifts_form %}
+  <div id="info" class="info gifted">
+    <div>
+      <strong>{% translate 'Souhait' %}</strong></br>
+      <span>Offrir son congé</span>
     </div>
-  {% endfor %}
+    <div>
+      <form action="wish/delete/" method="post">
+        {% csrf_token %}
+        {{ gifts_form.as_p }}
+        <input value="gift" name="shift" type="hidden">
+        <input value="{% translate 'Supprimer' %}" name="status" type="submit"></input>
+      </form>
+    </div>
+  </div>
 {% endif %}
