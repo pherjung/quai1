@@ -36,11 +36,13 @@ function next_month(){
 function printForms(obj) {
   var shift = obj.querySelector("#shift");
   var class_div = shift.closest('div').className;
+  const day = shift.closest('.day').className;
   var table = shift.closest('.month');
   var index = shift.closest('.week');
   // Insert a row with a cross
   index.insertAdjacentHTML("afterend", "<div class='info'></div>");
   var info = $('.info');
+  info[0].setAttribute('id', day);
   var xmark = document.getElementById('xmark');
   xmark.className += " responsive";
   // Insert a row with all forms
@@ -81,13 +83,12 @@ function switchDisplay(obj) {
     // Copy cross and forms outside the calendar
     parent.append(element);
     parent.append(forms);
+    // Open once again if user clicked on another day.
+    var date_cal = obj.className;
+    const date_form = document.getElementById(date_cal);
     // Remove all elements with the class info
     $('.info').remove();
-    // Open once again if user clicked on a day.
-    var date_cal = obj.className.replace(/_/g, ' ');
-    date_cal = date_cal.replace('day ', '');
-    const date_form = forms.querySelector('#full_date').textContent;
-    if (obj.localName === 'div' && date_cal != date_form) {
+    if (obj.localName === 'div' && date_cal != date_form?.id) {
       printForms(obj);
     }
   }
