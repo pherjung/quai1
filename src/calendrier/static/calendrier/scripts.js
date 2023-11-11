@@ -51,12 +51,11 @@ function printForms(obj) {
     row_forms.className = "info hidden";
   } else {
     row_forms.className = 'info';
+    var box = document.getElementById('box');
+    box.className += " responsive";
+    info.append(box);
+    displayRelevantForm(obj);
   }
-
-  var box = document.getElementById('box');
-  box.className += " responsive";
-  info.append(box);
-  displayRelevantForm(obj);
 }
 
 function toggleSelected(obj) {
