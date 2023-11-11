@@ -12,7 +12,7 @@ sys.path.append(os.path.abspath(QUAI1))
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'quai1.settings')
 django.setup()
 
-from quai1.const import LEAVES
+from quai1.const import LEAVES, RES
 from login.models import CustomUser, Depot
 from calendrier.models import Shift
 from exchange.models import Request_shift, Request_shift_log, Request_leave, Request_leave_log, Request_tendency, Request_tendency_log
@@ -205,7 +205,7 @@ def check_serie(shifts):
     end = shifts.last().date
     range_date = (end-start).days+1
     user_shifts = shifts.filter(
-        Q(shift_name='200') | Q(start_hour__isnull=False),
+        Q(shift_name__in=RES) | Q(start_hour__isnull=False),
     )
     return len(user_shifts) == range_date
 

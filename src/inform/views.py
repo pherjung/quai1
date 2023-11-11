@@ -2,12 +2,13 @@ import json
 from datetime import datetime
 import json
 import re
+
 from django.template.defaulttags import register
 from django.shortcuts import render
 from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.db.models import Q
-from quai1.const import LEAVES
+from quai1.const import LEAVES, RES
 from exchange.models import Request_leave, Request_leave_log, Give_leave, Request_shift, Request_shift_log, Request_tendency, Request_tendency_log, Request_tendency_possibility
 from exchange.update_shift import exclude_illegal
 from calendrier.models import Shift
@@ -153,7 +154,7 @@ def retrieve_ungiven_leaves(request):
     giver_dates = gifted_leave.order_by().distinct('shift__date').values('shift__date')
     donor_shifts = Shift.objects.filter(
         (Q(owner=request.user) & Q(date__in=giver_dates)) &
-        (Q(start_hour__isnull=False) | Q(shift_name__in=['200', '201']))
+        (Q(start_hour__isnull=False) | Q(shift_name__in=RES))
     )
     gifted_shifts = gifted_leave.filter(shift__date__in=donor_shifts.values('date'))
     # Check that asker can swap back
@@ -312,7 +313,7 @@ def accept(request):
                         except Shift.DoesNotExist:
                             # In this case, it should be created
                             continue
-                        if wish.start_hour or wish.shift_name in ['200', '201']:
+                        if wish.start_hour or wish.shift_name in RES:
                             req.wished_dates.add(wish)
     else:
         if 'accept_decline_date' in request.POST:

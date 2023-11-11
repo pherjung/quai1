@@ -4,6 +4,7 @@ from django.shortcuts import render
 from django.utils.translation import get_language
 from django.db.models import Q
 from exchange.models import Request_leave_log, Request_shift_log, Request_tendency_log, Give_leave
+from .const import RES
 from .forms import PublicWishes
 
 
@@ -39,7 +40,7 @@ def public_wishes(request):
                 tendencies = Request_tendency_log.objects.filter(
                     (Q(start_date__gte=today) | Q(end_date__gte=today)) &
                     Q(user_shifts__depot=depot) & Q(public=True) |
-                    Q(user_shifts__shift_name__in=['200', '201']) & Q(user__depot=depot)
+                    Q(user_shifts__shift_name__in=RES) & Q(user__depot=depot)
                 ).order_by().distinct()
                 context['shifts'] = shifts
                 context['leaves'] = leaves

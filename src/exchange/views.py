@@ -4,6 +4,7 @@ from django.urls import reverse
 from django.db import IntegrityError
 from django.db.models import Q
 
+from quai1.const import RES
 from calendrier.models import Shift
 from .forms import LeaveForms, RequestForms
 from .models import Give_leave, Request_shift_log, Request_leave_log, Request_tendency_log
@@ -54,7 +55,7 @@ def modify_shift(request):
                 shifts = Shift.objects.filter(
                     Q(**query) |
                     Q(date=form_date,
-                      shift_name__iregex=(r'^200'),
+                      shift_name__in=RES,
                       owner__depot__in=query['depot__in'])
                 ).exclude(Q(owner=request.user) |
                           Q(start_hour__lt=hour_range['start_hour']) |

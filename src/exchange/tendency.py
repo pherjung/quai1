@@ -8,7 +8,7 @@ from django.db.models import Q, Count
 from calendrier.models import Shift
 from exchange.rest_time import find_2serie, define_art, horary
 from .models import Request_tendency
-from quai1.const import LEAVES
+from quai1.const import LEAVES, RES
 from itertools import groupby
 from operator import itemgetter
 
@@ -71,7 +71,7 @@ def dates(request):
 
     if toggle is None:
         shifts = Shift.objects.filter(date__range=[first_day_serie, day_before_weekend],
-                                      owner=request.user).exclude(shift_name='200')
+                                      owner=request.user).exclude(shift_name__in=RES)
         if len(shifts) > 0 and date != first_day_serie:
             list_dates = [first_day_serie]
         else:
@@ -111,13 +111,13 @@ def check_depot(shifts):
                 query_depot |= (
                     Q(date__range=[start, end]) &
                     Q(owner__depot=depot) &
-                    Q(shift_name__in=['200', '201'])
+                    Q(shift_name__in=RES)
                 )
             else:
                 query_depot = (
                     Q(date__range=[start, end]) &
                     Q(owner__depot__in=user_depot) &
-                    Q(shift_name__in=['200', '201'])
+                    Q(shift_name__in=RES)
                 )
                 query_depot |= (
                     Q(date__range=[start, end]) &
@@ -137,7 +137,7 @@ def check_depot(shifts):
                     query_depot |= (
                         Q(date=value[0]) &
                         Q(owner__depot=value[1]) &
-                        Q(shift_name__in=['200', '201'])
+                        Q(shift_name__in=RES)
                     )
                 else:
                     query_depot |= (
@@ -148,7 +148,7 @@ def check_depot(shifts):
                     query_depot |= (
                         Q(date=value[0]) &
                         Q(owner__depot__in=user_depot) &
-                        Q(shift_name__in=['200', '201'])
+                        Q(shift_name__in=RES)
                     )
 
     return query_depot

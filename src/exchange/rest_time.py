@@ -79,7 +79,7 @@ def find_2serie(last, date, username, next_serie):
                     if not_exist > 1:
                         break
                     continue
-                if leave_day.start_hour or leave_day.shift_name == '200':
+                if leave_day.start_hour or leave_day.shift_name in const.RES:
                     serie += 1
                     i += a
                     break
