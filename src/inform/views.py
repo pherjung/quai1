@@ -277,9 +277,10 @@ def accept(request):
                     if not possibilities.empty:
                         illegal = poss.remove_illegal_first_last(request_id.tendency, users_more_days, possibilities)
                         if not flexible:
-                            illegal.append(poss.remove_illegal_first_last(not request_id.tendency, users_more_days, possibilities))
-                        illegal.append(poss.remove_illegal_not_following(illegal, users_more_days, possibilities))
-                        poss.save_all_possibilities(request_id, req, possibilities, illegal)
+                            illegal = poss.remove_illegal_first_last(not request_id.tendency, users_more_days, possibilities)
+
+                        illegal = poss.remove_illegal_not_following(illegal, users_more_days, possibilities)
+                        poss.save_all_possibilities(request_id, req, possibilities, set(illegal))
                 # Decline leave
                 case _ as art if not art and not accepted:
                     Request_leave.objects.filter(

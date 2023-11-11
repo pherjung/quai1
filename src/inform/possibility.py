@@ -113,4 +113,5 @@ def save_all_possibilities(request_id, req, all_possibilities, illegal_ids):
     legal_possibilities = legal_possibilities[~legal_possibilities.index.isin(illegal_ids)]
     legal_possibilities.apply(new_possibilities, args=([True]), axis=1)
     illegal_possibilities = all_possibilities[all_possibilities.index.isin(illegal_ids)]
-    illegal_possibilities.apply(new_possibilities, args=([False]), axis=1)
+    if not illegal_possibilities.empty:
+        illegal_possibilities.apply(new_possibilities, args=([False]), axis=1)

@@ -297,8 +297,8 @@ def update_tendency(user, request_tendency_logs):
             possibilities = poss.construct_possibilities(df)
             if not possibilities.empty:
                 illegal = poss.remove_illegal_first_last(log.tendency, users_more_days, possibilities)
-                illegal.append(poss.remove_illegal_not_following(illegal, users_more_days, possibilities))
-                poss.save_all_possibilities(log, donations, possibilities, illegal)
+                illegal = poss.remove_illegal_not_following(illegal, users_more_days, possibilities)
+                poss.save_all_possibilities(log, donations, possibilities, set(illegal))
 
 
 
