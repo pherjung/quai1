@@ -22,14 +22,18 @@ def dates(request):
     )
     if last_shift:
         day_before_weekend -= timedelta(days=1)
+
     first_day_serie = find_2serie(True, date, request.user, False)
     first_day_serie += timedelta(days=1)
     yesterday = date-timedelta(days=1)
     yesterday_shift = Shift.objects.get(date=yesterday, owner=request.user)
-    toggle_last_day = define_art(yesterday_shift)
+    toggle_yesterday = define_art(yesterday_shift)
+    shift_before_weekend = Shift.objects.get(date=day_before_weekend, owner=request.user)
+    toggle_last_day = define_art(shift_before_weekend)
     list_dates = []
     tendencies = [(False, _('Matin')), (True, _('Soir'))]
-    match toggle_last_day:
+    # Need to check what kind of shift is yesterday to check if it's the start of the serie
+    match toggle_yesterday:
         case 'evening' | 'night-end' | 'morning-end':
             serie_start = False
             list_dates.append(first_day_serie)
@@ -47,9 +51,13 @@ def dates(request):
     user_shift = Shift.objects.get(date=date, owner=request.user)
     toggle = define_art(user_shift)
     if toggle in ('night-start', 'morning-start') and serie_start:
-        list_dates.append(day_before_weekend)
         if toggle_last_day in ('night-start', 'morning-start'):
+            list_dates.append(day_before_weekend)
             tendencies = [(True, _('Soir'))]
+        else:
+            while date != day_before_weekend:
+                date += timedelta(days=1)
+                list_dates.append(date.date())
 
     if toggle == 'middle':
         list_dates.append(day_before_weekend)
@@ -58,7 +66,6 @@ def dates(request):
         while date != day_before_weekend:
             date += timedelta(days=1)
             list_dates.append(date.date())
-        list_dates.sort(reverse=True)
         if toggle_last_day in ('evening', 'night-end', 'morning-end'):
             tendencies = [(False, _('Matin'))]
 
@@ -71,8 +78,8 @@ def dates(request):
             while date != day_before_weekend:
                 date += timedelta(days=1)
                 list_dates.append(date.date())
-            list_dates.sort(reverse=True)
 
+    list_dates.sort(reverse=True)
     context = {'serie_start': serie_start,
                'dates': list_dates,
                'tendencies': tendencies}
