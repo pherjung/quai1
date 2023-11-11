@@ -17,9 +17,6 @@
         <strong>{% translate 'Remarque' %}</strong></br>
         {{ shift.request.note|default_if_none:'' }}
       </div>
-      {% with know=skills|get_item:shift.request.id %}
-        {% include 'inform/skills.html' %}
-      {% endwith %}
       <div>
         <form id="shift" action="exchanges/accept/" method="post">
           {% csrf_token %}
@@ -29,6 +26,11 @@
           <button value="Decline" name="status" type="submit">{% translate 'Décliner' %}</button>
         </form>
       </div>
+    </div>
+    <div class="info">
+      {% with know=skills|get_item:shift.id %}
+        {% include 'inform/skills.html' %}
+      {% endwith %}
     </div>
   {% endfor %}
 {% endif %}
