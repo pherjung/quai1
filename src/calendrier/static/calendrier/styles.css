@@ -156,12 +156,12 @@ body {
 .default-swap {background-color: lightgrey;}
 .swap {background-color: green;}
 
-.gifted, .leave, .schedule, .tendency, .help-tendency-shifts, .accepted-tendency-shifts, .final-tendency-shifts, .summary-tendency-shifts {
+.gifted, .schedule, .tendency, .help-tendency-shifts, .accepted-tendency-shifts, .final-tendency-shifts, .summary-tendency-shifts {
   display: grid;
   grid-template-columns: repeat(3, auto);
 }
 
-.helping-leave, .confirm-leave, .summary-leave, .accepted-leave-back, .helping-schedule, .final-tendency {
+.leave, .helping-leave, .confirm-leave, .summary-leave, .accepted-leave-back, .helping-schedule, .final-tendency {
   display: grid;
   grid-template-columns: repeat(4, auto);
 }

@@ -48,18 +48,20 @@ def wishes(request):
         start_date=date,
         active=True
     ).values_list('id', 'start_date', 'end_date', 'tendency', 'note')
-    tendency_form = {}
-    for serie in tendency:
-        tendency_form[serie[0]] = DeleteForm(leave_id=serie[0]).as_p()
+    tendency_form = None
+    if tendency.exists():
+        serie = tendency.first()[0]
+        tendency_form = DeleteForm(leave_id=serie).as_p()
 
     user_wishes = Request_leave_log.objects.filter(
         user=request.user,
         active=True,
         date=date,
     ).values_list('id', 'date', 'note')
-    wishes_dict = {}
-    for item in user_wishes:
-        wishes_dict[item[0]] = DeleteForm(leave_id=item[0]).as_p()
+    wish = None
+    if user_wishes.exists():
+        item = user_wishes.first()[0]
+        wish = DeleteForm(leave_id=item).as_p()
 
     schedules = Request_shift_log.objects.filter(
         user=request.user,
@@ -73,14 +75,15 @@ def wishes(request):
         'end_hour1',
         'end_hour2',
         'id')
-    schedules_form = {}
-    for day in schedules:
-        schedules_form[day[6]] = DeleteForm(leave_id=day[6])
+    schedules_form = None
+    if schedules.exists():
+        day = schedules.first()[6]
+        schedules_form = DeleteForm(leave_id=day)
 
     context = {'tendency': tendency,
                'tendency_form': tendency_form,
                'wishes': user_wishes,
-               'wishes_form': wishes_dict,
+               'wishes_form': wish,
                'schedules': schedules,
                'schedules_form': schedules_form}
     return render(request, 'inform/user_wishes.html', context)

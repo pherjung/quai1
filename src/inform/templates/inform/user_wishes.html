@@ -1,85 +1,83 @@
 {% load i18n %}
 
 {% if tendency %}
-  {% for serie in tendency %}
-    <div id="info" class="info tendency">
-      <div>
-        <strong>{% translate 'Date' %}</strong></br>
-	      {{ serie.1|date:"l d.m.Y" }}</br>
-	      {{ serie.2|date:"l d.m.Y" }}
-      </div>
-      <div>
-        <strong>{% translate 'Tendance souhaitée' %}</strong></br>
-        {% if serie.3 %}
-	        {% translate 'Soir' %}
-        {% else %}
-	        {% translate 'Matin' %}
-        {% endif %}
-      </div>
-      <div>
-        </br>
-        <form action="wish/delete/" method="post">
-          {% csrf_token %}
-          {{ tendency_form|get_item:serie.0 }}
-          <input value="tendency" name="shift" type="hidden">
-          <input value="{% translate 'Supprimer' %}" name="status" type="submit"></input>
-        </form>
-      </div>
+  <div id="info" class="info tendency">
+    <div>
+      <strong>{% translate 'Date' %}</strong></br>
+	    {{ tendency.0.1|date:"l d.m.Y" }}</br>
+	    {{ tendency.0.2|date:"l d.m.Y" }}
     </div>
-  {% endfor %}
+    <div>
+      <strong>{% translate 'Tendance souhaitée' %}</strong></br>
+      {% if tendency.0.3 %}
+	      {% translate 'Soir' %}
+      {% else %}
+	      {% translate 'Matin' %}
+      {% endif %}
+    </div>
+    <div>
+      </br>
+      <form action="wish/delete/" method="post">
+        {% csrf_token %}
+        {{ tendency_form }}
+        <input value="tendency" name="shift" type="hidden">
+        <input value="{% translate 'Supprimer' %}" name="status" type="submit"></input>
+      </form>
+    </div>
+  </div>
 {% endif %}
 
 {% if wishes %}
-  {% for wish in wishes %}
-    <div id="info" class="info leave">
-      <div>
-        <strong>{% translate 'Souhait' %}</strong></br>
-        {% translate 'Congé' %}
-      </div>
-      <div>
-        <strong>{% translate 'Note' %}</strong></br>
-        {{ wish.2|default_if_none:'' }}
-      </div>
-      <div>
-        <form action="wish/delete/" method="post">
-          {% csrf_token %}
-          {{ wishes_form|get_item:wish.0 }}
-          <input value="leave" name="shift" type="hidden">
-          <input value="{% translate 'Supprimer' %}" name="status" type="submit"></input>
-        </form>
-      </div>
+  <div id="info" class="info leave">
+    <div>
+      <strong>{% translate 'Date' %}</strong><br>
+      {{ wishes.0.1 }}
     </div>
-  {% endfor %}
+    <div>
+      <strong>{% translate 'Souhait' %}</strong></br>
+      {% translate 'Congé' %}
+    </div>
+    <div>
+      <strong>{% translate 'Note' %}</strong></br>
+      {{ wishes.0.2|default_if_none:'' }}
+    </div>
+    <div>
+      <form action="wish/delete/" method="post">
+        {% csrf_token %}
+        {{ wishes_form }}
+        <input value="leave" name="shift" type="hidden">
+        <input value="{% translate 'Supprimer' %}" name="status" type="submit"></input>
+      </form>
+    </div>
+  </div>
 {% endif %}
 
 {% if schedules %}
-  {% for day in schedules %}
-    <div id="info" class="info schedule">
-      <div>
-        <strong>{% translate 'Souhait' %}</strong></br>
-        {% if day.2 or day.3 %}
-          {% translate 'Entrée de service' %}</br>
-        {% elif day.4 or day.5 %}
-          {% translate 'Fin de service' %}</br>
-        {% endif %}
+  <div id="info" class="info schedule">
+    <div>
+      <strong>{% translate 'Souhait' %}</strong></br>
+      {% if schedules.0.2 or schedules.0.3 %}
+        {% translate 'Entrée de service' %}</br>
+      {% elif schedules.0.4 or day.5 %}
+        {% translate 'Fin de service' %}</br>
+      {% endif %}
 
-        {{ day.2|default_if_none:'' }}
-        {{ day.3|default_if_none:'' }}
-        {{ day.4|default_if_none:'' }}
-        {{ day.5|default_if_none:'' }}
-      </div>
-      <div>
-        <strong>{% translate 'Note' %}</strong></br>
-        {{ day.1|default_if_none:'' }}
-      </div>
-      <div>
-        <form action="wish/delete/" method="post">
-          {% csrf_token %}
-          {{ schedules_form|get_item:day.6 }}
-          <input value="shift" name="shift" type="hidden">
-          <input value="{% translate 'Supprimer les souhaits non statués' %}" name="status" type="submit"></input>
-        </form>
-      </div>
+      {{ schedules.0.2|default_if_none:'' }}
+      {{ schedules.0.3|default_if_none:'' }}
+      {{ schedules.0.4|default_if_none:'' }}
+      {{ schedules.0.5|default_if_none:'' }}
     </div>
-  {% endfor %}
+    <div>
+      <strong>{% translate 'Note' %}</strong></br>
+      {{ schedules.0.1|default_if_none:'' }}
+    </div>
+    <div>
+      <form action="wish/delete/" method="post">
+        {% csrf_token %}
+        {{ schedules_form }}
+        <input value="shift" name="shift" type="hidden">
+        <input value="{% translate 'Supprimer les souhaits non statués' %}" name="status" type="submit"></input>
+      </form>
+    </div>
+  </div>
 {% endif %}
