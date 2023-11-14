@@ -4,7 +4,8 @@ from login.models import Depot
 
 
 class PublicWishes(forms.Form):
-    depot = forms.ChoiceField(
-        label="Souhaits du dépôt",
-        choices=[*Depot.objects.all().values_list('id', 'name')],
-        required=True)
+    def depot(self):
+        return forms.ChoiceField(
+            label="Souhaits du dépôt",
+            choices=[*Depot.objects.all().values_list('id', 'name')],
+            required=True)

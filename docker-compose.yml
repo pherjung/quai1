@@ -52,7 +52,6 @@ services:
     secrets:
       - django_password
       - pgsql_password
-    command: ${COMMAND}
     volumes:
       - ./src:/srv
       - logs:/var/log
