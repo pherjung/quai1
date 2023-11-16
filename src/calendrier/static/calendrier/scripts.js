@@ -165,8 +165,10 @@ function displayBlock(obj, id) {
   }
   var swap = shift.closest('.day').querySelector('#exchange');
   var swap_array = swap.className.split(' ');
-  for (let a = 0; a < swap_array.length; a++) {
-    exchanges(full_date, '/calendar/exchanges_'+swap_array[a]);
+  if (swap_array[0] != 'default-swap') {
+    for (let a = 0; a < swap_array.length; a++) {
+      exchanges(full_date, '/calendar/exchanges_'+swap_array[a]);
+    }
   }
 
   var validate = shift.closest('.day').querySelector('#accepted');
