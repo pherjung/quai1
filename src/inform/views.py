@@ -104,7 +104,7 @@ def delete_wish(request):
                 case 'shift':
                     Request_shift.objects.filter(
                         request__id=form.cleaned_data['leave'],
-                        user_shift__owner=request.user,
+                        request__user=request.user,
                     ).delete()
                     Request_shift_log.objects.filter(
                         id=form.cleaned_data['leave'],
@@ -122,7 +122,7 @@ def delete_wish(request):
                 case 'leave':
                     Request_leave.objects.filter(
                         request__id=form.cleaned_data['leave'],
-                        user_shift__owner=request.user,
+                        request__user=request.user,
                     ).delete()
                     Request_leave_log.objects.filter(
                         user=request.user,
