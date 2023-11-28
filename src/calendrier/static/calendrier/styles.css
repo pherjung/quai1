@@ -97,7 +97,6 @@ body {
 }
 
 #dates-hidden {display: none;}
-#dates {display: flex;}
 
 #button {
   padding-top: 10px;
@@ -114,11 +113,6 @@ body {
   height: 150px;
   gap: 5px;
   margin-top: 5px;
-}
-
-.day {
-  display: grid;
-  grid-template-rows: auto;
 }
 
 .container.date {
