@@ -309,7 +309,7 @@ function validate_tendency(data, mails, obj) {
 function validate(cc, donor, subject, obj) {
   var to = "repartition@sbb.ch";
   var date1 = obj.closest('#info').querySelector('div > p').textContent;
-  var msg1 = gettext("Bonjour, j'échange avec");
+  var msg1 = gettext("Bonjour,%0D%0AJ'échange avec");
   switch(subject) {
     case 'leave':
       var subj_raw = gettext('Échange congé');
