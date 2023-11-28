@@ -5,7 +5,7 @@
       <div id="info" class="info confirm-leave">
         <div>
           <strong>{% translate 'Date' %}</strong></br>
-          {{ leave.request.user_shift.date|date:"l d.m.Y" }}
+          <p>{{ leave.request.user_shift.date|date:"l d.m.Y" }}</p>
         </div>
         <div>
           <strong>{% translate 'Collègue' %}</strong>
