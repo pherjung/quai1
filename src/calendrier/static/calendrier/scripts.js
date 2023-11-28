@@ -104,7 +104,7 @@ function exchanges(date, url) {
     data: JSON.stringify(date),
     url: url,
     success: function(data){
-      $('.info').last().after("<tr id='info' class='info'></tr>");
+      $('.info').last().after("<div id='info' class='info'></div>");
       $('.info').last().replaceWith(data);
       if (url === '/calendar/exchanges_leave') {
         cal_forms = $('.form-control');

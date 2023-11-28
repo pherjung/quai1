@@ -9,8 +9,10 @@
       </div>
       <div>
         <strong>{% translate 'Horaire' %}</strong>
-        <p>{{ data.request.user_shift.start_hour|time:"H:i" }}</p>
-        <p>{{ data.request.user_shift.end_hour|time:"H:i" }}</p>
+        <p>
+			{{ data.request.user_shift.start_hour|time:"H:i" }}</br>
+			{{ data.request.user_shift.end_hour|time:"H:i" }}
+		</p>
       </div>
       <div>
         <strong>{% translate 'Remarque' %}</strong>
