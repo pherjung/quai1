@@ -12,7 +12,7 @@ def exclude_illegal_donors(donors, user_shift):
     user_shift->Shift object
     return only legal shifts
     """
-    donor_to_remove = list()
+    donor_to_remove = []
     for donor in donors:
         # Save to the logs donator's name and his shift_name
         time_range = start_end_hour(user_shift.date, donor)
@@ -30,17 +30,19 @@ def search_leaves(user, log_id):
     user->CustomUser
     log_id->exchange.models.Request_leave_log
     """
+    depots = user.depot.all()
     # Recover all given leaves
+    # gifted_leaves aren't used anymore as I expect a leave to be swap in both directions
     gifted_leaves = Give_leave.objects.filter(
         shift__date=log_id.date,
-        shift__owner__depot__in=[x.id for x in user.depot.all()],
+        shift__owner__depot__in=depots,
     ).exclude(shift__owner=user).values_list('shift_id', flat=True).distinct()
     # Find all leaves
     available_leaves = Shift.objects.filter(
         date=log_id.date,
         start_hour=None,
         shift_name__iregex=r'(C|R)T*',
-        owner__depot__in=[x.id for x in user.depot.all()]
+        owner__depot__in=depots,
     ).exclude(owner=user).distinct()
     return gifted_leaves, available_leaves
 
@@ -52,6 +54,7 @@ def write_legal_leaves(user, log_id, user_shift):
     log_id->Request_leave_log
     user_shift->Shift
     """
+    # gifts aren't used anymore as I expect a leave to be swap in both directions
     gifts, available_leaves = search_leaves(user, log_id)
     donors = available_leaves.values_list('owner__username', flat=True)
     # Exclude unchangeable leaves
@@ -94,7 +97,7 @@ def search_shifts(user, form, form_date, switch):
         tolerance_start = form.tolerance_start
 
     query = {'date': form_date,
-             'depot__in': [x.id for x in user.depot.all()],
+             'depot__in': user.depot.all(),
              }
     condition = 0
     condition += bool(start_hour1)
