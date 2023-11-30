@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, time
 
 from calendrier.models import Shift
+from quai1.const import LEAVES
 from .models import Give_leave, Request_leave, Request_shift
 from .rest_time import start_end_hour
 
@@ -41,7 +42,7 @@ def search_leaves(user, log_id):
     available_leaves = Shift.objects.filter(
         date=log_id.date,
         start_hour=None,
-        shift_name__iregex=r'(C|R)T*',
+        shift_name__in=LEAVES,
         owner__depot__in=depots,
     ).exclude(owner=user).distinct()
     return gifted_leaves, available_leaves
