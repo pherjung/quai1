@@ -15,7 +15,7 @@
     </select>
 {% else %}
     {% if dates %}
-        <p>{% translate "Veuillez sélectionner à partir du " %}{{ dates.0 }}</p>
+        <p>{% translate "Veuillez sélectionner à partir du " %}{{ dates.0|date:'d.m.Y' }}</p>
     {% else %}
         <p>{% translate "Jour isolé. Impossible de basculer la tendance" %}</p>
     {% endif %}
