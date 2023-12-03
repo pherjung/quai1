@@ -227,6 +227,7 @@ def start_end_hour(datum, username):
     username->str
     return a dict with 2 datetime.time objects
     """
-    horary_range = {'start_hour': horary(True, datum, username),
-                    'end_hour': horary(False, datum, username)}
+    date = datetime.combine(datum, time(0, 0))
+    horary_range = {'start_hour': horary(True, date, username),
+                    'end_hour': horary(False, date, username)}
     return horary_range
