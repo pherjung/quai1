@@ -595,7 +595,7 @@ def helping(request):
         'request__user_shift__end_hour',
         'request__user_shift__owner__first_name',
         'request__user_shift__owner__last_name',
-        'note')
+        'request__note')
     # Given tendencies
     accepted_tendencies = Request_tendency.objects.filter(
         giver_shifts__owner=request.user,
@@ -621,7 +621,7 @@ def summary_received(request):
         'request__date',
         'giver_shift__owner__first_name',
         'giver_shift__owner__last_name',
-        'note',
+        'request__note',
         'given_shift__date',
         'giver_shift__owner')
     # return_leave
@@ -644,7 +644,7 @@ def summary_received(request):
         'giver_shift__end_hour',
         'giver_shift__owner__first_name',
         'giver_shift__owner__last_name',
-        'note')
+        'request__note')
     # Choosen possibility
     possibility = Request_tendency_possibility.objects.filter(
         request__user=request.user,

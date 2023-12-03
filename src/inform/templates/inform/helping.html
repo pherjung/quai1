@@ -27,7 +27,7 @@
       </div>
       <div>
         <strong>{% translate 'Notes' %}</strong><br>
-        {{ accept.note|default_if_none:'-' }}
+        {{ accept.request.note|default_if_none:'-' }}
       </div>
       <div colspan="5">
         {% if accept.given_shift %}
@@ -58,7 +58,7 @@
       </div>
       <div>
         <strong>{% translate 'Notes' %}</strong><br>
-        {{ return.note|default_if_none:'-' }}
+        {{ return.request.note|default_if_none:'-' }}
       </div>
       <div>
         <strong>{% translate 'En échange' %}</strong><br>

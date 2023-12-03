@@ -96,7 +96,6 @@ class Request_leave(models.Model):
     giver_shift = models.ForeignKey(Shift,
                                     related_name='giver_leave',
                                     on_delete=models.CASCADE)
-    note = models.TextField(null=True)
     accepted = models.BooleanField(null=True)
     validated = models.BooleanField(default=False)
     wished_dates = models.ManyToManyField(Shift,
@@ -113,7 +112,6 @@ class Request_shift(models.Model):
     giver_shift = models.ForeignKey(Shift,
                                     related_name='request_shift',
                                     on_delete=models.CASCADE)
-    note = models.TextField(null=True)
     accepted = models.BooleanField(null=True)
     confirmed = models.BooleanField(default=False)
     request = models.ForeignKey(Request_shift_log,

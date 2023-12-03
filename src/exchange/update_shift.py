@@ -88,7 +88,6 @@ def write_legal_leaves(user, log_id, user_shift):
         # Check if available leave is not already a gift
         Request_leave.objects.get_or_create(  # Here create again
             giver_shift=give_it,
-            note=log_id.note,
             validated=False,
             request=log_id,
         )
@@ -219,12 +218,11 @@ def exclude_illegal_shift(asker_shift, donor_shifts):
     return donor_shifts.filter(id__in=remove)
 
 
-def write_legal_shifts(user_shift, shifts, note, log):
+def write_legal_shifts(user_shift, shifts, log):
     """
     Write legal shifts. Remove illegal swap offer if exists
     user_shift->Shift object
     shifts->QuerySet
-    note->str
     log->Request_shift_log object
     """
     to_remove = exclude_illegal_shift(user_shift, shifts)
@@ -233,7 +231,6 @@ def write_legal_shifts(user_shift, shifts, note, log):
     for shift in givers_shifts:
         Request_shift.objects.create(
             giver_shift=shift,
-            note=note,
             request=log,
         )
         logger.info("Ask %s if he can swap his shift the %s with %s", shift.owner,
