@@ -351,6 +351,10 @@ def accept(request):
                             continue
                         if wish.start_hour or wish.shift_name in RES:
                             req.wished_dates.add(wish)
+        else:
+            # Only AcceptDeclineDateForm can be no valid
+            logger.info("%s accepted a leave without asking a leave back", request.user)
+            return render(request, "inform/no_dates.html")
     else:
         if 'accept_decline_date' in request.POST:
             AcceptDeclineDateForm()

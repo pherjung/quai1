@@ -1,6 +1,7 @@
 from datetime import datetime
 import logging
 from django.http import HttpResponseRedirect
+from django.shortcuts import render
 from django.urls import reverse
 from django.db import IntegrityError
 from django.db.models import Q
@@ -45,72 +46,93 @@ def modify_shift(request):
                                            owner=request.user)
             note = form.cleaned_data['note']
             public = form.cleaned_data['public']
-            if form.cleaned_data['request_leave'] == 'request_leave':
-                wishes = Request_leave_log.objects.create(
-                    user=request.user,
-                    date=form_date,
-                    user_shift=user_shift,
-                    note=note,
-                    public=public,
-                )
-                write_legal_leaves(request.user, wishes, user_shift)
-            elif form.cleaned_data['request_leave'] == 'schedule':
-                query = search_shifts(request.user, form, form_date, True)
-                # Shift starting from range start_hour_1 +/- tolerance
-                shifts = Shift.objects.filter(
-                    Q(**query) |
-                    Q(date=form_date,
-                      shift_name__in=RES,
-                      owner__depot__in=query['depot__in'])
-                ).exclude(Q(owner=request.user) |
-                          Q(start_hour__lt=hour_range['start_hour']) |
-                          Q(end_hour__gt=hour_range['end_hour'])
-                          ).distinct()
-                log = Request_shift_log.objects.create(
-                    user=request.user,
-                    user_shift=user_shift,
-                    date=form_date,
-                    start_hour1=form.cleaned_data['start_hour_1'],
-                    start_hour2=form.cleaned_data['start_hour_2'],
-                    tolerance_start=form.cleaned_data['tolerance_start'],
-                    end_hour1=form.cleaned_data['end_hour_1'],
-                    end_hour2=form.cleaned_data['end_hour_2'],
-                    tolerance_end=form.cleaned_data['tolerance_end'],
-                    public=public,
-                    note=note
-                )
-                write_legal_shifts(user_shift, shifts, note, log)
-            elif form.cleaned_data['request_leave'] == 'tendency':
-                tendency_end = datetime.strptime(form.cleaned_data['date_tendency'], "%Y-%m-%d")
-                end_hour = horary(False, tendency_end, request.user)
-                asker_shifts = Shift.objects.filter(owner=request.user,
-                                                    date__range=[form_date, tendency_end])
-                query = check_depot(asker_shifts)
-                # Not sexy at all. Need to find out how to normalize a ChoiceField to boolean
-                tendency = form.cleaned_data['tendency'] == 'True'
-                illegal = tendency_query(request.user, hour_range['start_hour'], end_hour)
-                excluded_horary = exclude(form_date, tendency_end, tendency)
-                # Search for people working on the same date range
-                shifts = Shift.objects.filter(query)
-                shifts = shifts.exclude(illegal | excluded_horary).order_by('owner', 'date')
-                log = Request_tendency_log.objects.create(
-                    user=request.user,
-                    start_date=form_date,
-                    end_date=tendency_end,
-                    tendency=tendency,
-                    public=public,
-                    note=note
-                )
-                log.user_shifts.add(*asker_shifts)
-                # Keep only legal possibilities and save them
-                donors = filter_users(shifts.order_by().distinct('id'))
-                donations = []
-                asker_shifts = asker_shifts.values_list('depot', 'start_hour', 'end_hour')
-                for donor in donors:
-                    donations.extend(keep_legal_donors(list(donor), tendency, asker_shifts))
+            wish = form.cleaned_data['request_leave']
+            try:
+                match wish:
+                    case 'request_leave':
+                        wishes = Request_leave_log.objects.create(
+                            user=request.user,
+                            date=form_date,
+                            user_shift=user_shift,
+                            note=note,
+                            public=public,
+                        )
+                        logger.info("%s wishes a leave on %s", request.user, form_date)
+                        write_legal_leaves(request.user, wishes, user_shift)
+                    case 'schedule':
+                        query = search_shifts(request.user, form, form_date, True)
+                        # Shift starting from range start_hour_1 +/- tolerance
+                        shifts = Shift.objects.filter(
+                            Q(**query) |
+                            Q(date=form_date,
+                              shift_name__in=RES,
+                              owner__depot__in=query['depot__in'])
+                        ).exclude(Q(owner=request.user) |
+                                  Q(start_hour__lt=hour_range['start_hour']) |
+                                  Q(end_hour__gt=hour_range['end_hour'])
+                                  ).distinct()
+                        log = Request_shift_log.objects.create(
+                            user=request.user,
+                            user_shift=user_shift,
+                            date=form_date,
+                            start_hour1=form.cleaned_data['start_hour_1'],
+                            start_hour2=form.cleaned_data['start_hour_2'],
+                            tolerance_start=form.cleaned_data['tolerance_start'],
+                            end_hour1=form.cleaned_data['end_hour_1'],
+                            end_hour2=form.cleaned_data['end_hour_2'],
+                            tolerance_end=form.cleaned_data['tolerance_end'],
+                            public=public,
+                            note=note
+                        )
+                        logger.info("%s wishes to modify his shift on %s", request.user, form_date)
+                        write_legal_shifts(user_shift, shifts, log)
+                    case 'tendency':
+                        tendency_end = datetime.strptime(form.cleaned_data['date_tendency'], "%Y-%m-%d")
+                        end_hour = horary(False, tendency_end, request.user)
+                        asker_shifts = Shift.objects.filter(owner=request.user,
+                                                            date__range=[form_date, tendency_end])
+                        query = check_depot(asker_shifts)
+                        # Not sexy at all. Need to find out how to normalize a ChoiceField to boolean
+                        tendency = form.cleaned_data['tendency'] == 'True'
+                        illegal = tendency_query(request.user, hour_range['start_hour'], end_hour)
+                        excluded_horary = exclude(form_date, tendency_end, tendency)
+                        # Search for people working on the same date range
+                        shifts = Shift.objects.filter(query)
+                        shifts = shifts.exclude(illegal | excluded_horary).order_by('owner', 'date')
+                        log = Request_tendency_log.objects.create(
+                            user=request.user,
+                            start_date=form_date,
+                            end_date=tendency_end,
+                            tendency=tendency,
+                            public=public,
+                            note=note
+                        )
+                        log.user_shifts.add(*asker_shifts)
+                        logger.info("%s wishes to modify his tendency from %s to %s", request.user,
+                                                                                      form_date,
+                                                                                      tendency_end)
+                        # Keep only legal possibilities and save them
+                        donors = filter_users(shifts.order_by().distinct('id'))
+                        logger.info("Found %s donors", len(donors))
+                        donations = []
+                        asker_shifts = asker_shifts.values_list('depot', 'start_hour', 'end_hour')
+                        for donor in donors:
+                            donations.extend(keep_legal_donors(list(donor), tendency, asker_shifts))
 
-                for donation in donations:
-                    save_tendencies(log, donation[0], donation[1], donation[2])
+                        for donation in donations:
+                            save_tendencies(log, donation[0], donation[1], donation[2])
+            except IntegrityError:
+                match wish:
+                    case 'request_leave':
+                        wish_txt = 'un congé'
+                    case 'schedule':
+                        wish_txt = 'de modifier votre tour'
+                    case 'tendency':
+                        wish_txt = 'de changer votre tendance'
+
+                context = {'date': form_date,
+                           'wish': wish_txt}
+                return render(request, "exchange/duplicate.html", context)
 
 
     return HttpResponseRedirect(reverse('calendar'))
