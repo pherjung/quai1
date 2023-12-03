@@ -188,14 +188,8 @@ def check_horary(shifts, tendency):
     """
     length = 2 if len(shifts) >= 2 else 1
     hour = time(0, 0)
-    start_date = datetime.combine(
-        shifts.first().date,
-        hour,
-    )
-    end_date = datetime.combine(
-        shifts.last().date,
-        hour,
-    )
+    start_date = datetime.combine(shifts.first().date, hour)
+    end_date = datetime.combine(shifts.last().date, hour)
     user_horary = exclude(start_date, end_date, tendency)
     donor_shifts = shifts.filter(date__in=[start_date, end_date]).exclude(user_horary)
     return len(donor_shifts) == length
@@ -211,9 +205,7 @@ def check_serie(shifts):
     start = shifts.first().date
     end = shifts.last().date
     range_date = (end-start).days+1
-    user_shifts = shifts.filter(
-        Q(shift_name__in=RES) | Q(start_hour__isnull=False),
-    )
+    user_shifts = shifts.filter(Q(shift_name__in=RES) | Q(start_hour__isnull=False))
     return len(user_shifts) == range_date
 
 
@@ -262,22 +254,12 @@ def update_tendency(user, request_tendency_logs):
             Request_tendency.objects.filter(request=log.id).delete()
 
         # Search new people
-        start_date = datetime.combine(
-            log.start_date,
-            time(0, 0)
-        )
-        end_date = datetime.combine(
-            log.end_date,
-            time(0, 0)
-        )
+        start_date = datetime.combine(log.start_date, time(0, 0))
+        end_date = datetime.combine(log.end_date, time(0, 0))
         start_hour = horary(True, log.start_date, user)
         end_hour = horary(False, log.end_date, user)
         illegal = tendency_query(log.user, start_hour, end_hour)
-        excluded_horary = exclude(
-            start_date,
-            end_date,
-            log.tendency
-        )
+        excluded_horary = exclude(start_date, end_date, log.tendency)
         query = check_depot(asker_shifts)
         shifts = Shift.objects.filter(query).order_by().distinct('id')
         shifts = Shift.objects.filter(query).exclude(illegal)

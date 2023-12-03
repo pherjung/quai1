@@ -109,7 +109,6 @@ def find(last, date, username):
     adjacent_shift = None
     stock_leave = 0
     increment = 1
-    art = None
     while start_date != serie:
         new_date = date-td(days=increment) if last else date+td(days=increment)
         # Important in case a wish is set in December, where there are no shifts

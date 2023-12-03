@@ -258,7 +258,10 @@ def accept(request):
             case 'tendency':
                 dates = None
                 flexibility = request.POST.get('flexibility')
-                form = AcceptDeclineTendencyForm(request.POST, shift_id=shift, kind_id=kind, flexibility_id=flexibility)
+                form = AcceptDeclineTendencyForm(request.POST,
+                                                 shift_id=shift,
+                                                 kind_id=kind,
+                                                 flexibility_id=flexibility)
             case _:
                 dates = request.POST['accept_decline_date']
                 form = AcceptDeclineDateForm(request.POST, dates=[(dates, dates)])

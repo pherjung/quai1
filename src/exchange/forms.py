@@ -5,7 +5,7 @@ from django.core.exceptions import ValidationError
 
 class LeaveForms(forms.Form):
     # forms related to leave
-    public = forms.BooleanField(label="Rendre le souhait publique",
+    public = forms.BooleanField(label="Rendre le souhait public",
                                 required=False)
     OPTIONS = [
         ('give_leave', _('Mettre le congé en concours')),
@@ -107,7 +107,7 @@ class RequestForms(forms.Form):
                            widget=forms.Textarea(attrs={
                                'cols': 20,
                                'rows': 2}))
-    public = forms.BooleanField(label="Rendre le souhait publique",
+    public = forms.BooleanField(label="Rendre le souhait public",
                                 required=False,
     )
 
