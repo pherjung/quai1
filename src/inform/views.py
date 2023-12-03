@@ -2,6 +2,7 @@ import json
 from datetime import datetime
 import json
 import re
+import logging
 
 from django.template.defaulttags import register
 from django.shortcuts import render
@@ -16,6 +17,8 @@ from skills.views import compare
 import inform.possibility as poss
 from .forms import AcceptDeclineDateForm, AcceptDeclineShiftForm, AcceptDeclineTendencyForm, DeleteForm, ValidateForm, ValidateLeaveForm
 
+
+logger = logging.getLogger(__name__)
 
 @register.filter
 def get_item(dictionary, key):
@@ -101,11 +104,13 @@ def delete_wish(request):
                         shift=shift,
                         shift__owner=request.user
                     ).delete()
+                    logger.info("%s deletes his gifted leave", request.user)
                 case 'shift':
                     Request_shift.objects.filter(
                         request__id=form.cleaned_data['leave'],
                         request__user=request.user,
                     ).delete()
+                    logger.info("%s doesn't want to modify his shift anymore", request.user)
                     Request_shift_log.objects.filter(
                         id=form.cleaned_data['leave'],
                         user=request.user,
@@ -115,6 +120,7 @@ def delete_wish(request):
                         request__id=form.cleaned_data['leave'],
                         user_shifts__owner=request.user,
                     ).delete()
+                    logger.info("%s doesn't want to modify his tendency anymore", request.user)
                     Request_tendency_log.objects.filter(
                         id=form.cleaned_data['leave'],
                         user=request.user,
@@ -124,6 +130,7 @@ def delete_wish(request):
                         request__id=form.cleaned_data['leave'],
                         request__user=request.user,
                     ).delete()
+                    logger.info("%s dooesn't want a leave anymore", request.user)
                     Request_leave_log.objects.filter(
                         user=request.user,
                         id=form.cleaned_data['leave'],
@@ -259,18 +266,29 @@ def accept(request):
         if form.is_valid():
             match kind:
                 case 'shift':
-                    Request_shift.objects.filter(
+                    shifts = Request_shift.objects.filter(
                             request__user_shift=shift,
                             giver_shift__owner=request.user
-                    ).update(accepted=accepted)
+                    )
+                    shifts.update(accepted=accepted)
+                    shift = shifts.first()
+                    logger.info("%s agrees to swap his shift the %s with %s", request.user,
+                                                                              shifts.date,
+                                                                              shifts.owner)
                 case 'tendency':
                     log = Request_tendency.objects.filter(id=shift, donor=request.user)
                     if not accepted:
                         log.update(accepted=accepted, confirmed=False)
+                        logger.info("%s declines to swap his tendency from %s to %s", request.user,
+                                                                                      log.start_date,
+                                                                                      log.end_date)
                         return HttpResponseRedirect(reverse('calendar'))
 
                     flexible = form.cleaned_data['flexibility']
                     log.update(accepted=accepted)
+                    logger.info("%s agrees to swap his tendency from %s to %s", request.user,
+                                                                                log.start_date,
+                                                                                log.end_date)
                     request_id = log.first().request
                     req = Request_tendency.objects.filter(request=request_id)
                     days = log.first().giver_shifts.all().values_list('date', flat=True)
@@ -279,19 +297,27 @@ def accept(request):
                                                                   request_id.end_date,
                                                                   req.filter(accepted=True))
                     possibilities = poss.construct_possibilities(df)
+                    logger.info("All possibilities are: %s", possibilities)
                     if not possibilities.empty:
                         illegal = poss.remove_illegal_first_last(request_id.tendency, users_more_days, possibilities)
+                        logger.info("For %s, lines are illegal: %s", request.user, illegal)
                         if not flexible:
                             illegal = poss.remove_illegal_first_last(not request_id.tendency, users_more_days, possibilities)
+                            logger.info("%s is not flexible, remove lines %s", request.user, illegal)
 
                         illegal = poss.remove_illegal_not_following(illegal, users_more_days, possibilities)
                         poss.save_all_possibilities(request_id, req, possibilities, set(illegal))
                 # Decline leave
                 case _ as art if not art and not accepted:
-                    Request_leave.objects.filter(
+                    leave_user = Request_leave.objects.filter(
                             request__user_shift=shift,
                             giver_shift__owner=request.user
-                    ).update(accepted=False)
+                    )
+                    leave_user.update(accepted=False)
+                    lv = leave_user.first()
+                    logger.info("%s declines to swap his leave the %s with %s", request.user,
+                                                                                lv.request.date,
+                                                                                lv.giver_shift.date)
                 # Accepted leave
                 case _ as art if not art and accepted:
                     selected_dates = []
@@ -307,6 +333,11 @@ def accept(request):
                         request__user_shift=shift,
                         giver_shift__owner=request.user)
                     reqs.update(accepted=True)
+                    req = reqs.first()
+                    logger.info("%s agrees to swap his leave the %s with %s", request.user,
+                                                                              req.request.date,
+                                                                              req.giver_shift.date)
+                    logger.info("%s wants %s in exchange", request.user, selected_dates)
                     for choice in selected_dates:
                         req = reqs.first()
                         date = datetime.strptime(choice, '%Y-%m-%d')
@@ -395,6 +426,10 @@ def confirm_leave(request):
             Request_leave.objects.filter(
                 id=leave_log_id
             ).update(validated=True, given_shift=shift)
+            logger.info("Leave on %s confirmed by %s. He'll work for %s the %s", date,
+                                                                                 request.user,
+                                                                                 request_leave.giver_shift.owner,
+                                                                                 exchanged_date)
             Request_leave.objects.filter(
                 Q(request__user=request.user) |
                 Q(giver_shift__owner=request_leave.giver_shift.owner),
@@ -451,6 +486,9 @@ def confirm_shift(request):
                 giver_shift=form.cleaned_data['exchange'],
             ).values('request')
             request_shift.update(confirmed=True)
+            logger.info("%s confirmed to swap his shift with %s the %s", request.user,
+                                                                         request_shift.giver_shift.owner,
+                                                                         request_shift.request.date)
             Request_shift.objects.filter(
                 request__user_shift=form.cleaned_data['request_leave'],
             ).exclude(
@@ -518,12 +556,14 @@ def confirm_tendency(request):
                 request=request_log,
                 request__user=request.user)
             choosen = possibilities.filter(id=exchange)
+            logger.info("%s choosed the possibility with ID %s", request.user, choosen.first().id)
             choosen.update(choosen=True)
             possibilities.exclude(id=exchange).update(choosen=False)
             request_tendency = Request_tendency.objects.filter(
                 request=request_log,
                 request__user=request.user)
             users = choosen.first().given_shifts.all().order_by().distinct('owner').values_list('owner')
+            logger.info("%s confirmed to swap his tendency with %s", request.user, users)
             request_tendency.filter(giver_shifts__owner__in=users).update(confirmed=True)
             Request_tendency_log.objects.filter(id=request_log).update(active=False)
 

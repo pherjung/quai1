@@ -1,8 +1,11 @@
 import pandas as pd
 import numpy as np
+import logging
 from exchange.models import Request_tendency, Request_tendency_possibility
 
 
+
+logger = logging.getLogger(__name__)
 
 def return_accepted_df(start, end, accepted_requests):
     '''
@@ -102,6 +105,7 @@ def save_all_possibilities(request_id, req, all_possibilities, illegal_ids):
     '''
     Request_tendency_possibility.objects.filter(request=request_id).delete()
     legal_possibilities = all_possibilities[~all_possibilities.index.isin(illegal_ids)]
+    logger.info("For %s, save all these possibilities: %s", request_id.user, legal_possibilities)
     # Replace names with user's shift
     def new_possibilities(x, legality):
         poss = Request_tendency_possibility.objects.create(request=request_id, legal=legality)
@@ -115,3 +119,5 @@ def save_all_possibilities(request_id, req, all_possibilities, illegal_ids):
     illegal_possibilities = all_possibilities[all_possibilities.index.isin(illegal_ids)]
     if not illegal_possibilities.empty:
         illegal_possibilities.apply(new_possibilities, args=([False]), axis=1)
+        logger.info("For %s, save all illegal possibilities: %s", request_id.user,
+                                                                  illegal_possibilities)

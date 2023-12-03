@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta
 import json
+import logging
 
 from django.shortcuts import render
 from django.utils.translation import gettext_lazy as _
@@ -11,6 +12,8 @@ from quai1.const import LEAVES, RES
 from itertools import groupby
 from operator import itemgetter
 
+
+logger = logging.getLogger(__name__)
 
 def dates(request):
     "Return dates to toggle tendency"
@@ -247,15 +250,21 @@ def keep_legal_donors(donor_shifts, tendency, asker_shifts):
         # Check end hour of donor's last day
         ix = -1
         hour = horary(False, donor_shifts[ix].date, donor_shifts[ix].owner)
+        logger.info("%s can end at %s the %s", donor_shifts[ix].owner, hour, donor_shifts[ix].date)
         asker_shift = asker_shifts.get(date=donor_shifts[ix].date)
         if asker_shift[2]:
+            logger.info("Asker's shift ends at %s", asker_shift[2])
             value = hour >= asker_shift[2]
     else:
         # Check start hour of donor's first day
         ix = 1
         hour = horary(True, donor_shifts[0].date, donor_shifts[0].owner)
+        logger.info("%s can start at %s the %s", donor_shifts[0].owner,
+                                                 hour,
+                                                 donor_shifts[0].date)
         asker_shift = asker_shifts.get(date=donor_shifts[0].date)
         if asker_shift[1]:
+            logger.info("Asker's shift starts at %s", asker_shift[1])
             value =  hour <= asker_shift[1]
 
     possiblities = []
@@ -268,17 +277,29 @@ def keep_legal_donors(donor_shifts, tendency, asker_shifts):
         asker_var = asker_shifts.get(date=donor_shift.date)
         if tendency:
             legal_hour = horary(True, donor_shift.date, donor_shift.owner)
+            logger.info("%s can start at %s the %s", donor_shift.owner,
+                                                     legal_hour,
+                                                     donor_shift.date)
             if asker_var[1]:
+                logger.info("Shift starts at %s", asker_var[1])
                 legal = legal_hour <= asker_var[1]
         else:
             legal_hour = horary(False, donor_shift.date, donor_shift.owner)
+            logger.info("%s can end at %s the %s", donor_shift.owner, legal_hour, donor_shift.date)
             if asker_var[2]:
+                logger.info("Shift ends at %s", asker_var[2])
                 legal = legal_hour >= asker_var[2]
 
 
         if legal and tendency:
+            logger.info("Legal to ask %s to swap his tendency from %s to %s", donor_shift.owner,
+                                                                              donor_shift.date,
+                                                                              donor_shifts[ix].date)
             possiblities.append([donor_shift.date, donor_shifts[ix].date, donor_shift.owner])
         elif legal and not tendency:
+            logger.info("Legal to ask %s to swap his tendency from %s to %s", donor_shift.owner,
+                                                                              donor_shifts[0].date,
+                                                                              donor_shift.date)
             possiblities.append([donor_shifts[0].date, donor_shift.date, donor_shift.owner])
 
     return possiblities
@@ -311,3 +332,4 @@ def save_tendencies(log, date1, date2, donor):
         owner=donor,
         date__range=[date1, date2])
     )
+    logger.info("Ask %s if he wants to swap his tendency from %s to %s", donor, date1, date2)

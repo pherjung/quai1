@@ -3,6 +3,7 @@ import os
 from datetime import datetime, timedelta, time
 import concurrent.futures
 import re
+import logging
 import django
 import vobject
 import requests
@@ -25,6 +26,8 @@ from django.db.models import Q
 from django.db.utils import OperationalError
 
 
+
+logger = logging.getLogger(__name__)
 
 def lang(url_raw):
     """
@@ -58,6 +61,7 @@ def write_missing_data(today, shifts, user):
             if today.date() != shift_date.date():
                 missing_dates.append(today.date())
                 today += timedelta(days=1)
+                logger.info("Create day %s for %s", date, user)
             else:
                 break
         today += timedelta(days=1)
@@ -104,6 +108,7 @@ def write_data(user, past):
                 depot = depots.get(name=place.group(1)) if place else None
             except Depot.DoesNotExist:
                 depot = depots.get(name="Misc")
+                logger.info("Found unsaved depot for %s", user)
 
             values = {'shift_name': shift_name,
                       'depot': depot,
@@ -158,6 +163,7 @@ def update_leave(user, request_leave_logs):
         user_shift = Shift.objects.get(date=log.date, owner=user)
         # Remove wish if user's shift is now a leave
         if user_shift.shift_name in LEAVES:
+            logger.info("%s's wish at %s is now a leave", user, log.date)
             Request_leave.objects.filter(request=log.id).delete()
             Request_leave_log.objects.filter(user=user,
                                              date=log.date).delete()
@@ -166,6 +172,7 @@ def update_leave(user, request_leave_logs):
         leaves_wishes = Request_leave.objects.filter(request=log.id)
         for req in leaves_wishes:
             if req.giver_shift.shift_name not in LEAVES:
+                logger.info("The %s %s hasn't a leave anymore", log.date, req.giver_shift.owner)
                 req.delete()
         write_legal_leaves(user, log, user_shift)
 
@@ -238,6 +245,7 @@ def update_tendency(user, request_tendency_logs):
         horary_donor = check_horary(donate.giver_shifts.all(), tendency)
         # Maybe replace with not all(horary_donor, still_serie, donor_legal) ?
         if not horary_donor or not still_serie or not donor_legal:
+            logger.info("Can't swap tendency anymore, delete it")
             donate.delete()
             construct_possibilities = True
 
@@ -249,6 +257,7 @@ def update_tendency(user, request_tendency_logs):
         # Check that the user still needs help
         horary_asker = check_horary(asker_shifts, log.tendency)
         if not horary_asker or not is_serie:
+            logger.info("Disable tendency log %s", log.id)
             Request_tendency_log.objects.filter(id=log.id).update(active=False)
             Request_tendency.objects.filter(request=log.id).delete()
 

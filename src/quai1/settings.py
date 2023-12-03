@@ -29,6 +29,21 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = get_secret('django_password')
 
 DEBUG = os.getenv('DEBUG')
+DJANGO_LOG_LEVEL = "INFO"
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": DJANGO_LOG_LEVEL,
+    },
+}
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.0/howto/deployment/checklist/
 

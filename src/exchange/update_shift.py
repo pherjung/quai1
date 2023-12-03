@@ -1,10 +1,13 @@
 from datetime import datetime, timedelta, time
+import logging
 
 from calendrier.models import Shift
 from quai1.const import LEAVES
 from .models import Give_leave, Request_leave, Request_shift
 from .rest_time import start_end_hour
 
+
+logger = logging.getLogger(__name__)
 
 def exclude_illegal_donors(donors, user_shift):
     """
@@ -17,9 +20,20 @@ def exclude_illegal_donors(donors, user_shift):
     for donor in donors:
         # Save to the logs donator's name and his shift_name
         time_range = start_end_hour(user_shift.date, donor)
+        logger.info("%s can start at %s and end at %s", donor,
+                                                        time_range['start_hour'],
+                                                        time_range['end_hour'])
         if user_shift.start_hour and user_shift.start_hour < time_range['start_hour']:
+            logger.info("Shift start at %s", user_shift.start_hour)
+            logger.info("%s can't swap his leave with %s the %s", donor,
+                                                                  user_shift.owner,
+                                                                  user_shift.date)
             donor_to_remove.append(donor)
         if user_shift.end_hour and user_shift.end_hour > time_range['end_hour']:
+            logger.info("Shift ends at %s", user_shift.end_hour)
+            logger.info("%s can't swap his leave with %s the %s", donor,
+                                                                  user_shift.owner,
+                                                                  user_shift.date)
             donor_to_remove.append(donor)
 
     return donor_to_remove
@@ -38,6 +52,9 @@ def search_leaves(user, log_id):
         shift__date=log_id.date,
         shift__owner__depot__in=depots,
     ).exclude(shift__owner=user).values_list('shift_id', flat=True).distinct()
+    logger.info("%s gifted leaves the %s found for %s", len(gifted_leaves),
+                                                        log_id.date,
+                                                        log_id.user)
     # Find all leaves
     available_leaves = Shift.objects.filter(
         date=log_id.date,
@@ -45,6 +62,9 @@ def search_leaves(user, log_id):
         shift_name__in=LEAVES,
         owner__depot__in=depots,
     ).exclude(owner=user).distinct()
+    logger.info("Total of %s leaves the %s found for %s", len(available_leaves),
+                                                          log_id.date,
+                                                          log_id.user)
     return gifted_leaves, available_leaves
 
 
@@ -72,6 +92,9 @@ def write_legal_leaves(user, log_id, user_shift):
             validated=False,
             request=log_id,
         )
+        logger.info("Ask %s if he can swap his leave the %s with %s", give_it.owner,
+                                                                      log_id.date,
+                                                                      log_id.user)
 
 
 def search_shifts(user, form, form_date, switch):
@@ -143,8 +166,7 @@ def search_shifts(user, form, form_date, switch):
             query['start_hour__gt'] = minus
             query['end_hour__lt'] = plus
         case _:
-            # To-do
-            print('update_shift|catch false case')
+            logger.error("Wrong case when constructing query for searching shifts")
     return query
 
 
@@ -178,9 +200,20 @@ def exclude_illegal_shift(asker_shift, donor_shifts):
     remove = set()
     for donation in donor_shifts:
         time_range = start_end_hour(donation.date, donation.owner)
+        logger.info("%s can start at %s and end at %s", donation.owner,
+                                                        time_range['start_hour'],
+                                                        time_range['end_hour'])
         if asker_shift.start_hour and asker_shift.start_hour < time_range['start_hour']:
+            logger.info("Shift start at %s", asker_shift.start_hour)
+            logger.info("%s can't swap his shift with %s the %s", donation.owner,
+                                                                  asker_shift.owner,
+                                                                  asker_shift.date)
             remove.add(donation.id)
         if asker_shift.end_hour and asker_shift.end_hour > time_range['end_hour']:
+            logger.info("Shift ends at %s", asker_shift.end_hour)
+            logger.info("%s can't swap his shift with %s the %s", donation.owner,
+                                                                  asker_shift.owner,
+                                                                  asker_shift.date)
             remove.add(asker_shift.id)
 
     return donor_shifts.filter(id__in=remove)
@@ -203,3 +236,6 @@ def write_legal_shifts(user_shift, shifts, note, log):
             note=note,
             request=log,
         )
+        logger.info("Ask %s if he can swap his shift the %s with %s", shift.owner,
+                                                                      log.date,
+                                                                      log.user)

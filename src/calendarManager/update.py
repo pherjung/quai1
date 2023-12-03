@@ -1,5 +1,6 @@
 from datetime import datetime
 import re
+import logging
 from django.db.models import Q
 
 from quai1.const import RES
@@ -7,6 +8,8 @@ from calendrier.models import Shift
 from exchange.models import Request_shift
 from exchange.rest_time import start_end_hour
 
+
+logger = logging.getLogger(__name__)
 
 def start_or_end(log, shift):
     """
@@ -106,6 +109,7 @@ def update_shift(log, shift):
     # Remove if it's not a shift anymore
     if not re.search("^[0-9]", giver_shift.shift_name):
         # To be tested
+        logger.info("requestShift is not a shift anymore %s. Delete it", giver_shift.shift_name)
         Request_shift.objects.filter(
             giver_shift=shift.giver_shift,
             request_id=log.id

@@ -1,4 +1,5 @@
 from datetime import datetime
+import logging
 from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.db import IntegrityError
@@ -13,6 +14,8 @@ from .rest_time import start_end_hour, horary
 from .tendency import check_depot, exclude, tendency_query, filter_users, keep_legal_donors, save_tendencies
 
 
+logger = logging.getLogger(__name__)
+
 def gift_leave(request):
     "Gift a leave"
     if request.method == 'POST':
@@ -23,8 +26,10 @@ def gift_leave(request):
                 form_date = datetime.strptime(cleaned_date, "%Y-%m-%d")
                 give = Shift.objects.get(date=form_date, owner=request.user)
                 Give_leave.objects.create(shift=give)
+                logger.info("%s gifted his leave from %s", request.user, cleaned_date)
         except IntegrityError:
-            print('Congé déjà posé')
+            logger.error("%s gifted twice his leave from %s", request.user, cleaned_date)
+            logger.info("[TO-DO] Need to inform the user")
         return HttpResponseRedirect(reverse('calendar'))
 
 

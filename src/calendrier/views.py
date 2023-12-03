@@ -1,9 +1,9 @@
 from datetime import datetime, timedelta
+
 from calendar import Calendar, monthrange
 from django.shortcuts import render
 from django.db.models import Q
 from django.contrib.auth.decorators import login_required
-
 from quai1.const import LEAVES
 from exchange.forms import LeaveForms, RequestForms
 from exchange import models as wish

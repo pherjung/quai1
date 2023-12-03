@@ -1,4 +1,6 @@
 import os
+import logging
+
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_http_methods
 from django.contrib.auth import logout, get_user_model, views as auth_views
@@ -11,6 +13,8 @@ from .forms import User, CustomUserCreationForm, CustomUserChangeForm
 from skills.forms import SkillForm
 from exchange import models
 
+
+logger = logging.getLogger(__name__)
 
 class LoginView(auth_views.LoginView):
     form_class = User
@@ -25,6 +29,7 @@ def SignUpView(request):
             user = form.save()
             [user.depot.add(depot) for depot in form.cleaned_data['depot']]
             login(request, user)
+            logger.info("%s created", user)
             return HttpResponseRedirect(reverse('update'))
     return render(request, template_name, context={'form': form})
 
@@ -40,6 +45,7 @@ def update_account(request):
     if request.POST:
         user_form = CustomUserChangeForm(request.POST, instance=request.user)
         if user_form.is_valid():
+            logger.info("%s updated his account", request.user)
             user_form.save()
             return redirect(to='settings')
     else:
@@ -64,6 +70,7 @@ def update_skills(request):
             [user.route.add(el) for el in user_skills.cleaned_data['route']]
             [user.vehicle.add(it) for it in user_skills.cleaned_data['vehicle']]
             user.save()
+            logger.info("%s updated his skills", user)
             return redirect(to='skills')
     else:
         user_skills = SkillForm(instance=request.user)
@@ -110,4 +117,5 @@ def delete(request):
     logout(request)
     user = get_user_model()
     user.objects.filter(pk=user_pk).delete()
+    logger.info("%s deleted his account", request.user)
     return HttpResponseRedirect(reverse('home'))
