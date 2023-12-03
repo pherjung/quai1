@@ -9,9 +9,9 @@ from django.http import HttpResponseRedirect, FileResponse
 from django.contrib.auth import login
 from django.shortcuts import render, redirect
 from django.utils.translation import get_language
-from .forms import User, CustomUserCreationForm, CustomUserChangeForm
 from skills.forms import SkillForm
 from exchange import models
+from .forms import User, CustomUserCreationForm, CustomUserChangeForm
 
 
 logger = logging.getLogger(__name__)

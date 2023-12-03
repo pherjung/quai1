@@ -1,5 +1,5 @@
-from quai1 import const
 from datetime import datetime, time, timedelta as td
+from quai1 import const
 from calendrier.models import Shift
 
 
