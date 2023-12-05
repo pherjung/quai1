@@ -155,12 +155,12 @@ body {
 
 #info {margin-top: 10px;}
 
-.gifted, .schedule-wish, .tendency-wish, .help-tendency-shifts, .accepted-tendency-shifts, .final-tendency-shifts, .summary-tendency-shifts {
+.gifted, .tendency-wish, .help-tendency-shifts, .accepted-tendency-shifts, .final-tendency-shifts, .summary-tendency-shifts {
   display: grid;
   grid-template-columns: repeat(3, auto);
 }
 
-.leave-wish, .helping-leave, .confirm-leave, .summary-leave, .accepted-leave-back, .helping-schedule, .final-tendency {
+.leave-wish, .schedule-wish, .helping-leave, .confirm-leave, .summary-leave, .accepted-leave-back, .helping-schedule, .final-tendency {
   display: grid;
   grid-template-columns: repeat(4, auto);
 }

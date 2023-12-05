@@ -55,6 +55,10 @@
 {% if schedules %}
   <div id="info" class="info schedule-wish">
     <div>
+      <strong>{% translate 'Date' %}</strong><br>
+      {{ schedules.0.0 }}
+    </div>
+    <div>
       <strong>{% translate 'Souhait' %}</strong></br>
       {% if schedules.0.2 or schedules.0.3 %}
         {% translate 'Entrée de service' %}</br>
@@ -76,7 +80,7 @@
         {% csrf_token %}
         {{ schedules_form }}
         <input value="shift" name="shift" type="hidden">
-        <input value="{% translate 'Supprimer les souhaits non statués' %}" name="status" type="submit"></input>
+        <input value="{% translate 'Supprimer' %}" name="status" type="submit"></input>
       </form>
     </div>
   </div>
