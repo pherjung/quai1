@@ -3,6 +3,7 @@ from datetime import datetime
 import re
 import logging
 
+from django.contrib.auth.decorators import login_required
 from django.template.defaulttags import register
 from django.shortcuts import render
 from django.http import HttpResponseRedirect
@@ -24,6 +25,7 @@ def get_item(dictionary, key):
     return dictionary.get(key)
 
 
+@login_required
 def gifts(request):
     date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
     gifted_leaves = Give_leave.objects.filter(
@@ -43,6 +45,7 @@ def gifts(request):
     return render(request, 'inform/gifts.html', context)
 
 
+@login_required
 def wishes(request):
     date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
     tendency = Request_tendency_log.objects.filter(
@@ -91,6 +94,7 @@ def wishes(request):
     return render(request, 'inform/user_wishes.html', context)
 
 
+@login_required
 def delete_wish(request):
     "Delete schedule or requested leave"
     if request.method == 'POST':
@@ -140,6 +144,7 @@ def delete_wish(request):
     return HttpResponseRedirect(reverse('calendar'))
 
 
+@login_required
 def retrieve_ungiven_leaves(request):
     "Donator side"
     date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
@@ -191,6 +196,7 @@ def retrieve_ungiven_leaves(request):
     return render(request, 'inform/exchanges.html', context)
 
 
+@login_required
 def recover_ungiven_shifts(request):
     """
     Recover all shifts the connected user can exchange
@@ -214,6 +220,7 @@ def recover_ungiven_shifts(request):
     return render(request, 'inform/exchanges_shift.html', context)
 
 
+@login_required
 def recover_ungiven_tendencies(request):
     """
     Recover all tendency the connected user can exchange
@@ -241,6 +248,7 @@ def recover_ungiven_tendencies(request):
 
 
 # Leaves and Shifts should be seperated
+@login_required
 def accept(request):
     """
     Accept or decline leaves or shifts
@@ -367,6 +375,7 @@ def accept(request):
 
 
 # Should be renamed to_confirm_leave
+@login_required
 def to_accept_leave(request):
     """Show accepted leaves"""
     date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
@@ -450,6 +459,7 @@ def confirm_leave(request):
     return HttpResponseRedirect(reverse('calendar'))
 
 
+@login_required
 def to_accept_shift(request):
     """Show accepted shifts"""
     date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
@@ -479,6 +489,7 @@ def to_accept_shift(request):
     return render(request, 'inform/wishes.html', context)
 
 
+@login_required
 def confirm_shift(request):
     if request.method == 'POST':
         validate_data = request.POST['request_leave']
@@ -506,6 +517,7 @@ def confirm_shift(request):
     return HttpResponseRedirect(reverse('calendar'))
 
 
+@login_required
 def to_accept_tendency(request):
     "Show accepted tendency"
     date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
@@ -549,6 +561,7 @@ def to_accept_tendency(request):
     return render(request, 'inform/wishes_tendencies.html', context)
 
 
+@login_required
 def confirm_tendency(request):
     if request.method == 'POST':
         validate_data = request.POST['request_leave']
@@ -576,6 +589,7 @@ def confirm_tendency(request):
     return HttpResponseRedirect(reverse('calendar'))
 
 
+@login_required
 def helping(request):
     date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
     # Given leaves
@@ -613,6 +627,7 @@ def helping(request):
     return render(request, 'inform/helping.html', context)
 
 
+@login_required
 def summary_received(request):
     date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
     # Given leaves

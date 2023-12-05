@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 import json
 import logging
 
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from django.utils.translation import gettext_lazy as _
 from django.db.models import Q, Count
@@ -15,6 +16,7 @@ from operator import itemgetter
 
 logger = logging.getLogger(__name__)
 
+@login_required
 def dates(request):
     "Return dates to toggle tendency"
     date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')

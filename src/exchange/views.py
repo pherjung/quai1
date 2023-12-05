@@ -1,5 +1,6 @@
 from datetime import datetime
 import logging
+from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseRedirect
 from django.shortcuts import render
 from django.urls import reverse
@@ -17,6 +18,7 @@ from .tendency import check_depot, exclude, tendency_query, filter_users, keep_l
 
 logger = logging.getLogger(__name__)
 
+@login_required
 def gift_leave(request):
     "Gift a leave"
     if request.method == 'POST':
@@ -34,6 +36,7 @@ def gift_leave(request):
         return HttpResponseRedirect(reverse('calendar'))
 
 
+@login_required
 def modify_shift(request):
     "Ask for a leave, to change the shift or to change the tendency"
     if request.method == 'POST':
