@@ -151,6 +151,8 @@ body {
 .default-swap {background-color: lightgrey;}
 .shift, .leave, .tendency {background-color: green;}
 
+#info {margin-top: 10px;}
+
 .gifted, .schedule-wish, .tendency-wish, .help-tendency-shifts, .accepted-tendency-shifts, .final-tendency-shifts, .summary-tendency-shifts {
   display: grid;
   grid-template-columns: repeat(3, auto);
