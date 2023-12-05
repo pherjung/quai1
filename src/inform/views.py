@@ -281,10 +281,10 @@ def accept(request):
                             giver_shift__owner=request.user
                     )
                     shifts.update(accepted=accepted)
-                    shift = shifts.first()
+                    shift_1 = shifts.first()
                     logger.info("%s agrees to swap his shift the %s with %s", request.user,
-                                                                              shifts.date,
-                                                                              shifts.owner)
+                                                                              shift_1.request.date,
+                                                                              shift_1.request.user)
                 case 'tendency':
                     log = Request_tendency.objects.filter(id=shift, donor=request.user)
                     if not accepted:
@@ -501,18 +501,19 @@ def confirm_shift(request):
             request_shift = Request_shift.objects.filter(
                 request__user_shift=form.cleaned_data['request_leave'],
                 giver_shift=form.cleaned_data['exchange'],
-            ).values('request')
+            )
             request_shift.update(confirmed=True)
+            request_1 = request_shift.first()
             logger.info("%s confirmed to swap his shift with %s the %s", request.user,
-                                                                         request_shift.giver_shift.owner,
-                                                                         request_shift.request.date)
+                                                                         request_1.giver_shift.owner,
+                                                                         request_1.request.date)
             Request_shift.objects.filter(
                 request__user_shift=form.cleaned_data['request_leave'],
             ).exclude(
                 giver_shift=form.cleaned_data['exchange'],
             ).delete()
             Request_shift_log.objects.filter(
-                id=request_shift.first()['request'],
+                id=request_1.id,
             ).update(active=False)
     return HttpResponseRedirect(reverse('calendar'))
 
