@@ -16,4 +16,4 @@ def compare(giver, asker):
     vehicle = tuple(diff_v2.values_list('name'))
     differences.append(vehicle)
 
-    return differences
+    return differences if any(differences) else None
