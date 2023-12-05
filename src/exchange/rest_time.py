@@ -175,9 +175,9 @@ def horary(last, datum, username):
                         start_raw = datetime.combine(datum, time())
                         hours = 0
                 else:
-                    buffer = adjacent_shift.start_hour+td(hours=hours)
-                    if buffer.date() == adjacent_shift.start_hour.date():
-                        day += td(1)
+                   buffer = adjacent_shift.start_hour+td(hours=hours)
+                   if buffer.date() == adjacent_shift.start_hour.date():
+                       day += td(1)
         case 1:
             # log only one leave
             if type_shift:
