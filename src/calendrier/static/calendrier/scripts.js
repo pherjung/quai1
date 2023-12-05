@@ -309,7 +309,7 @@ function validate_tendency(data, mails, obj) {
 function validate(cc, donor, subject, obj) {
   var to = "repartition@sbb.ch";
   var date1 = obj.closest('#info').querySelector('div > p').textContent;
-  var msg1 = gettext("Bonjour,%0D%0AJ'échange avec");
+  var msg1 = gettext("Bonjour, J'échange avec");
   switch(subject) {
     case 'leave':
       var subj_raw = gettext('Échange congé');
@@ -323,7 +323,7 @@ function validate(cc, donor, subject, obj) {
       var subj_raw = gettext('Échange le tour du');
       var subj = `${subj_raw} ${date1}`;
       var msg2 = gettext("mon tour du");
-      var msg = `${msg1} ${donor} ${msg2} ${date1}`;
+      var msg = `${msg1} ${donor} ${msg2} ${date1}.`;
       break;
   }
 
