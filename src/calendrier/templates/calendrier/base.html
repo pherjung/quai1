@@ -1,4 +1,5 @@
 {% load static %}
+{% load i18n %}
 
 <html lang="en">
   <head>
@@ -18,6 +19,9 @@
     <link rel="stylesheet" href="{% static 'calendrier/bootstrap-datepicker.min.css' %}">
   </head>
   <body>
+	<div class="mobile">
+	  <p class="mobile">{% translate 'Veuillez utiliser un écran plus grand' %}</p>
+	</div>
     {% include 'calendrier/header.html' %}
     {% block content %}{% endblock %}
     <script src="{% url 'javascript-catalog' %}"></script>
