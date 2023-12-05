@@ -68,6 +68,7 @@ class RequestForms(forms.Form):
     tolerance_start = forms.DurationField(label=_("Tolérance +/-"),
                                           initial='PT30M',
                                           required=False,
+                                          widget=forms.HiddenInput(),
                                           )
     end = forms.BooleanField(label=_("Fin de service"),
                              label_suffix="",
@@ -94,6 +95,7 @@ class RequestForms(forms.Form):
     tolerance_end = forms.DurationField(label=_("Tolérance +/-"),
                                         initial='PT30M',
                                         required=False,
+                                        widget=forms.HiddenInput(),
                                         )
     date_tendency = forms.ChoiceField(label=_("Jusqu'au"),
                                       choices=[],
