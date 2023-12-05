@@ -45,7 +45,7 @@ body {
 
 @media screen and (min-width: 600px) {
   .parent {
-    width: 985px;
+    width: 880px;
     margin: auto;
   }
 
@@ -75,9 +75,10 @@ body {
   position: sticky;
   top: 0;
   padding-top: 10px;
-  width: 805px;
+  width: 835px;
   margin: auto;
   margin-bottom: 10px;
+  margin-left: 45px;
 }
 
 .month_name {
