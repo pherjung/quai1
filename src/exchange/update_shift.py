@@ -213,7 +213,7 @@ def exclude_illegal_shift(asker_shift, donor_shifts):
             logger.info("%s can't swap his shift with %s the %s", donation.owner,
                                                                   asker_shift.owner,
                                                                   asker_shift.date)
-            remove.add(asker_shift.id)
+            remove.add(donation.id)
 
     return donor_shifts.filter(id__in=remove)
 
