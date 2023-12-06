@@ -23,14 +23,14 @@ def exclude_illegal_donors(donors, user_shift):
         logger.info("%s can start at %s and end at %s", donor,
                                                         time_range['start_hour'],
                                                         time_range['end_hour'])
+        logger.info("Shift start at %s", user_shift.start_hour)
         if user_shift.start_hour and user_shift.start_hour < time_range['start_hour']:
-            logger.info("Shift start at %s", user_shift.start_hour)
             logger.info("%s can't swap his leave with %s the %s", donor,
                                                                   user_shift.owner,
                                                                   user_shift.date)
             donor_to_remove.append(donor)
+        logger.info("Shift ends at %s", user_shift.end_hour)
         if user_shift.end_hour and user_shift.end_hour > time_range['end_hour']:
-            logger.info("Shift ends at %s", user_shift.end_hour)
             logger.info("%s can't swap his leave with %s the %s", donor,
                                                                   user_shift.owner,
                                                                   user_shift.date)
@@ -180,8 +180,13 @@ def exclude_illegal(user, shifts):
     for work_day in shifts:
         # Save to the logs donator's name and his shift_name
         time_range = start_end_hour(work_day.date, user)
+        logger.info("%s can start at %s and end at %s", user,
+                                                        time_range['start_hour'],
+                                                        time_range['end_hour'])
+        logger.info("Shift start at %s", work_day.start_hour)
         if work_day.start_hour and work_day.start_hour < time_range['start_hour']:
             remove.add(work_day.id)
+        logger.info("Shift end at %s", work_day.end_hour)
         if work_day.end_hour and work_day.end_hour > time_range['end_hour']:
             remove.add(work_day.id)
 
@@ -202,14 +207,14 @@ def exclude_illegal_shift(asker_shift, donor_shifts):
         logger.info("%s can start at %s and end at %s", donation.owner,
                                                         time_range['start_hour'],
                                                         time_range['end_hour'])
+        logger.info("Shift start at %s", asker_shift.start_hour)
         if asker_shift.start_hour and asker_shift.start_hour < time_range['start_hour']:
-            logger.info("Shift start at %s", asker_shift.start_hour)
             logger.info("%s can't swap his shift with %s the %s", donation.owner,
                                                                   asker_shift.owner,
                                                                   asker_shift.date)
             remove.add(donation.id)
+        logger.info("Shift ends at %s", asker_shift.end_hour)
         if asker_shift.end_hour and asker_shift.end_hour > time_range['end_hour']:
-            logger.info("Shift ends at %s", asker_shift.end_hour)
             logger.info("%s can't swap his shift with %s the %s", donation.owner,
                                                                   asker_shift.owner,
                                                                   asker_shift.date)
