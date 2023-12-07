@@ -390,6 +390,11 @@ def to_accept_leave(request):
     for leave in accepted_leaves:
         # donor_wished_dates = leave.wished_dates.all().exclude(date__lte=today)
         donor_wished_dates = leave.wished_dates.all()
+        logger.info("%s may get a leave the %s", request.user, date)
+        logger.info("In exchange to %s, %s wishes back the: %s",
+            date,
+            leave.giver_shift.owner,
+            donor_wished_dates.values_list('date', flat=True))
         donor_dates_values = donor_wished_dates.values_list('date', flat=True)
         give_back = Shift.objects.filter(date__in=donor_dates_values,
                                          owner=request.user,
