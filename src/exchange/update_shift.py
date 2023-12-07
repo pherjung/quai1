@@ -1,8 +1,10 @@
 from datetime import datetime, timedelta, time
 import logging
+from channels.layers import get_channel_layer
 
 from calendrier.models import Shift
 from quai1.const import LEAVES
+from quai1.notification import notify
 from .models import Give_leave, Request_leave, Request_shift
 from .rest_time import start_end_hour
 
@@ -83,6 +85,7 @@ def write_legal_leaves(user, log_id, user_shift):
     Request_leave.objects.filter(request=log_id,
                                  giver_shift__owner__username__in=to_remove).delete()
     available_leaves = available_leaves.exclude(owner__username__in=to_remove)
+    channel_layer = get_channel_layer()
     # Save shifts
     for give_it in available_leaves:
         # Check if available leave is not already a gift
@@ -91,6 +94,7 @@ def write_legal_leaves(user, log_id, user_shift):
             validated=False,
             request=log_id,
         )
+        notify(log_id.date, channel_layer, give_it.owner.username, 'leave')
         logger.info("Ask %s if he can swap his leave the %s with %s", give_it.owner,
                                                                       log_id.date,
                                                                       log_id.user)
@@ -233,11 +237,13 @@ def write_legal_shifts(user_shift, shifts, log):
     to_remove = exclude_illegal_shift(user_shift, shifts)
     Request_shift.objects.filter(giver_shift_id__in=to_remove).delete()
     givers_shifts = shifts.exclude(id__in=to_remove)
+    channel_layer = get_channel_layer()
     for shift in givers_shifts:
         Request_shift.objects.create(
             giver_shift=shift,
             request=log,
         )
+        notify(log.date, channel_layer, shift.owner.username, 'shift')
         logger.info("Ask %s if he can swap his shift the %s with %s", shift.owner,
                                                                       log.date,
                                                                       log.user)

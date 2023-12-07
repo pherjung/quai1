@@ -58,6 +58,13 @@ services:
       - logs:/var/log
     depends_on:
       - db
+      - django-redis
+    networks:
+      - internal
+  django-redis:
+    image: redis:7
+    container_name: django-redis
+    restart: always
     networks:
       - internal
 

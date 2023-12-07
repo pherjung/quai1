@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 import json
 import logging
+from channels.layers import get_channel_layer
 
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
@@ -10,6 +11,7 @@ from calendrier.models import Shift
 from exchange.rest_time import find_2serie, horary
 from .models import Request_tendency
 from quai1.const import LEAVES, RES
+from quai1.notification import notify
 from itertools import groupby
 from operator import itemgetter
 
@@ -290,4 +292,6 @@ def save_tendencies(log, date1, date2, donor):
         owner=donor,
         date__range=[date1, date2])
     )
+    channel_layer = get_channel_layer()
+    notify(date1, channel_layer, donor.username, 'tendency')
     logger.info("Ask %s if he wants to swap his tendency from %s to %s", donor, date1, date2)

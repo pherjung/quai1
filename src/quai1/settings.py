@@ -53,6 +53,8 @@ ALLOWED_HOSTS = [os.getenv('ALLOWED_HOSTS')]
 # Application definition
 
 INSTALLED_APPS = [
+    'daphne',
+    'channels',
     'login',
     'django.contrib.admin',
     'django.contrib.auth',
@@ -99,6 +101,15 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'quai1.wsgi.application'
+ASGI_APPLICATION = 'quai1.asgi.application'
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": [("django-redis", 6379)],
+        },
+    },
+}
 
 
 # Database

@@ -4,12 +4,14 @@ import re
 import logging
 
 from django.contrib.auth.decorators import login_required
+from channels.layers import get_channel_layer
 from django.template.defaulttags import register
 from django.shortcuts import render
 from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.db.models import Q
 from quai1.const import LEAVES, RES
+from quai1.notification import notify
 from exchange.models import Request_leave, Request_leave_log, Give_leave, Request_shift, Request_shift_log, Request_tendency, Request_tendency_log, Request_tendency_possibility
 from exchange.update_shift import exclude_illegal
 from calendrier.models import Shift
@@ -282,26 +284,31 @@ def accept(request):
                     )
                     shifts.update(accepted=accepted)
                     shift_1 = shifts.first()
+                    user = shift_1.request.user.username
+                    date_notify = shift_1.request.date
                     logger.info("%s agrees to swap his shift the %s with %s", request.user,
                                                                               shift_1.request.date,
                                                                               shift_1.request.user)
                 case 'tendency':
-                    log = Request_tendency.objects.filter(id=shift, donor=request.user)
+                    logs = Request_tendency.objects.filter(id=shift, donor=request.user)
+                    log = logs.first()
+                    request_id = log.request
                     if not accepted:
-                        log.update(accepted=accepted, confirmed=False)
+                        logs.update(accepted=accepted, confirmed=False)
                         logger.info("%s declines to swap his tendency from %s to %s", request.user,
                                                                                       log.start_date,
                                                                                       log.end_date)
                         return HttpResponseRedirect(reverse('calendar'))
 
                     flexible = form.cleaned_data['flexibility']
-                    log.update(accepted=accepted)
+                    logs.update(accepted=accepted)
                     logger.info("%s agrees to swap his tendency from %s to %s", request.user,
                                                                                 log.start_date,
                                                                                 log.end_date)
-                    request_id = log.first().request
+                    user = request_id.user.username
+                    date_notify = request_id.start_date
                     req = Request_tendency.objects.filter(request=request_id)
-                    days = log.first().giver_shifts.all().values_list('date', flat=True)
+                    days = log.giver_shifts.all().values_list('date', flat=True)
                     req.filter(donor=request.user, giver_shifts__date__in=days).exclude(id=shift).update(accepted=False)
                     df, users_more_days = poss.return_accepted_df(request_id.start_date,
                                                                   request_id.end_date,
@@ -344,6 +351,8 @@ def accept(request):
                         giver_shift__owner=request.user)
                     reqs.update(accepted=True)
                     req = reqs.first()
+                    user = req.request.user.username
+                    date_notify = req.request.date
                     logger.info("%s agrees to swap his leave the %s with %s", request.user,
                                                                               req.request.date,
                                                                               req.giver_shift.date)
@@ -359,6 +368,8 @@ def accept(request):
                             continue
                         if wish.start_hour or wish.shift_name in RES:
                             req.wished_dates.add(wish)
+            channel_layer = get_channel_layer()
+            notify(date_notify, channel_layer, user, 'gift')
         else:
             # Only AcceptDeclineDateForm can be no valid
             logger.info("%s accepted a leave without asking a leave back", request.user)

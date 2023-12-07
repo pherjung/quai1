@@ -3,6 +3,9 @@ caldav==0.8.2
 certifi==2021.10.8
 charset-normalizer==2.0.12
 Django==4.2
+channels==4.0.0
+channels-redis==4.1.0
+daphne==4.0.0
 idna==3.3
 lxml==4.9.1
 python-dateutil==2.8.2

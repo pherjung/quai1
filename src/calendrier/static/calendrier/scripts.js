@@ -1,3 +1,43 @@
+// Connect to the WebSocket
+const socket = new WebSocket("wss://" + window.location.host + "/ws/swap_day/");
+
+// Connection opened
+socket.addEventListener("open", (event) => {
+  console.log("WebSocket connection opened:", event);
+});
+
+// Listen for messages
+socket.addEventListener("message", (event) => {
+  const data = JSON.parse(event.data)
+  // Check that the date is loaded
+  const cell = document.getElementById(data['message']['date'])
+  if (cell) {
+    if (data['message']['value'] === 'gift') {
+      const inform = cell.querySelector('.container.date')
+      const div = document.createElement('div');
+      div.classList.add('swapped');
+      const i = document.createElement('i');
+      i.classList.add('fa-solid', 'fa-envelope');
+      i.id = 'accepted';
+      div.appendChild(i);
+      inform.appendChild(div);
+    } else {
+      const inform = cell.querySelector('#exchange')
+      inform.className = data['message']['value']
+    }
+  }
+});
+
+// Connection closed
+socket.addEventListener("close", (event) => {
+  console.log("WebSocket connection closed:", event);
+});
+
+// Connection error
+socket.addEventListener("error", (event) => {
+  console.log("WebSocket error:", event);
+});
+
 function getCookie(name) {
   let cookieValue = null;
   if (document.cookie && document.cookie !== '') {
