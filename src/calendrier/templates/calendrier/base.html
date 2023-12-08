@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="{% static 'calendrier/fontawesome-web/css/all.css' %}">
     <link rel="stylesheet" href="{% static 'calendrier/bootstrap-4.6.2-dist/css/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'calendrier/bootstrap-datepicker.min.css' %}">
+    <link rel="stylesheet" href="{% static 'calendrier/flatpickr.min.css' %}">
   </head>
   <body>
 	<div class="mobile">
@@ -25,8 +26,8 @@
     {% include 'calendrier/header.html' %}
     {% block content %}{% endblock %}
     <script src="{% url 'javascript-catalog' %}"></script>
+    <script src="{% static 'calendrier/flatpickr.js' %}"></script>
     <script src="{% static 'calendrier/scripts.js' %}"></script>
-    <script src="{% static 'calendrier/jquery-3.6.0.min.js' %}"></script>
     <script src="{% static 'calendrier/bootstrap-4.6.2-dist/js/bootstrap.min.js' %}"></script>
     <script src="{% static 'calendrier/bootstrap-datepicker.min.js' %}"></script>
   </body>

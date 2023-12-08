@@ -53,23 +53,28 @@ function getCookie(name) {
   return cookieValue;
 }
 
-function next_month(){
-  $('button').attr('disabled', 'disabled');
+function next_month() {
+  const button = document.querySelector('button');
+  button.setAttribute('disabled', 'disabled');
   const csrftoken = getCookie('csrftoken');
-  var next = $('.month').last();
-  $.ajax({
-    type: 'POST',
-    headers: {'X-CSRFToken': csrftoken},
-    mode: 'same-origin',
-    url: "/calendar/calendar?month="+next.attr('id'),
-    success: function(data){
-      $('div.parent').last().append("<div class='calendar' id='calendar'></div>");
-      $('.calendar').last().html(data);
-    }
-  });
-  setTimeout(function() {
-    $('button').removeAttr('disabled');
-  }, 2000);
+  const next = document.querySelector('.calendar:last-child .month');
+  fetch("/calendar/calendar?month=" + next.id, {
+    method: 'POST',
+    headers: {
+      'X-CSRFToken': csrftoken,
+      'Content-Type': 'application/json',
+    },
+    credentials: 'same-origin',
+  })
+    .then((response) => response.text())
+    .then((text) => {
+      const newDiv = document.createElement('div');
+      newDiv.id = 'calendar';
+      newDiv.className = 'calendar';
+      document.querySelector('.parent').appendChild(newDiv);
+      document.querySelector('.calendar:last-of-type').innerHTML = text;
+    })
+  setTimeout(function () { button.removeAttribute('disabled'); }, 2000);
   return false;
 }
 
@@ -81,8 +86,8 @@ function printForms(obj) {
   var index = shift.closest('.week');
   // Insert a row with a cross
   index.insertAdjacentHTML("afterend", "<div class='info'></div>");
-  var info = $('.info');
-  info[0].setAttribute('id', day);
+  const info = document.querySelector('.info');
+  info.id = day;
   var xmark = document.getElementById('xmark');
   xmark.className += " responsive";
   // Insert a row with all forms
@@ -103,9 +108,9 @@ function printForms(obj) {
 function toggleSelected(obj) {
   var div = obj.querySelector('#main');
   if (div.className === 'default') {
-      div.className += ' selected';
+    div.className += ' selected';
   } else {
-      div.className = 'default';
+    div.className = 'default';
   }
 }
 
@@ -127,7 +132,12 @@ function switchDisplay(obj) {
     var date_cal = obj.className;
     const date_form = document.getElementById(date_cal);
     // Remove all elements with the class info
-    $('.info').remove();
+    const infos = document.querySelectorAll('.info');
+    infos.forEach(element => {
+      element.remove();
+    });
+
+    document.querySelectorAll('.info')
     if (obj.localName === 'div' && date_cal != date_form?.id) {
       printForms(obj);
     }
@@ -137,45 +147,54 @@ function switchDisplay(obj) {
 
 function exchanges(date, url) {
   const csrftoken = getCookie('csrftoken');
-  $.ajax({
-    type: 'POST',
-    headers: {'X-CSRFToken': csrftoken},
-    mode: 'same-origin',
-    data: JSON.stringify(date),
-    url: url,
-    success: function(data){
-      $('.info').last().after("<div id='info' class='info'></div>");
-      $('.info').last().replaceWith(data);
+  fetch(url, {
+    method: 'POST',
+    headers: {
+      'X-CSRFToken': csrftoken,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(date),
+    credentials: 'same-origin',
+  })
+    .then((response) => response.text())
+    .then((data) => {
+      const infos = document.querySelectorAll('.info');
+      const info = infos[infos.length - 1];
+      const new_div = document.createElement('div');
+      new_div.id = 'info';
+      new_div.className = 'info';
+      new_div.innerHTML = data;
+      info.append(new_div);
       if (url === '/calendar/exchanges_leave') {
-        cal_forms = $('.form-control');
+        const cal_forms = document.querySelectorAll('.form-control');
         for (let a = 0; a < cal_forms.length; a++) {
-          $(cal_forms[a]).datepicker({
-            weekStart: 1,
-            multidate: true,
-            format: 'yyyy-mm-dd',
-            toggleActive: true
+          cal_forms[a].flatpickr({
+            mode: "multiple",
+            dateFormat: 'Y-m-d',
           });
           toggle_datepicker(cal_forms[a].closest('div').querySelector('#id_accept_decline_date'));
         }
       }
-    }
-  })
+    })
   return false;
 
 }
 
 function tendency(date, obj) {
   const csrftoken = getCookie('csrftoken');
-  $.ajax({
-    type: 'POST',
-    headers: {'X-CSRFToken': csrftoken},
-    mode: 'same-origin',
-    data: JSON.stringify(date),
-    url: '/calendar/dates_tendency/',
-    success: function(data){
-      $('#tendency').html(data);
-    }
+  fetch('/calendar/dates_tendency/', {
+    method: 'POST',
+    headers: {
+      'X-CSRFToken': csrftoken,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(date),
+    credentials: 'same-origin',
   })
+    .then((response) => response.text())
+    .then((data) => {
+      document.querySelector('#tendency').innerHTML = data;
+    })
   return false;
 
 }
@@ -320,10 +339,10 @@ function from_between(name) {
 function send_mail(to, cc, subj, msg, date) {
   mail = `mailto:${to}?cc=${cc}&subject=${subj}&body=${msg}`;
   setTimeout(function(){
-	  var raw_url = window.location.hostname;
-	  var url = `https://${raw_url}/calendar?month=${date}`;
-	  document.location.href = mail;
-	  document.location.href = url;
+    var raw_url = window.location.hostname;
+    var url = `https://${raw_url}/calendar?month=${date}`;
+    document.location.href = mail;
+    document.location.href = url;
   }, 250);
 
 }
