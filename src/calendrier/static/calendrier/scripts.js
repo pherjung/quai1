@@ -164,7 +164,7 @@ function exchanges(date, url) {
       new_div.id = 'info';
       new_div.className = 'info';
       new_div.innerHTML = data;
-      info.append(new_div);
+      info.after(new_div);
       if (url === '/calendar/exchanges_leave') {
         const cal_forms = document.querySelectorAll('.form-control');
         for (let a = 0; a < cal_forms.length; a++) {
