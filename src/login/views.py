@@ -35,7 +35,7 @@ def SignUpView(request):
 
 
 def url_file(request):
-    file_lang = f'url_sopre_{get_language}.pdf'
+    file_lang = f'url_sopre_{get_language()}.pdf'
     file = os.path.join('login', 'static', 'login', file_lang)
     return FileResponse(open(file, 'rb'))
 
