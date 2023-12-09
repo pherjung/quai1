@@ -9,10 +9,6 @@ body {
   overflow: hidden;
 }
 
-.topnav a.active {
-  float: left;
-}
-
 .topnav a {
   float: left;
   display: block;
