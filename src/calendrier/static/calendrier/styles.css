@@ -4,6 +4,8 @@ body {
   font-family: Helvetica, Arial, sans-serif;
 }
 
+.helptext {display: none;}
+
 .topnav {
   background-color: #eb0000;
   overflow: hidden;
