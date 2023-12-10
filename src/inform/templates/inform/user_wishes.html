@@ -4,15 +4,15 @@
   <div id="info" class="info tendency-wish">
     <div>
       <strong>{% translate 'Date' %}</strong></br>
-	    {{ tendency.0.1|date:"l d.m.Y" }}</br>
-	    {{ tendency.0.2|date:"l d.m.Y" }}
+      {{ tendency.0.1|date:"l d.m.Y" }}</br>
+      {{ tendency.0.2|date:"l d.m.Y" }}
     </div>
     <div>
       <strong>{% translate 'Tendance souhaitée' %}</strong></br>
       {% if tendency.0.3 %}
-	      {% translate 'Soir' %}
+        {% translate 'Soir' %}
       {% else %}
-	      {% translate 'Matin' %}
+        {% translate 'Matin' %}
       {% endif %}
     </div>
     <div>
@@ -62,14 +62,19 @@
       <strong>{% translate 'Souhait' %}</strong></br>
       {% if schedules.0.2 or schedules.0.3 %}
         {% translate 'Entrée de service' %}</br>
-      {% elif schedules.0.4 or day.5 %}
-        {% translate 'Fin de service' %}</br>
+        {{ schedules.0.2|default_if_none:'' }}
+        {{ schedules.0.3|default_if_none:'' }}
       {% endif %}
 
-      {{ schedules.0.2|default_if_none:'' }}
-      {{ schedules.0.3|default_if_none:'' }}
-      {{ schedules.0.4|default_if_none:'' }}
-      {{ schedules.0.5|default_if_none:'' }}
+      {% if schedules.0.2 or schedules.0.3 and schedules.0.4 or day.5 %}
+        <br>
+      {% endif %}
+
+      {% if schedules.0.4 or day.5 %}
+        {% translate 'Fin de service' %}</br>
+        {{ schedules.0.4|default_if_none:'' }}
+        {{ schedules.0.5|default_if_none:'' }}
+      {% endif %}
     </div>
     <div>
       <strong>{% translate 'Note' %}</strong></br>
