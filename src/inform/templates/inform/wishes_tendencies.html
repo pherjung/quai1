@@ -65,7 +65,12 @@
           {{ shifts.giver_shifts.all.0.end_hour|time:"H:i" }}
         </div>
         <div>
-          <strong>{% translate 'Collègue' %}</strong><br>
+          <strong>
+            {% translate 'Collègue' %}
+            <a href="tel:{{ shifts.giver_shifts.all.0.owner.phone_nb }}">
+              <i class="fa-solid fa-square-phone"></i>
+            </a>
+          </strong><br>
           {{ firstname }}<br>
           {{ lastname }}
         </div>

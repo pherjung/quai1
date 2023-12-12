@@ -8,7 +8,12 @@
         {{ accept.0|date:"l d.m.Y" }}
       </div>
       <div>
-        <strong>{% translate 'Collègue' %}</strong></br>
+        <strong>
+          {% translate 'Collègue' %}
+          <a href="tel:{{ accept.6 }}">
+            <i class="fa-solid fa-square-phone"></i>
+          </a>
+        </strong></br>
         {{ accept.1 }}</br>
         {{ accept.2 }}
       </div>
@@ -49,7 +54,12 @@
         {% endif %}
       </div>
       <div>
-        <strong>{% translate 'Collègue' %}</strong></br>
+        <strong>
+          {% translate 'Collègue' %}
+          <a href="tel:{{ gifted.6 }}">
+            <i class="fa-solid fa-square-phone"></i>
+          </a>
+        </strong></br>
         {{ gifted.1 }}</br>
         {{ gifted.2 }}
       </div>
@@ -86,7 +96,12 @@
         {% endif %}
       </div>
       <div>
-        <strong>{% translate 'Collègue' %}</strong></br>
+        <strong>
+          {% translate 'Collègue' %}
+          <a href="tel:{{ accept_shift.7 }}">
+            <i class="fa-solid fa-square-phone"></i>
+          </a>
+        </strong></br>
         {{ accept_shift.4 }}</br>
         {{ accept_shift.5 }}
       </div>
@@ -137,7 +152,12 @@
         {% endif %}
       </div>
       <div>
-        <strong>{% translate 'Collègue' %}</strong><br>
+        <strong>
+          {% translate 'Collègue' %}
+          <a href="tel:{{ shifts.giver_shifts.all.0.owner.phone_nb }}">
+            <i class="fa-solid fa-square-phone"></i>
+          </a>
+        </strong><br>
         {{ shifts.giver_shifts.all.0.owner.first_name }}<br>
         {{ shifts.giver_shifts.all.0.owner.last_name }}
       </div>

@@ -8,11 +8,15 @@
           <p>{{ leave.request.user_shift.date|date:"l d.m.Y" }}</p>
         </div>
         <div>
-          <strong>{% translate 'Collègue' %}</strong>
-          <p>
+          <strong>
+            {% translate 'Collègue' %}
+            <a href="tel:{{ leave.giver_shift.owner.phone_nb }}">
+              <i class="fa-solid fa-square-phone"></i>
+            </a>
+          </strong>
+          <br>
             {{ firstname }}</br>
             {{ lastname }}
-          </p>
         </div>
         <div>
           <strong>{% translate 'Je travaille en échange' %}</strong>
@@ -39,14 +43,17 @@
       <div id="info" class="info confirm-shift">
         <div>
           <strong>{% translate 'Date' %}</strong></br>
-          <p>{{ shift.0|date:"l d.m.Y" }}</p>
+          {{ shift.0|date:"l d.m.Y" }}
         </div>
         <div>
-          <strong>{% translate 'Collègue' %}</strong>
-          <p>
+          <strong>
+            {% translate 'Collègue' %}
+            <a href="tel:{{ shift.10 }}">
+              <i class="fa-solid fa-square-phone"></i>
+            </a>
+		  </strong><br>
             {{ firstname }}</br>
             {{ lastname }}
-          </p>
         </div>
         <div>
           <strong>{% translate 'Son tour' %}</strong><br>

@@ -495,7 +495,8 @@ def to_accept_shift(request):
         'giver_shift',
         'request',
         'giver_shift__owner__email',
-        'giver_shift__shift_name')
+        'giver_shift__shift_name',
+        'giver_shift__owner__phone_nb')
     shift_forms = {}
     for switch in accepted_shifts:
         shift_forms[switch[7]] = ValidateForm(request_leave=switch[5],
@@ -629,7 +630,8 @@ def helping(request):
         'request__user_shift__end_hour',
         'request__user_shift__owner__first_name',
         'request__user_shift__owner__last_name',
-        'request__note')
+        'request__note',
+        'request__user_shift__owner__phone_nb')
     # Given tendencies
     accepted_tendencies = Request_tendency.objects.filter(
         giver_shifts__owner=request.user,
@@ -658,7 +660,8 @@ def summary_received(request):
         'giver_shift__owner__last_name',
         'request__note',
         'given_shift__date',
-        'giver_shift__owner')
+        'giver_shift__owner',
+        'giver_shift__owner__phone_nb')
     # return_leave
     return_leave = accepted_leaves.filter(given_shift__date=date)
     if accepted_leaves:
@@ -679,7 +682,8 @@ def summary_received(request):
         'giver_shift__end_hour',
         'giver_shift__owner__first_name',
         'giver_shift__owner__last_name',
-        'request__note')
+        'request__note',
+        'giver_shift__owner__phone_nb')
     # Choosen possibility
     possibility = Request_tendency_possibility.objects.filter(
         request__user=request.user,
