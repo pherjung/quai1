@@ -169,10 +169,12 @@ function exchanges(date, url) {
       new_div.className = 'info';
       new_div.innerHTML = data;
       info.after(new_div);
+      flatpickr.l10ns.default.firstDayOfWeek = 1;
       if (url === '/calendar/exchanges_leave') {
         const cal_forms = document.querySelectorAll('.form-control');
         for (let a = 0; a < cal_forms.length; a++) {
           cal_forms[a].flatpickr({
+            // minDate: "today",
             mode: "multiple",
             dateFormat: 'Y-m-d',
           });
