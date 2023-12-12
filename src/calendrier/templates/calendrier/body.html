@@ -18,7 +18,5 @@
   </div>
   {% include 'exchange/dialog.html' %}
 
-  <div id="button" class='d-grid gap-2 col-2 mx-auto'>
-    <button class='btn btn-secondary btn-lg ' onclick='next_month()'>{% translate 'Prochain mois' %}</button>
-  </div>
+  <button id="button" class='btn' onclick='next_month()'>{% translate 'Prochain mois' %}</button>
 {% endblock %}
