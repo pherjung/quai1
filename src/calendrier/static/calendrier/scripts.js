@@ -118,8 +118,10 @@ function switchDisplay(obj) {
   //toggleSelected(obj);
   var element = document.getElementById('xmark');
   var forms = document.getElementById('box');
+  var connection = false;
   if (element.className === 'xmark') {
     printForms(obj);
+    connection = true;
   } else {
     // Copy xmark outside the calendar
     element.className = 'xmark';
@@ -140,8 +142,10 @@ function switchDisplay(obj) {
     document.querySelectorAll('.info')
     if (obj.localName === 'div' && date_cal != date_form?.id) {
       printForms(obj);
+      connection = true;
     }
   }
+  return connection;
 
 }
 
@@ -208,33 +212,35 @@ function displayBlock(obj, id) {
   // var clicked_date = new Date(full_date);
   // if (['F', 'K', ''].includes(shift_name) || clicked_date <= now ) return;
   if (['F', 'K', ''].includes(shift_name)) return;
-  switchDisplay(obj);
-  if (class_div === 'wish') {
-    exchanges(full_date, '/calendar/wishes/');
-  }
-  if (class_div === 'give' || class_div === 'helping') {
-    exchanges(full_date, '/calendar/helping/');
-  }
-  if (class_div === 'received') {
-    exchanges(full_date, '/calendar/summary_received/');
-  }
-  gifted = shift.closest('.day').querySelector('i');
-  if (gifted?.className === 'fa-solid fa-gift') {
-    exchanges(full_date, '/calendar/gifts/');
-  }
-  var swap = shift.closest('.day').querySelector('#exchange');
-  var swap_array = swap.className.split(' ');
-  if (swap_array[0] != 'default-swap') {
-    for (let a = 0; a < swap_array.length; a++) {
-      exchanges(full_date, '/calendar/exchanges_'+swap_array[a]);
+  var connect = switchDisplay(obj);
+  if (connect) {
+    if (class_div === 'wish') {
+      exchanges(full_date, '/calendar/wishes/');
     }
-  }
+    if (class_div === 'give' || class_div === 'helping') {
+      exchanges(full_date, '/calendar/helping/');
+    }
+    if (class_div === 'received') {
+      exchanges(full_date, '/calendar/summary_received/');
+    }
+    gifted = shift.closest('.day').querySelector('i');
+    if (gifted?.className === 'fa-solid fa-gift') {
+      exchanges(full_date, '/calendar/gifts/');
+    }
+    var swap = shift.closest('.day').querySelector('#exchange');
+    var swap_array = swap.className.split(' ');
+    if (swap_array[0] != 'default-swap') {
+      for (let a = 0; a < swap_array.length; a++) {
+        exchanges(full_date, '/calendar/exchanges_'+swap_array[a]);
+      }
+    }
 
-  var validate = shift.closest('.day').querySelector('#accepted');
-  if (validate?.className === 'fa-solid fa-envelope') {
-    exchanges(full_date, '/calendar/to_accept_leave');
-    exchanges(full_date, '/calendar/to_accept_shift');
-    exchanges(full_date, '/calendar/to_accept_tendency');
+    var validate = shift.closest('.day').querySelector('#accepted');
+    if (validate?.className === 'fa-solid fa-envelope') {
+      exchanges(full_date, '/calendar/to_accept_leave');
+      exchanges(full_date, '/calendar/to_accept_shift');
+      exchanges(full_date, '/calendar/to_accept_tendency');
+    }
   }
 }
 
