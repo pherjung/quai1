@@ -24,6 +24,7 @@ class CustomUser(AbstractUser):
                           validators=[url_regex],
                           max_length=150,
                           help_text=mark_safe("<a href='/accounts/sopre' target='_blank'>Help</a>"))
+    url_working = models.BooleanField(default=True)
     depot = models.ManyToManyField(Depot)
     phoneNbRegex = RegexValidator(regex=r"^\+?1?[\s|\d]{8,25}$")
     phone_nb = models.CharField(_('Phone number'),
