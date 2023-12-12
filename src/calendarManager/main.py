@@ -35,8 +35,17 @@ def lang(url_raw):
     url_raw->str
     """
     url = url_raw.split('&')[0]
-    request = requests.get(f"{url}&sprache=fr")
-    return request
+    return f"{url}&sprache=fr"
+
+
+def flag_user(user):
+    """
+    Flag user with a non working URL
+    """
+    logger.info("Something is wrong with the URL of %s", user.username)
+    print("Something is wrong with the URL")
+    user.url_working = False
+    user.save()
 
 
 def write_missing_data(today, shifts, user):
@@ -80,7 +89,17 @@ def write_data(user, past):
     user->login.models.CustomUser
     past->Boolean
     """
-    request = lang(user.url)
+    url = lang(user.url)
+    try:
+        request = requests.get(url)
+    except requests.exceptions.RequestException:
+        flag_user(user)
+        return None
+
+    if request.status_code != 200:
+        flag_user(user)
+        return None
+
     request.encoding = request.apparent_encoding
     depots = Depot.objects.all()
     cal = vobject.readOne(request.text)
@@ -292,7 +311,6 @@ def update_tendency(user, request_tendency_logs):
                 poss.save_all_possibilities(log, donations, possibilities, set(illegal))
 
 
-
 def apply(user):
     """
     apply update
@@ -320,12 +338,32 @@ def apply(user):
         update_tendency(user, tendency_logs)
 
 
+def enable_users(disabled_user):
+    """
+    Check if enabled user has now a working URL
+    """
+    url = lang(disabled_user.url)
+    try:
+        request = requests.get(url)
+    except requests.exceptions.RequestException:
+        return None
+
+    if request.status_code == 200:
+        print('For %s, code was %s', disabled_user.username, request.status_code)
+        disabled_user.url_working = True
+        disabled_user.save()
+        return None
+
+
 if __name__ == '__main__':
     try:
         users = CustomUser.objects.all()
+        ok_users = users.filter(url_working=True)
+        disabled_user = users.filter(url_working=False)
         # First update all calendars
         with concurrent.futures.ThreadPoolExecutor() as executor:
             executor.map(write_data, users, [True]*len(users))
+            executor.map(enable_users, disabled_users, [True]*len(disabled_users))
 
         # Then check if there are differences
         map(apply, users)
