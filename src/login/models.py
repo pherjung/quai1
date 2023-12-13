@@ -4,6 +4,8 @@ from django.core.validators import RegexValidator
 from django.db import models
 from django.utils.safestring import mark_safe
 from skills.models import Route, Vehicle
+from django.dispatch import receiver
+from django.contrib.auth.signals import user_logged_in
 
 
 class Depot(models.Model):
@@ -20,6 +22,7 @@ class Depot(models.Model):
 
 class CustomUser(AbstractUser):
     notification_mail = models.BooleanField(default=True)
+    send_mail = models.BooleanField(default=True)
     url_regex = RegexValidator(regex=r"\S+kalender-api\S+")
     url = models.URLField(_('URL du calendrier SOPREweb'),
                           validators=[url_regex],
@@ -37,3 +40,11 @@ class CustomUser(AbstractUser):
 
     def __str__(self):
         return self.username
+
+
+@receiver(user_logged_in)
+def update_user(sender, user, request, **kwargs):
+    """
+    Mark user as connected
+    """
+    CustomUser.objects.filter(username=request.user).update(send_mail=True)

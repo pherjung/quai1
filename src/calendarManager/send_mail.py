@@ -14,6 +14,25 @@ from django.core.mail import send_mail
 from login.models import CustomUser
 
 
+def notify_mail(date, contact, kind):
+    """
+    Notify user that he can help if he haven't received an e-mail since his last connected
+    """
+    today = datetime.now()
+    date_diff = (date-today).days
+    if date_diff <= 60 and contact.send_mail:
+        msg = f"Vous pouvez dépanner un collègue pour un {kind}.\n\rMeilleures salutations,\nL'équipe quai1++"
+        send_mail(
+            "Vous pouvez dépanner un collègue ce mois-ci",
+            msg,
+            None,
+            recipient_list=[contact.email],
+        )
+        # Don't send an email again
+        contact.send_mail = False
+        contact.save()
+
+
 def user_help(user):
     today = datetime.now()
     start = today+relativedelta(month=3)

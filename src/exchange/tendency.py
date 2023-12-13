@@ -12,6 +12,7 @@ from exchange.rest_time import find_2serie, horary
 from .models import Request_tendency
 from quai1.const import LEAVES, RES
 from quai1.notification import notify
+from calendarManager.send_mail import notify_mail
 from itertools import groupby
 from operator import itemgetter
 
@@ -294,4 +295,5 @@ def save_tendencies(log, date1, date2, donor):
     )
     channel_layer = get_channel_layer()
     notify(date1, channel_layer, donor.username, 'tendency')
+    notify_mail(date1, donor.owner, 'tendency')
     logger.info("Ask %s if he wants to swap his tendency from %s to %s", donor, date1, date2)

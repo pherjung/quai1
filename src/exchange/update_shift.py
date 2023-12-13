@@ -5,6 +5,7 @@ from channels.layers import get_channel_layer
 from calendrier.models import Shift
 from quai1.const import LEAVES
 from quai1.notification import notify
+from calendarManager.send_mail import notify_mail
 from .models import Give_leave, Request_leave, Request_shift
 from .rest_time import start_end_hour
 
@@ -95,6 +96,7 @@ def write_legal_leaves(user, log_id, user_shift):
             request=log_id,
         )
         notify(log_id.date, channel_layer, give_it.owner.username, 'leave')
+        notify_mail(log_id.date, give_it.owner, 'leave')
         logger.info("Ask %s if he can swap his leave the %s with %s", give_it.owner,
                                                                       log_id.date,
                                                                       log_id.user)
@@ -244,6 +246,7 @@ def write_legal_shifts(user_shift, shifts, log):
             request=log,
         )
         notify(log.date, channel_layer, shift.owner.username, 'shift')
+        notify_mail(log.date, shift.owner, 'shift')
         logger.info("Ask %s if he can swap his shift the %s with %s", shift.owner,
                                                                       log.date,
                                                                       log.user)
