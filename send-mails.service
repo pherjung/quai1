@@ -1,0 +1,13 @@
+[Unit]
+Description=Notify users by email that they can help
+After=docker.service
+Requires=docker.service
+Wants=send-mails.timer
+
+[Service]
+ExecStart=/bin/docker exec django python calendarManager/send-mails.py
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

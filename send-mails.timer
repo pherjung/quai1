@@ -1,0 +1,11 @@
+[Unit]
+Description=Run send-mails.service every month
+Requires=send-mails.service
+
+[Timer]
+Unit=send-mails.service
+OnCalendar=monthly
+Persistent=True
+
+[Install]
+WantedBy=timers.target

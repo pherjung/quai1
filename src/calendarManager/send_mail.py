@@ -1,0 +1,50 @@
+import sys
+import os
+from datetime import datetime
+from dateutil.relativedelta import relativedelta
+import django
+
+QUAI1 = os.path.join(__file__, os.pardir, os.pardir)
+sys.path.append(os.path.abspath(QUAI1))
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'quai1.settings')
+django.setup()
+
+from exchange.models import Request_shift, Request_leave, Request_tendency
+from django.core.mail import send_mail
+from login.models import CustomUser
+
+
+def user_help(user):
+    today = datetime.now()
+    start = today+relativedelta(month=3)
+    start.replace(day=1)
+    shifts = Request_shift.objects.filter(giver_shift__owner=user,
+                                          accepted=None,
+                                          request__date__gte=start)
+    shifts_len = len(shifts)
+    leaves = Request_leave.objects.filter(giver_shift__owner=user,
+                                          accepted=None,
+                                          request__date__gte=start)
+    leaves_len = len(leaves)
+    tendency = Request_tendency.objects.filter(donor=user,
+                                               accepted=None,
+                                               start_date__gte=start)
+    tendency_len = len(tendency)
+    # Generate mail
+    if shifts_len or leaves_len or tendency_len:
+        count = shifts_len + leaves_len + tendency_len
+        month = start.strftime("%m.%Y")
+        send_mail(
+            "Récapitulatif",
+            f"Bonjour,\n\rÀ partir du {month}, vous pouvez aider {count} fois.\n\rMeilleures salutations,\nL'équipe quai1++",
+            None,
+            recipient_list=[user.email],
+        )
+
+
+
+if __name__ == '__main__':
+    # Notify only users who wish to receive an e-mail
+    users = CustomUser.objects.filter(url_working=True, notification_mail=True)
+    for user in users:
+        user_help(user)

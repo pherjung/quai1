@@ -19,6 +19,7 @@ class Depot(models.Model):
 
 
 class CustomUser(AbstractUser):
+    notification_mail = models.BooleanField(default=True)
     url_regex = RegexValidator(regex=r"\S+kalender-api\S+")
     url = models.URLField(_('URL du calendrier SOPREweb'),
                           validators=[url_regex],
