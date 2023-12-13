@@ -7,3 +7,5 @@ migrations/
 passwords.py
 *_password
 sent_emails/
+*.md
+*.txt
