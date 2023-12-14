@@ -141,13 +141,13 @@ body {
 #red {background-color: red}
 #green {background-color: green}
 
-.default, .wish, .received, .give, .helping, .gift {
+.default, .holiday, .wish, .received, .give, .helping, .gift {
   grid-row: 2;
   height: 90px;
   align-self: center;
   text-align: center;
-  border-left: 1px solid black;
-  border-right: 1px solid black;
+  border-left: 0.5px solid grey;
+  border-right: 0.5px solid grey;
 }
 .helping, .wish, .gift {background-color: #FFFF58;}
 .give, .received {background-color: lightgreen;}
