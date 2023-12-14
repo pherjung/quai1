@@ -26,6 +26,7 @@ def monthly_calendar(request):
     # User can receive a leave
     gifted_work = wish.TakeLeave.objects.filter(
         receiver=request.user,
+        taken=None,
         request__shift__date__range=[month_days[0][0], month_days[-1][-1]]
     )
     # User ask for help

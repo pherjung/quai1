@@ -32,15 +32,14 @@ def gift_leave(request):
                 give = Shift.objects.get(date=form_date, owner=request.user)
                 gift = Give_leave.objects.create(shift=give)
                 work = search_work(request.user, form_date)
-                owners = work.values_list('owner', flat=True)
-                usernames = work.values_list('owner__username', flat=True)
-                objs = (TakeLeave(receiver_id=i, request=gift) for i in owners)
-                TakeLeave.objects.bulk_create(objs)
+                objs = []
                 channel_layer = get_channel_layer()
-                # Notify each connected users
-                for user in usernames:
-                    notify(form_date, channel_layer, user, 'holiday')
+                for shift in work:
+                    objs.append(TakeLeave(receiver=shift.owner, request=gift, shift=shift))
+                    notify(form_date, channel_layer, shift.owner.username, 'holiday')
 
+                TakeLeave.objects.bulk_create(objs)
+                # Notify each connected users
                 logger.info("%s gifted his leave from %s", request.user, cleaned_date)
         except IntegrityError:
             logger.error("%s gifted twice his leave from %s", request.user, cleaned_date)

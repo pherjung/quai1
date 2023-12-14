@@ -13,7 +13,7 @@ from django.urls import reverse
 from django.db.models import Q
 from quai1.const import LEAVES, RES
 from quai1.notification import notify
-from exchange.models import Request_leave, Request_leave_log, Give_leave, Request_shift, Request_shift_log, Request_tendency, Request_tendency_log, Request_tendency_possibility
+from exchange.models import Request_leave, Request_leave_log, Give_leave, TakeLeave, Request_shift, Request_shift_log, Request_tendency, Request_tendency_log, Request_tendency_possibility
 from exchange.update_shift import exclude_illegal
 from calendrier.models import Shift
 from skills.views import compare
@@ -367,6 +367,14 @@ def accept(request):
                     req = reqs.first()
                     user = req.request.user
                     date_notify = req.request.date
+                    take = TakeLeave.objects.filter(
+                        shift__date=date_notify,
+                        receiver=user,
+                        request__shift__owner=request.user,
+                    ).update(taken=True)
+                    TakeLeave.objects.filter(
+                        request__shift__date=date_notify,
+                        request__shift__owner=request.user).exclude(id=take).update(taken=False)
                     send_mail(
                         "Confirmez votre souhait",
                         "Un collègue a accepté de vous dépanner. Connectez-vous pour clôre l'échange.",

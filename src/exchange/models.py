@@ -14,7 +14,9 @@ class Give_leave(models.Model):
 
 
 class TakeLeave(models.Model):
-    taken = models.BooleanField(default=False)
+    taken = models.BooleanField(default=None, null=True)
+    shift = models.ForeignKey(Shift,
+                              on_delete=models.CASCADE)
     receiver = models.ForeignKey(CustomUser,
                                  on_delete=models.CASCADE)
     request = models.ForeignKey(Give_leave,
