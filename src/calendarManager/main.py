@@ -16,9 +16,9 @@ django.setup()
 from quai1.const import LEAVES, RES
 from login.models import CustomUser, Depot
 from calendrier.models import Shift
-from exchange.models import Request_shift, Request_shift_log, Request_leave, Request_leave_log, Request_tendency, Request_tendency_log
+from exchange.models import Give_leave, TakeLeave, Request_shift, Request_shift_log, Request_leave, Request_leave_log, Request_tendency, Request_tendency_log
 from calendarManager.update import all_shifts, update_shift
-from exchange.update_shift import search_shifts, write_legal_shifts, write_legal_leaves
+from exchange.update_shift import search_work, search_shifts, write_legal_shifts, write_legal_leaves
 from exchange.tendency import tendency_query, exclude, filter_users, keep_legal_donors, check_depot, save_tendencies
 from exchange.rest_time import horary
 import inform.possibility as poss
@@ -311,6 +311,31 @@ def update_tendency(user, request_tendency_logs):
                 poss.save_all_possibilities(log, donations, possibilities, set(illegal))
 
 
+def update_take_leave(take):
+    """
+    Remove TakeLeave object if it's a leave
+    user: CustomUser object
+    take: TakeLeave object
+    """
+    if take.shift.shift_name in LEAVES:
+        take.delete()
+
+
+def update_gift(user, log):
+    """
+    Check that each gifted leaves still are a leave
+    user: CustomUser
+    log: Give_Leave object
+    """
+    if log.shift.shift_name not in LEAVES:
+        TakeLeave.objects.filter(request=log).delete()
+
+    # Find new shifts
+    shifts = search_work(user, log.shift.date)
+    batch = (TakeLeave(shift=id, receiver=id.owner, request=log) for id in shifts)
+    TakeLeave.objects.bulk_create(batch)
+
+
 def apply(user):
     """
     apply update
@@ -336,6 +361,20 @@ def apply(user):
     )
     if tendency_logs.exists():
         update_tendency(user, tendency_logs)
+
+    gifts = Give_leave.objects.filter(
+        shift__owner=user,
+        # shift__date__gt=today,
+    )
+    for gift in gifts:
+        update_gift(user, gift)
+
+    holidays = TakeLeave.objects.filter(
+        shift__owner=user,
+        # shift__date__gt=today,
+    )
+    for holiday in holidays:
+        update_take_leave(holiday)
 
 
 def enable_users(disabled_user):
