@@ -398,7 +398,7 @@ if __name__ == '__main__':
     try:
         users = CustomUser.objects.all()
         ok_users = users.filter(url_working=True)
-        disabled_user = users.filter(url_working=False)
+        disabled_users = users.filter(url_working=False)
         # First update all calendars
         with concurrent.futures.ThreadPoolExecutor() as executor:
             executor.map(write_data, users, [True]*len(users))
