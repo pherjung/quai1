@@ -5,15 +5,15 @@ from django.core.exceptions import ValidationError
 
 class LeaveForms(forms.Form):
     # forms related to leave
-    public = forms.BooleanField(label="Rendre le souhait public",
-                                required=False)
     OPTIONS = [
         ('give_leave', _('Mettre le congé en concours')),
     ]
-    date = forms.CharField(widget=forms.HiddenInput())
     give_leave = forms.ChoiceField(label=_('Souhait'),
                                    choices=OPTIONS,
                                    required=True)
+    public = forms.BooleanField(label="Rendre le souhait public",
+                                required=False)
+    date = forms.CharField(widget=forms.HiddenInput())
 
 
 class RequestForms(forms.Form):

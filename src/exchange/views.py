@@ -1,5 +1,6 @@
 from datetime import datetime
 import logging
+from channels.layers import get_channel_layer
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseRedirect
 from django.shortcuts import render
@@ -8,10 +9,11 @@ from django.db import IntegrityError
 from django.db.models import Q
 
 from quai1.const import RES
+from quai1.notification import notify
 from calendrier.models import Shift
 from .forms import LeaveForms, RequestForms
-from .models import Give_leave, Request_shift_log, Request_leave_log, Request_tendency_log
-from .update_shift import search_shifts, write_legal_leaves, write_legal_shifts
+from .models import Give_leave, TakeLeave, Request_shift_log, Request_leave_log, Request_tendency_log
+from .update_shift import search_shifts, search_work, write_legal_leaves, write_legal_shifts
 from .rest_time import start_end_hour, horary
 from .tendency import check_depot, exclude, tendency_query, filter_users, keep_legal_donors, save_tendencies
 
@@ -28,7 +30,17 @@ def gift_leave(request):
                 cleaned_date = form.cleaned_data['date']
                 form_date = datetime.strptime(cleaned_date, "%Y-%m-%d")
                 give = Shift.objects.get(date=form_date, owner=request.user)
-                Give_leave.objects.create(shift=give)
+                gift = Give_leave.objects.create(shift=give)
+                work = search_work(request.user, form_date)
+                owners = work.values_list('owner', flat=True)
+                usernames = work.values_list('owner__username', flat=True)
+                objs = (TakeLeave(receiver_id=i, request=gift) for i in owners)
+                TakeLeave.objects.bulk_create(objs)
+                channel_layer = get_channel_layer()
+                # Notify each connected users
+                for user in usernames:
+                    notify(form_date, channel_layer, user, 'holiday')
+
                 logger.info("%s gifted his leave from %s", request.user, cleaned_date)
         except IntegrityError:
             logger.error("%s gifted twice his leave from %s", request.user, cleaned_date)

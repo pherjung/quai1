@@ -1,6 +1,6 @@
 import sys
 import os
-from datetime import datetime
+from datetime import datetime, time
 from dateutil.relativedelta import relativedelta
 import django
 
@@ -18,8 +18,9 @@ def notify_mail(date, contact, kind):
     """
     Notify user that he can help if he haven't received an e-mail since his last connected
     """
-    today = datetime.now().date()
-    date_diff = (date-today).days
+    today = datetime.now()
+    date2 = datetime.combine(date, time(0, 0))
+    date_diff = (date2-today).days
     if date_diff <= 60 and contact.send_mail:
         msg = f"Vous pouvez dépanner un collègue pour un {kind}.\n\rMeilleures salutations,\nL'équipe quai1++"
         send_mail(

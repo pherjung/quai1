@@ -13,6 +13,14 @@ class Give_leave(models.Model):
                             on_delete=models.CASCADE)
 
 
+class TakeLeave(models.Model):
+    taken = models.BooleanField(default=False)
+    receiver = models.ForeignKey(CustomUser,
+                                 on_delete=models.CASCADE)
+    request = models.ForeignKey(Give_leave,
+                                on_delete=models.CASCADE)
+
+
 class Request_tendency_log(models.Model):
     user = models.ForeignKey(CustomUser,
                              on_delete=models.CASCADE)

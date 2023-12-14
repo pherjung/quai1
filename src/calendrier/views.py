@@ -23,6 +23,11 @@ def monthly_calendar(request):
     gifted_leaves = wish.Give_leave.objects.filter(
         Q(shift__owner=request.user) | Q(who=request.user),
         shift__date__range=[month_days[0][0], month_days[-1][-1]])
+    # User can receive a leave
+    gifted_work = wish.TakeLeave.objects.filter(
+        receiver=request.user,
+        request__shift__date__range=[month_days[0][0], month_days[-1][-1]]
+    )
     # User ask for help
     asked_leaves = wish.Request_leave_log.objects.filter(
         user=request.user,
@@ -71,6 +76,12 @@ def monthly_calendar(request):
                                                       given=True)
                     if gifted.exists():
                         top_div = 'gift'
+                        gifted = 'fa-gift'
+
+                    # User can get a leave
+                    holiday = gifted_work.filter(request__shift__date=day)
+                    if holiday.exists():
+                        gifted = 'fa-umbrella-beach'
 
                     # User receive a gifted leave
                     return_leave = gifted_leaves.filter(who=request.user,

@@ -8,7 +8,7 @@
           <div>{{ shifts.date|date:"j" }}</div>
           {% if gifted %}
             <div class='day_number'>
-              <i class="fa-solid fa-gift"></i>
+              <i class="fa-solid {{ gifted }}"></i>
             </div>
           {% endif %}
           {% if accepted and validated %}

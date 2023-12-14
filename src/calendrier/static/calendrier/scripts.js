@@ -21,6 +21,14 @@ socket.addEventListener("message", (event) => {
       i.id = 'accepted';
       div.appendChild(i);
       inform.appendChild(div);
+    } else if (data['message']['value'] === 'holiday') {
+      const inform = cell.querySelector('.container.date')
+      const div = document.createElement('div');
+      div.classList.add('swapped');
+      const i = document.createElement('i');
+      i.classList.add('fa-solid', 'fa-umbrella-beach');
+      div.appendChild(i);
+      inform.appendChild(div);
     } else {
       const inform = cell.querySelector('#exchange')
       inform.className = data['message']['value']
