@@ -295,5 +295,5 @@ def save_tendencies(log, date1, date2, donor):
     )
     channel_layer = get_channel_layer()
     notify(date1, channel_layer, donor.username, 'tendency')
-    notify_mail(date1, donor.owner, 'tendency')
+    notify_mail(date1, donor, 'tendency')
     logger.info("Ask %s if he wants to swap his tendency from %s to %s", donor, date1, date2)

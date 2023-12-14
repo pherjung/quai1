@@ -5,6 +5,7 @@ import logging
 
 from django.contrib.auth.decorators import login_required
 from channels.layers import get_channel_layer
+from django.core.mail import send_mail
 from django.template.defaulttags import register
 from django.shortcuts import render
 from django.http import HttpResponseRedirect
@@ -284,8 +285,15 @@ def accept(request):
                     )
                     shifts.update(accepted=accepted)
                     shift_1 = shifts.first()
-                    user = shift_1.request.user.username
+                    user = shift_1.request.user
                     date_notify = shift_1.request.date
+                    if accepted:
+                        send_mail(
+                            "Confirmez votre souhait",
+                            "Un collègue a accepté de vous dépanner. Connectez-vous pour clôre l'échange.",
+                            None,
+                            recipient_list=[user.email],
+                        )
                     logger.info("%s agrees to swap his shift the %s with %s", request.user,
                                                                               shift_1.request.date,
                                                                               shift_1.request.user)
@@ -302,10 +310,16 @@ def accept(request):
 
                     flexible = form.cleaned_data['flexibility']
                     logs.update(accepted=accepted)
+                    user = request_id.user
+                    send_mail(
+                        "Confirmez votre souhait",
+                        "Un collègue a accepté de vous dépanner. Connectez-vous pour clôre l'échange.",
+                        None,
+                        recipient_list=[user.email],
+                    )
                     logger.info("%s agrees to swap his tendency from %s to %s", request.user,
                                                                                 log.start_date,
                                                                                 log.end_date)
-                    user = request_id.user.username
                     date_notify = request_id.start_date
                     req = Request_tendency.objects.filter(request=request_id)
                     days = log.giver_shifts.all().values_list('date', flat=True)
@@ -351,8 +365,14 @@ def accept(request):
                         giver_shift__owner=request.user)
                     reqs.update(accepted=True)
                     req = reqs.first()
-                    user = req.request.user.username
+                    user = req.request.user
                     date_notify = req.request.date
+                    send_mail(
+                        "Confirmez votre souhait",
+                        "Un collègue a accepté de vous dépanner. Connectez-vous pour clôre l'échange.",
+                        None,
+                        recipient_list=[user.email],
+                    )
                     logger.info("%s agrees to swap his leave the %s with %s", request.user,
                                                                               req.request.date,
                                                                               req.giver_shift.date)
@@ -369,7 +389,7 @@ def accept(request):
                         if wish.start_hour or wish.shift_name in RES:
                             req.wished_dates.add(wish)
             channel_layer = get_channel_layer()
-            notify(date_notify, channel_layer, user, 'gift')
+            notify(date_notify, channel_layer, user.username, 'gift')
         else:
             # Only AcceptDeclineDateForm can be no valid
             logger.info("%s accepted a leave without asking a leave back", request.user)
