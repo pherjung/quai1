@@ -49,16 +49,22 @@ services:
       - ALLOWED_HOSTS=${ALLOWED_HOSTS}
       - STATIC_ROOT=${STATIC_ROOT}
       - CSRF_TRUSTED_ORIGIN=${CSRF_TRUSTED_ORIGIN}
+      - COMMAND=${COMMAND}
     secrets:
       - django_password
       - pgsql_password
-    command: ${COMMAND}
+    command: ["./startup.sh"]
     volumes:
       - ./src:/srv
       - logs:/var/log
     depends_on:
-      - db
       - django-redis
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "${POSTGRES_HOST}", "-d", "${POSTGRES_DB}"]
+      interval: 30s
+      timeout: 60s
+      retries: 5
+      start_period: 80s
     networks:
       - internal
   django-redis:
