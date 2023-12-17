@@ -108,7 +108,7 @@ class RequestForms(forms.Form):
                            required=False,
                            widget=forms.Textarea(attrs={
                                'cols': 20,
-                               'rows': 2}))
+                               'rows': 3}))
     public = forms.BooleanField(label="Rendre le souhait public",
                                 required=False,
     )

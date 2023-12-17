@@ -207,7 +207,11 @@ function tendency(date, obj) {
   })
     .then((response) => response.text())
     .then((data) => {
-      document.querySelector('#tendency').innerHTML = data;
+      var dom = new DOMParser().parseFromString(data, 'text/html');
+      var td1 = dom.querySelector('#tendency1');
+      var td2 = dom.querySelector('#tendency2');
+      document.querySelector('#tendency1').replaceWith(td1);
+      document.querySelector('#tendency2').replaceWith(td2);
     })
   return false;
 
@@ -294,16 +298,47 @@ function displayRelevantForm(obj) {
   form = document.getElementById("id_request_leave").value;
   switch(form) {
     case 'request_leave':
-      document.getElementById("schedule").style.display = "none";
-      document.getElementById("tendency").style.display = "none";
+      document.getElementById("schedule1").style.display = "none";
+      document.getElementById("schedule2").style.display = "none";
+      document.getElementById("schedule3").style.display = "none";
+      document.getElementById("start").style.display = "none";
+      document.getElementById("end").style.display = "none";
+      document.querySelector('#id_start').checked = false;
+      document.querySelector('#id_start_hour_1').value = null;
+      document.querySelector('#id_start_hour_2').value = null;
+      document.querySelector('#info_start').innerText = null;
+      document.querySelector('#id_end').checked = false;
+      document.querySelector('#id_end_hour_1').value = null;
+      document.querySelector('#id_end_hour_2').value = null;
+      document.querySelector('#info_end').innerText = null;
+      document.getElementById("tendency1").style.display = "none";
+      document.getElementById("tendency2").style.display = "none";
       break;
     case 'schedule':
-      document.getElementById("schedule").style.display = "";
-      document.getElementById("tendency").style.display = "none";
+      document.getElementById("schedule1").style.display = "";
+      document.getElementById("schedule2").style.display = "";
+      document.getElementById("schedule3").style.display = "";
+      document.getElementById("start").style.display = "";
+      document.getElementById("end").style.display = "";
+      document.getElementById("tendency1").style.display = "none";
+      document.getElementById("tendency2").style.display = "none";
       break;
     case 'tendency':
-      document.getElementById("tendency").style.display = "";
-      document.getElementById("schedule").style.display = "none";
+      document.getElementById("tendency1").style.display = "";
+      document.getElementById("tendency2").style.display = "";
+      document.getElementById("schedule1").style.display = "none";
+      document.getElementById("schedule2").style.display = "none";
+      document.getElementById("schedule3").style.display = "none";
+      document.getElementById("start").style.display = "none";
+      document.getElementById("end").style.display = "none";
+      document.querySelector('#id_start').checked = false;
+      document.querySelector('#id_start_hour_1').value = null;
+      document.querySelector('#id_start_hour_2').value = null;
+      document.querySelector('#info_start').innerText = null;
+      document.querySelector('#id_end').checked = false;
+      document.querySelector('#id_end_hour_1').value = null;
+      document.querySelector('#id_end_hour_2').value = null;
+      document.querySelector('#info_end').innerText = null;
       tendency(date, obj);
       break;
   }
