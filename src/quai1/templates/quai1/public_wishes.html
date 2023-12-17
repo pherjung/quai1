@@ -8,7 +8,9 @@
         {{ depot }}
         <button type="submit">{% translate 'Continuer' %}</button>
     </form>
-    {% translate 'Souhaits publics pour ' %}{{ depot_name }}
+    {% if depot_name %}
+        {% translate 'Souhaits publics pour ' %}{{ depot_name }}
+    {% endif %}
     {% if shifts %}
         <p>Souhaite échanger son tour</p>
         {% for shift in shifts %}
