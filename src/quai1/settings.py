@@ -149,6 +149,10 @@ AUTH_PASSWORD_VALIDATORS = [
 # E-Mail configuration - DEV
 EMAIL_BACKEND = "django.core.mail.backends.filebased.EmailBackend"
 EMAIL_FILE_PATH = BASE_DIR / "sent_emails"
+EMAIL_HOST = os.getenv('EMAIL_HOST')
+EMAIL_PORT = os.getenv('EMAIL_PORT')
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER')
+EMAIL_PASSWORD = get_secret('mail_password')
 
 # Internationalization
 # https://docs.djangoproject.com/en/4.0/topics/i18n/

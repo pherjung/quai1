@@ -6,7 +6,11 @@ Download the project:
 ```
 git clone https://github.com/pherjung/quai1
 ```
-Generate two passwords for PostgreSQL and Django and save them in the files `pgsql_passsword` and `django_password`.
+Generate passwords to get a working service and store them in separate files:
+  * For PostgreSQL: `pgsql_password`;
+  * For Django: `django_password`;
+  * To send mail: `mail_password`.
+
 They should be saved on the same root as the docker-compose file.
 
 Start the project:

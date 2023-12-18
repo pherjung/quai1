@@ -5,6 +5,8 @@ secrets:
     file: ./django_password
   pgsql_password:
     file: ./pgsql_password
+  mail_password:
+    file: ./mail_password
 
 services:
   db:
@@ -47,12 +49,16 @@ services:
       - POSTGRES_HOST=${POSTGRES_HOST}
       - DEBUG=${DEBUG}
       - ALLOWED_HOSTS=${ALLOWED_HOSTS}
+      - EMAIL_HOST=${EMAIL_HOST}
+      - EMAIL_PORT=${EMAIL_PORT}
+      - EMAIL_HOST_USER=${EMAIL_HOST_USER}
       - STATIC_ROOT=${STATIC_ROOT}
       - CSRF_TRUSTED_ORIGIN=${CSRF_TRUSTED_ORIGIN}
       - COMMAND=${COMMAND}
     secrets:
       - django_password
       - pgsql_password
+      - mail_password
     command: ["./startup.sh"]
     volumes:
       - ./src:/srv
