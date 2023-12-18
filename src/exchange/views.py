@@ -30,7 +30,8 @@ def gift_leave(request):
                 cleaned_date = form.cleaned_data['date']
                 form_date = datetime.strptime(cleaned_date, "%Y-%m-%d")
                 give = Shift.objects.get(date=form_date, owner=request.user)
-                gift = Give_leave.objects.create(shift=give)
+                public = form.cleaned_data['public']
+                gift = Give_leave.objects.create(shift=give, public=public)
                 work = search_work(request.user, form_date)
                 objs = []
                 channel_layer = get_channel_layer()

@@ -26,23 +26,25 @@ def public_wishes(request):
                     date__gte=today,
                     public=True,
                     user_shift__depot=depot,
+                    active=True,
                 )
                 leaves = Request_leave_log.objects.filter(
                     Q(public=True) & Q(date__gte=today) &
-                    # Q(public=True) &
                     (Q(user_shift__start_hour__isnull=True) & Q(user__depot=depot)) |
-                    (Q(user_shift__start_hour__isnull=False) & Q(user_shift__depot=depot))
-                ).order_by().distinct()
+                    (Q(user_shift__start_hour__isnull=False) & Q(user_shift__depot=depot)),
+                    active=True,
+                ).order_by('date').distinct()
                 gifted_leaves = Give_leave.objects.filter(
                     shift__date__gte=today,
                     public=True,
                     shift__owner__depot=depot,
-                )
+                ).order_by('shift__date')
                 tendencies = Request_tendency_log.objects.filter(
                     (Q(start_date__gte=today) | Q(end_date__gte=today)) &
                     Q(user_shifts__depot=depot) & Q(public=True) |
-                    Q(user_shifts__shift_name__in=RES) & Q(user__depot=depot)
-                ).order_by().distinct()
+                    Q(user_shifts__shift_name__in=RES) & Q(user__depot=depot),
+                    active=True,
+                ).order_by('start_date').distinct()
                 context['depot_name'] = Depot.objects.get(id=depot).name
                 context['shifts'] = shifts
                 context['leaves'] = leaves
