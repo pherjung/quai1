@@ -150,4 +150,5 @@ def modify_shift(request):
                 return render(request, "exchange/duplicate.html", context)
 
 
-    return HttpResponseRedirect(reverse('calendar'))
+    url = f"{reverse('calendar')}?month={form_date.year}-{form_date.month}"
+    return HttpResponseRedirect(url)
