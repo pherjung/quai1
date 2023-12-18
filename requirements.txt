@@ -24,3 +24,4 @@ pytz==2023.3.post1
 setuptools==65.5.0
 tzdata==2023.3
 pandas==2.0.2
+websockets==12.0
