@@ -12,6 +12,8 @@ class LeaveForms(forms.Form):
                                    choices=OPTIONS,
                                    required=True)
     public = forms.BooleanField(label="Rendre le souhait public",
+                                # initial will be removed once there are more users
+                                initial=True,
                                 required=False)
     date = forms.CharField(widget=forms.HiddenInput())
 
@@ -110,6 +112,8 @@ class RequestForms(forms.Form):
                                'cols': 20,
                                'rows': 3}))
     public = forms.BooleanField(label="Rendre le souhait public",
+                                # initial will be removed once there are more users
+                                initial=True,
                                 required=False,
     )
 
