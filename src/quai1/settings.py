@@ -158,7 +158,7 @@ EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS')
 EMAIL_USE_SSL = os.getenv('EMAIL_USE_SSL')
 EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER')
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
-EMAIL_PASSWORD = get_secret('mail_password')
+EMAIL_HOST_PASSWORD = get_secret('mail_password')
 
 # Internationalization
 # https://docs.djangoproject.com/en/4.0/topics/i18n/
