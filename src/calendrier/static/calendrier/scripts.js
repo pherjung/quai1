@@ -418,7 +418,7 @@ function validate_tendency(data, mails, obj) {
 
 function validate(cc, donor, subject, obj) {
   var to = "repartition@sbb.ch";
-  var date1 = obj.closest('#info').querySelector('div > p').textContent;
+  var date1 = obj.closest('#info').querySelector('div > .target-date').textContent;
   var msg1 = gettext("Bonjour, J'échange avec");
   switch(subject) {
     case 'leave':
