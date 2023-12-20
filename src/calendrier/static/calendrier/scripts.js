@@ -387,8 +387,8 @@ function from_between(name) {
 
 }
 
-function send_mail(to, cc, subj, msg, date) {
-  mail = `mailto:${to}?cc=${cc}&subject=${subj}&body=${msg}`;
+function send_mail(to, bcc, subj, msg, date) {
+  mail = `mailto:${to}?bcc=${bcc}&subject=${subj}&body=${msg}`;
   setTimeout(function(){
     var raw_url = window.location.hostname;
     var url = `https://${raw_url}/calendar?month=${date}`;
@@ -451,6 +451,6 @@ function validate(bcc, asker, donor, subject, asker_shift, donor_shift, obj) {
   var msg = `${msg1} ${msg2}%0D%0A%0D%0A${swap1}%0D%0A${swap2}%0D%0A%0D%0A${end}.`;
   var split_date = date1.split('.');
   var back_date = `${split_date[2]}-${split_date[1]}`;
-  send_mail(to, cc, subj, msg, back_date);
+  send_mail(to, bcc, subj, msg, back_date);
 
 }
