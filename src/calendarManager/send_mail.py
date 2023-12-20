@@ -21,7 +21,9 @@ def notify_mail(date, contact, kind):
     today = datetime.now()
     date2 = datetime.combine(date, time(0, 0))
     date_diff = (date2-today).days
-    if date_diff <= 60 and contact.send_mail:
+    usr = CustomUser.objects.filter(id=contact.id)
+    can_send_mail = usr.first().send_mail
+    if date_diff <= 60 and can_send_mail:
         msg = f"Vous pouvez dépanner un collègue pour un {kind}.\n\rMeilleures salutations,\nL'équipe quai1++"
         send_mail(
             "Vous pouvez dépanner un collègue ce mois-ci",
@@ -30,8 +32,7 @@ def notify_mail(date, contact, kind):
             recipient_list=[contact.email],
         )
         # Don't send an email again
-        contact.send_mail = False
-        contact.save()
+        usr.update(send_mail=False)
 
 
 def user_help(user):
