@@ -181,14 +181,19 @@ input[type='checkbox'] {
 	height: 20px;
 }
 
-.gifted, .tendency-wish, .help-tendency-shifts, .summary-tendency-shifts {
+.gifted, .tendency-wish, .summary-tendency-shifts {
   display: grid;
   grid-template-columns: repeat(3, auto);
 }
 
-.leave-wish, .schedule-wish, .helping-leave, .confirm-leave, .summary-leave, .final-tendency-shifts, .accepted-leave-back, .helping-schedule, .final-tendency {
+.leave-wish, .schedule-wish, .helping-leave, .confirm-leave, .summary-leave, .accepted-leave-back, .helping-schedule {
   display: grid;
   grid-template-columns: repeat(4, auto);
+}
+
+.final-tendency, .final-tendency-shifts {
+  display: grid;
+  grid-template-columns: repeat(4, 160px);
 }
 
 .accepted-shift, .confirm-shift, .accepted-tendency, .accepted-tendency-shifts, .summary-shift, .summary-tendency {
@@ -196,7 +201,12 @@ input[type='checkbox'] {
   grid-template-columns: repeat(5, auto);
 }
 
-.accepted-leave, .help-tendency, .summary-return-leave {
+.accepted-leave, .summary-return-leave {
   display: grid;
   grid-template-columns: repeat(6, auto);
+}
+
+.help-tendency, .help-tendency-shifts {
+  display: grid;
+  grid-template-columns: repeat(6, 160px);
 }
