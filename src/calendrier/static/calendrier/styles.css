@@ -196,9 +196,14 @@ input[type='checkbox'] {
   grid-template-columns: repeat(4, 160px);
 }
 
-.accepted-shift, .confirm-shift, .accepted-tendency, .accepted-tendency-shifts, .summary-shift, .summary-tendency {
+.accepted-shift, .confirm-shift, .summary-shift, .summary-tendency {
   display: grid;
   grid-template-columns: repeat(5, auto);
+}
+
+.accepted-tendency, .accepted-tendency-shifts {
+  display: grid;
+  grid-template-columns: repeat(5, 160px);
 }
 
 .accepted-leave, .summary-return-leave {
