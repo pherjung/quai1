@@ -18,6 +18,17 @@
     {% endfor %}
   {% endif %}
 
+  {% if gifts %}
+    <h3>Congé mis en concours</h3>
+    {% for gift in gifts %}
+      <p>Date donnée : {{ gift.shift__date }} | Actif : {{ gift.given|yesno:"Vrai,Faux" }}</p>
+      {% if gift.who__first_name %}
+        <p>Bénéficiaire : {{ gift.who__first_name }} {{ gift.who__last_name }}</p>
+      {% endif %}
+    {% endfor %}
+    <hr>
+  {% endif %}
+
   {% if leaves|length %}
     <h3>Congés souhaités</h3>
     {% for leave in leaves %}

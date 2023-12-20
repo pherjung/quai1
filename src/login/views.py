@@ -88,6 +88,12 @@ def all_wishes(request):
         'end_hour2',
         'active',
     )
+    gifts = models.Give_leave.objects.filter(shift__owner=request.user).values(
+        'shift__date',
+        'given',
+        'who__first_name',
+        'who__last_name',
+    )
     leaves = models.Request_leave_log.objects.filter(user=request.user).values(
         'date',
         'active',
@@ -99,6 +105,7 @@ def all_wishes(request):
         'tendency',
     )
     context = {'shifts': shifts,
+               'gifts': gifts,
                'leaves': leaves,
                'tendencies': tendencies,
     }
