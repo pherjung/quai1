@@ -9,12 +9,13 @@ sys.path.append(os.path.abspath(QUAI1))
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'quai1.settings')
 django.setup()
 
-from exchange.models import Request_shift, Request_leave, Request_tendency
+from django.utils.translation import gettext_lazy as _
 from django.core.mail import send_mail
+from exchange.models import Request_shift, Request_leave, Request_tendency
 from login.models import CustomUser
 
 
-def notify_mail(date, contact, kind):
+def notify_mail(date, contact, kind, end_date=None):
     """
     Notify user that he can help if he haven't received an e-mail since his last connected
     """
@@ -23,11 +24,21 @@ def notify_mail(date, contact, kind):
     date_diff = (date2-today).days
     usr = CustomUser.objects.filter(id=contact.id)
     can_send_mail = usr.first().send_mail
+    match kind:
+        case 'leave':
+            value = _("congé le %(day)s.\r\n") % {"day": date}
+        case 'shift':
+            value = _("tour le %(day)s.\r\n") % {"day": date}
+        case 'tendency':
+            value = _("tendance du %(day1)s au %(day2)s.\r\n") % {"day1": date, "day2": end_date}
+
     if date_diff <= 60 and can_send_mail:
-        msg = f"Vous pouvez dépanner un collègue pour un {kind}.\n\rMeilleures salutations,\nL'équipe quai1++"
+        msg = _("Bonjour,\r\n\r\nVous pouvez dépanner un collègue pour un échange de")
+        msg2 = _("Veuillez vous connecter à quai1.pherjung.ch afin de finaliser l'échange")
+        msg_end = _("L'équipe quai1++")
         send_mail(
-            "Vous pouvez dépanner un collègue ce mois-ci",
-            msg,
+            _("Vous pouvez dépanner un collègue ce mois-ci"),
+            f"{msg} {value}{msg2}\r\n\r\n{msg_end}",
             None,
             recipient_list=[contact.email],
         )

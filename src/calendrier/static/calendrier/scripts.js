@@ -403,7 +403,7 @@ function validate_tendency(data, mails, obj) {
   var users = JSON.parse(data);
   var date1 = users[0]['date'][0];
   var date2 = users[users.length-1]['date'][0];
-  var msg = gettext("Bonjour, j'échange les dates suivantes:%0D%0A%0D%0A");
+  var msg = gettext("Bonjour,%0D%0A%0D%0Aj'échange les dates suivantes:%0D%0A%0D%0A");
   for (let i = 0; i < users.length; i++) {
     msg = msg.concat(`${users[i]['date'][0]}: ${users[i]['date'][1]}%0D%0A`);
   }
@@ -416,27 +416,39 @@ function validate_tendency(data, mails, obj) {
 
 }
 
-function validate(cc, donor, subject, obj) {
+function validate(bcc, asker, donor, subject, asker_shift, donor_shift, obj) {
   var to = "repartition@sbb.ch";
-  var date1 = obj.closest('#info').querySelector('div > .target-date').textContent;
-  var msg1 = gettext("Bonjour, J'échange avec");
+  var date1 = obj.closest('#info').querySelector('div > .target-date > span').textContent;
+  var msg1 = gettext("Bonjour,%0D%0AAprès concertation nous échangeons nos");
+  const swap = gettext("assure le tour")
   switch(subject) {
     case 'leave':
       var subj_raw = gettext('Échange congé');
       var date2 = obj.closest('div').querySelector('select').value;
-      var subj = `${subj_raw} ${date1} - ${date2}`;
-      var msg2 = gettext("mon tour du");
-      var msg3 = gettext('en échange de mon congé du');
-      var msg = `${msg1} ${donor} ${msg2} ${date1} ${msg3} ${date2}`;
+      var donor_shift = obj.closest('div').querySelector('select').textContent.split(', ')[2].replaceAll('\n', '');
+      const options = {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      };
+      date2 = new Date(date2);
+      var subj = `${subj_raw} ${date1} - ${date2.toLocaleDateString(undefined, options)}`;
+      var msg2 = gettext("congés comme suit :");
+      var swap1 = `${date1} : ${donor} ${swap} ${asker_shift}`
+      var swap2 = `${date2.toLocaleDateString(undefined, options)} : ${asker} ${swap} ${donor_shift}`
       break;
     case 'shift':
       var subj_raw = gettext('Échange le tour du');
       var subj = `${subj_raw} ${date1}`;
-      var msg2 = gettext("mon tour du");
-      var msg = `${msg1} ${donor} ${msg2} ${date1}.`;
+      var msg2 = gettext("tour comme suit :");
+      var swap1 = `${date1} : ${asker} ${swap} ${donor_shift}`
+      var swap2 = `${date1} : ${donor} ${swap} ${asker_shift}`
       break;
   }
 
+  const end = gettext('Cordialement');
+  var msg = `${msg1} ${msg2}%0D%0A%0D%0A${swap1}%0D%0A${swap2}%0D%0A%0D%0A${end}.`;
   var split_date = date1.split('.');
   var back_date = `${split_date[2]}-${split_date[1]}`;
   send_mail(to, cc, subj, msg, back_date);

@@ -1,11 +1,11 @@
 {% load i18n %}
 {% if accepted_leaves %}
   {% for leave in accepted_leaves %}
-    {% with firstname=leave.giver_shift.owner.first_name|add:' ' lastname=leave.giver_shift.owner.last_name %}
+    {% with user_firstname=request.user.first_name|add:' ' user_lastname=request.user.last_name firstname=leave.giver_shift.owner.first_name|add:' ' lastname=leave.giver_shift.owner.last_name %}
       <div id="info" class="info confirm-leave">
         <div class="target-date">
           <strong>{% translate 'Date' %}</strong></br>
-          {{ leave.request.user_shift.date|date:"l d.m.Y" }}
+          <span>{{ leave.request.user_shift.date|date:"l d.m.Y" }}</span>
         </div>
         <div>
           <strong>
@@ -25,7 +25,7 @@
               {{ leave_forms|get_item:leave.id }}
               <input value="{{ leave.id }}" name="id" type="hidden">
               {% if dates|get_item:leave.id %}
-                <input onclick="validate('{{ leave.giver_shift.owner.email }}', '{{ firstname|add:lastname }}', 'leave', this)" value="{% translate 'Valider' %}" name="status" type="submit"></input>
+                <input onclick="validate('{{ leave.giver_shift.owner.email }}', '{{ user_firstname|add:user_lastname}}', '{{ firstname|add:lastname }}', 'leave', '{{ leave.request.user_shift.shift_name }}', 'none', this)" value="{% translate 'Valider' %}" name="status" type="submit"></input>
               {% endif %}
             </form>
         </div>
@@ -39,11 +39,11 @@
 
 {% if accepted_shifts %}
   {% for shift in accepted_shifts %}
-    {% with firstname=shift.1|add:' '  lastname=shift.2 %}
+    {% with user_firstname=request.user.first_name|add:' ' user_lastname=request.user.last_name firstname=shift.1|add:' '  lastname=shift.2 %}
       <div id="info" class="info confirm-shift">
         <div class="target-date">
           <strong>{% translate 'Date' %}</strong></br>
-          {{ shift.0|date:"l d.m.Y" }}
+          <span>{{ shift.0|date:"l d.m.Y" }}</span>
         </div>
         <div>
           <strong>
@@ -51,7 +51,7 @@
             <a href="tel:{{ shift.10 }}">
               <i class="fa-solid fa-square-phone"></i>
             </a>
-		  </strong><br>
+          </strong><br>
             {{ firstname }}</br>
             {{ lastname }}
         </div>
@@ -65,7 +65,7 @@
           {{ shift.4|time:"H:i" }}
         </div>
         <div>
-          <form onclick="validate('{{ shift.8 }}', '{{ firstname|add:lastname }}', 'shift', this)" action="confirm_shift/" method="post">
+          <form onclick="validate('{{ shift.8 }}', '{{ user_firstname|add:user_lastname}}', '{{ firstname|add:lastname }}', 'shift', '{{ shift.11 }}', '{{ shift.9 }}', this)" action="confirm_shift/" method="post">
             {% csrf_token %}
             {{ shift_forms|get_item:shift.7 }}
             <input value="{{ shift.7 }}" name="id" type="hidden">
