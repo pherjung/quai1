@@ -34,7 +34,7 @@ def notify_mail(date, contact, kind, end_date=None):
 
     if date_diff <= 60 and can_send_mail:
         msg = _("Bonjour,\r\n\r\nVous pouvez dépanner un collègue pour un échange de")
-        msg2 = _("Veuillez vous connecter à quai1.pherjung.ch afin de finaliser l'échange")
+        msg2 = _("Veuillez vous connecter à quai1.pherjung.ch afin de finaliser l'échange.")
         msg_end = _("L'équipe quai1++")
         send_mail(
             _("Vous pouvez dépanner un collègue ce mois-ci"),

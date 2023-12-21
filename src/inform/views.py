@@ -288,7 +288,7 @@ def accept(request):
                     shift_1 = shifts.first()
                     user = shift_1.request.user
                     date_notify = shift_1.request.date
-                    value = _("le %(day)s.") % {"day": date_notify}
+                    value = _("le %(day)s.") % {"day": date_notify.strftime('%d.%m.%Y')}
                     logger.info("%s agrees to swap his shift the %s with %s", request.user,
                                                                               shift_1.request.date,
                                                                               shift_1.request.user)
@@ -311,7 +311,7 @@ def accept(request):
                                                                                 log.end_date)
                     date_notify = request_id.start_date
                     req = Request_tendency.objects.filter(request=request_id)
-                    value = _("du %(day1)s au %(day2)s.") % {"day1": date_notify, "day2": log.end_date}
+                    value = _("du %(day1)s au %(day2)s.") % {"day1": date_notify.strftime('%d.%m.%Y'), "day2": log.end_date.strftime('%d.%m.%Y')}
                     days = log.giver_shifts.all().values_list('date', flat=True)
                     req.filter(donor=request.user, giver_shifts__date__in=days).exclude(id=shift).update(accepted=False)
                     df, users_more_days = poss.return_accepted_df(request_id.start_date,
@@ -357,7 +357,7 @@ def accept(request):
                     req = reqs.first()
                     user = req.request.user
                     date_notify = req.request.date
-                    value = _("le %(day)s.") % {"day": date_notify}
+                    value = _("le %(day)s.") % {"day": date_notify.strftime('%d.%m.%Y')}
                     take = TakeLeave.objects.filter(
                         shift__date=date_notify,
                         receiver=user,
