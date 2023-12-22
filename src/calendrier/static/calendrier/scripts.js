@@ -389,12 +389,10 @@ function from_between(name) {
 
 function send_mail(to, bcc, subj, msg, date) {
   mail = `mailto:${to}?bcc=${bcc}&subject=${subj}&body=${msg}`;
-  setTimeout(function(){
-    var raw_url = window.location.hostname;
-    var url = `https://${raw_url}/calendar?month=${date}`;
-    document.location.href = mail;
-    document.location.href = url;
-  }, 250);
+  var raw_url = window.location.hostname;
+  var url = `http://${raw_url}:8000/calendar?month=${date}`;
+  open(mail);
+  document.location.href = url;
 
 }
 
