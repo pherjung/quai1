@@ -20,17 +20,20 @@ def notify_mail(date, contact, kind, end_date=None):
     Notify user that he can help if he haven't received an e-mail since his last connected
     """
     today = datetime.now()
-    date2 = datetime.combine(date, time(0, 0))
-    date_diff = (date2-today).days
+    date_clean = datetime.combine(date, time(0, 0))
+    date_txt = date_clean.strftime('%d.%m.%Y')
+    date_diff = (date_clean-today).days
     usr = CustomUser.objects.filter(id=contact.id)
     can_send_mail = usr.first().send_mail
     match kind:
         case 'leave':
-            value = _("congé le %(day)s.\r\n") % {"day": date}
+            value = _("congé le %(day)s.\r\n") % {"day": date_txt}
         case 'shift':
-            value = _("tour le %(day)s.\r\n") % {"day": date}
+            value = _("tour le %(day)s.\r\n") % {"day": date_txt}
         case 'tendency':
-            value = _("tendance du %(day1)s au %(day2)s.\r\n") % {"day1": date, "day2": end_date}
+            end_date_clean = datetime.combine(end_date, time(0, 0))
+            end_date_txt = date_clean.strftime('%d.%m.%Y')
+            value = _("tendance du %(day1)s au %(day2)s.\r\n") % {"day1": date, "day2": end_date_txt}
 
     if date_diff <= 60 and can_send_mail:
         msg = _("Bonjour,\r\n\r\nVous pouvez dépanner un collègue pour un échange de")
