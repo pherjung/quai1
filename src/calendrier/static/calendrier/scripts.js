@@ -24,11 +24,16 @@ socket.addEventListener("message", (event) => {
     } else if (data['message']['value'] === 'holiday') {
       const inform = cell.querySelector('.container.date')
       const div = document.createElement('div');
-      div.classList.add('swapped');
+      div.classList.add('day_number');
       const i = document.createElement('i');
       i.classList.add('fa-solid', 'fa-umbrella-beach');
       div.appendChild(i);
       inform.appendChild(div);
+    } else if (data['message']['value'] === 'delete') {
+      const inform = cell.querySelector('#exchange')
+      inform.className = "default-swap";
+    } else if (data['message']['value'] === 'delete-holiday') {
+      cell.querySelector('.day_number').remove();
     } else {
       const inform = cell.querySelector('#exchange')
       inform.className = data['message']['value']

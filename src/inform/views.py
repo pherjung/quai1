@@ -102,41 +102,65 @@ def wishes(request):
 def delete_wish(request):
     "Delete schedule or requested leave"
     if request.method == 'POST':
+        channel_layer = get_channel_layer()
         shift = request.POST['leave']
         form = DeleteForm(request.POST, leave_id=shift)
         if form.is_valid():
             match request.POST['shift']:
                 case 'gift':
-                    Give_leave.objects.filter(
+                    gifted = Give_leave.objects.filter(
                         shift=shift,
                         shift__owner=request.user
-                    ).delete()
+                    )
+                    gives = TakeLeave.objects.filter(request=gifted.first())
+                    date_notify = gifted.first().shift.date
+                    donors = gives.values_list('receiver__username', flat=True)
+                    for user in donors:
+                        notify(date_notify, channel_layer, user, 'delete-holiday')
+                    gives.delete()
+                    gifted.delete()
                     logger.info("%s deletes his gifted leave", request.user)
                 case 'shift':
-                    Request_shift.objects.filter(
+                    shifts = Request_shift.objects.filter(
                         request__id=form.cleaned_data['leave'],
                         request__user=request.user,
-                    ).delete()
+                    )
+                    date_notify = shifts.first().request.date
+                    donors = shifts.values_list('giver_shift__owner__username', flat=True)
+                    for user in donors:
+                        notify(date_notify, channel_layer, user, 'delete')
+                    shifts.delete()
                     logger.info("%s doesn't want to modify his shift anymore", request.user)
                     Request_shift_log.objects.filter(
                         id=form.cleaned_data['leave'],
                         user=request.user,
                     ).update(active=False)
                 case 'tendency':
-                    Request_tendency.objects.filter(
+                    tendencies = Request_tendency.objects.filter(
                         request__id=form.cleaned_data['leave'],
                         user_shifts__owner=request.user,
-                    ).delete()
+                    )
+                    date_notify = tendencies.values_list('start_date')
+                    donors = tendencies.values_list('donor__username', 'start_date')
+                    for user in donors:
+                        notify(user[1], channel_layer, user[0], 'delete')
+
+                    tendencies.delete()
                     logger.info("%s doesn't want to modify his tendency anymore", request.user)
                     Request_tendency_log.objects.filter(
                         id=form.cleaned_data['leave'],
                         user=request.user,
                     ).update(active=False)
                 case 'leave':
-                    Request_leave.objects.filter(
+                    leaves = Request_leave.objects.filter(
                         request__id=form.cleaned_data['leave'],
                         request__user=request.user,
-                    ).delete()
+                    )
+                    date_notify = leaves.first().request.date
+                    donors = leaves.values_list('giver_shift__owner__username', flat=True)
+                    for user in donors:
+                        notify(date_notify, channel_layer, user, 'delete')
+                    leaves.delete()
                     logger.info("%s dooesn't want a leave anymore", request.user)
                     Request_leave_log.objects.filter(
                         user=request.user,
