@@ -406,15 +406,17 @@ function validate_tendency(data, mails, obj) {
   var users = JSON.parse(data);
   var date1 = users[0]['date'][0];
   var date2 = users[users.length-1]['date'][0];
-  var msg = gettext("Bonjour,%0D%0A%0D%0Aj'échange les dates suivantes:%0D%0A%0D%0A");
+  var msg = gettext("Bonjour,%0D%0A%0D%0Aj'échange les dates suivantes :%0D%0A%0D%0A");
   for (let i = 0; i < users.length; i++) {
-    msg = msg.concat(`${users[i]['date'][0]}: ${users[i]['date'][1]}%0D%0A`);
+    msg = msg.concat(`${users[i]['date'][0]} : ${users[i]['date'][1]}%0D%0A`);
   }
 
   var subj_txt = gettext('Échange ma tendance du');
   var subj = `${subj_txt} ${date1} - ${date2}`;
   var split_date = date1.split('.');
   var back_date = `${split_date[2]}-${split_date[1]}`
+  const end = gettext('Cordialement');
+  msg = `${msg}%0D%0A${end}`
   send_mail(to, mails, subj, msg, back_date);
 
 }
@@ -432,21 +434,21 @@ function validate(bcc, asker, donor, subject, asker_shift, donor_shift, obj) {
       const options = {
         weekday: 'long',
         year: 'numeric',
-        month: 'long',
+        month: 'numeric',
         day: 'numeric',
       };
       date2 = new Date(date2);
       var subj = `${subj_raw} ${date1} - ${date2.toLocaleDateString(undefined, options)}`;
       var msg2 = gettext("congés comme suit :");
-      var swap1 = `${date1} : ${donor} ${swap} ${asker_shift}`
-      var swap2 = `${date2.toLocaleDateString(undefined, options)} : ${asker} ${swap} ${donor_shift}`
+      var swap1 = `${date1} : ${donor} ${swap} ${asker_shift}.`
+      var swap2 = `${date2.toLocaleDateString(undefined, options)} : ${asker} ${swap} ${donor_shift}.`
       break;
     case 'shift':
       var subj_raw = gettext('Échange le tour du');
       var subj = `${subj_raw} ${date1}`;
       var msg2 = gettext("tour comme suit :");
-      var swap1 = `${date1} : ${asker} ${swap} ${donor_shift}`
-      var swap2 = `${date1} : ${donor} ${swap} ${asker_shift}`
+      var swap1 = `${date1} : ${asker} ${swap} ${donor_shift}.`
+      var swap2 = `${date1} : ${donor} ${swap} ${asker_shift}.`
       break;
   }
 

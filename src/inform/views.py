@@ -408,7 +408,7 @@ def accept(request):
             if accepted:
                 channel_layer = get_channel_layer()
                 msg = _("Bonjour,\r\n\r\nUn collègue a accepté de vous dépanner")
-                msg2 = _("Veuillez accéder à quai1.pherjung.ch pour clôre l'échange.")
+                msg2 = _("Veuillez accéder à quai1.pherjung.ch pour clore l'échange.")
                 msg_end = _("L'équipe quai1++")
                 send_mail(
                     _("Confirmez votre souhait"),
