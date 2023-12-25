@@ -31,7 +31,7 @@ class CustomUser(AbstractUser):
     url_working = models.BooleanField(default=True)
     depot = models.ManyToManyField(Depot)
     phoneNbRegex = RegexValidator(regex=r"^\+?1?[\s|\d]{8,25}$")
-    phone_nb = models.CharField(_('Phone number'),
+    phone_nb = models.CharField(_('Numéro de téléphone'),
                                 validators=[phoneNbRegex],
                                 max_length=16,
                                 unique=True)
