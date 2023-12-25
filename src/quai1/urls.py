@@ -22,7 +22,7 @@ from calendrier import views
 from calendarManager import views as cal
 
 urlpatterns = [
-    path('', LoginView.as_view(), name='home'),
+    path('', LoginView.as_view(redirect_authenticated_user=True), name='home'),
     path('calendar/jsi18n/', JavaScriptCatalog.as_view(), name='javascript-catalog'),
     path('wishes/', quai1.public_wishes, name='public_wishes'),
     path('info/', quai1.info, name='info'),
