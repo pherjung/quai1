@@ -19,9 +19,14 @@ services:
     secrets:
       - pgsql_password
     environment:
-      - POSTGRES_DB=${POSTGRES_DB}
       - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_DB=${POSTGRES_DB}
       - POSTGRES_PASSWORD_FILE=/run/secrets/pgsql_password
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "${POSTGRES_HOST}", "-d", "${POSTGRES_DB}", "-U", "${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - internal
   caddy:
@@ -68,13 +73,8 @@ services:
       - ./src:/srv
       - logs:/var/log
     depends_on:
-      - django-redis
-    healthcheck:
-      test: ["CMD", "pg_isready", "-h", "${POSTGRES_HOST}", "-d", "${POSTGRES_DB}"]
-      interval: 30s
-      timeout: 60s
-      retries: 5
-      start_period: 80s
+      db:
+        condition: service_healthy
     networks:
       - internal
   django-redis:
