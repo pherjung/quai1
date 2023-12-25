@@ -9,7 +9,7 @@
       </div>
       <div>
         <strong>{% translate 'Date' %}</strong><br>
-        {{ accept.request.user_shift.date|date:"l d.m.Y" }}
+        {{ accept.request.user_shift.date|date:"l, d.m.Y" }}
       </div>
       <div>
         <strong>{% translate 'Horaire' %}</strong><br>
@@ -56,7 +56,7 @@
     <div id="info" class="info accepted-leave-back">
       <div>
         <strong>{% translate 'Date' %}</strong><br>
-        {{ return.given_shift.date|date:"l d.m.Y" }}
+        {{ return.given_shift.date|date:"l, d.m.Y" }}
       </div>
       <div>
         <strong>
@@ -74,7 +74,7 @@
       </div>
       <div>
         <strong>{% translate 'En échange' %}</strong><br>
-        {{ return.giver_shift.date|date:"l d.m.Y" }}
+        {{ return.giver_shift.date|date:"l, d.m.Y" }}
       </div>
     </div>
   {% endfor %}
@@ -89,7 +89,7 @@
       </div>
       <div>
         <strong>{% translate 'Date' %}</strong><br>
-        {{ accept_shift.1|date:"l d.m.Y" }}
+        {{ accept_shift.1|date:"l, d.m.Y" }}
       </div>
       <div>
         <strong>{% translate 'Horaire' %}</strong><br>

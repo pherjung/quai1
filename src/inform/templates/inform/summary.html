@@ -5,7 +5,7 @@
     <div id="info" class="info summary-leave">
       <div>
         <strong>{% translate 'Date' %}</strong></br>
-        {{ accept.0|date:"l d.m.Y" }}
+        {{ accept.0|date:"l, d.m.Y" }}
       </div>
       <div>
         <strong>
@@ -24,7 +24,7 @@
       <div>
         <strong>{% translate 'En échange' %}</strong></br>
         {% if accept.4 %}
-          {{ accept.4|date:"l d.m.Y" }}</br>
+          {{ accept.4|date:"l, d.m.Y" }}</br>
         {% else %}
           {% translate 'À discuter' %}
         {% endif %}
@@ -42,7 +42,7 @@
       </div>
       <div>
         <strong>{% translate 'Date' %}</strong></br>
-        {{ gifted.4|date:"l d.m.Y" }}
+        {{ gifted.4|date:"l, d.m.Y" }}
       </div>
       <div>
         <strong>{% translate 'Horaire' %}</strong></br>
@@ -69,7 +69,7 @@
       </div>
       <div>
         <strong>{% translate 'En échange' %}</strong></br>
-        {{ gifted.0|date:"l d.m.Y" }}
+        {{ gifted.0|date:"l, d.m.Y" }}
       </div>
     </div>
   {% endfor %}
@@ -84,7 +84,7 @@
       </div>
       <div>
         <strong>{% translate 'Date' %}</strong></br>
-        {{ accept_shift.1|date:"l d.m.Y" }}
+        {{ accept_shift.1|date:"l, d.m.Y" }}
       </div>
       <div>
         <strong>{% translate 'Horaire' %}</strong></br>
