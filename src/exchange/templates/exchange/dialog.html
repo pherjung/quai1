@@ -9,8 +9,16 @@
   <div class="leave_form">
     <form class="form" id="leave_form" action="validate/" method="post">
       {% csrf_token %}
-      {{ form.as_p }}
-      <input id="form" type="submit" value="{% translate 'Valider' %}">
+      <div class="column1">
+        {{ form.give_leave }}
+      </div>
+      <div class="column1">
+        {{ form.public.label }}
+        {{ form.public }}
+      </div>
+      <div class="column1">
+        <input id="form" type="submit" value="{% translate 'Valider' %}">
+      </div>
     </form>
   </div>
   <div class="shift_form">

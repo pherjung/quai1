@@ -157,7 +157,7 @@ body {
 
 #info {margin-top: 10px;}
 
-#shift_form {
+#leave_form, #shift_form {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   align-items: center;
