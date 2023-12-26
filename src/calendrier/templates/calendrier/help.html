@@ -1,0 +1,75 @@
+{% extends 'calendrier/base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block content %}
+<div id="help">
+    <h2>Aide à l'inscription</h2>
+
+
+    <h3>Explication des symboles</h3>
+    <ul class="picture_explanation">
+        <li><img src={% static 'calendrier/help/wish.png' %} alt="fond jaune" width="5%"> Un souhait est en attente</li>
+        <li><img src={% static 'calendrier/help/confirmed.png' %} alt="fond vert" width="5%">Un souhait est réalisé</li>
+        <li><img src={% static 'calendrier/help/gifted.png' %} alt="paquet cadeau" width="5%">J'ai mis mon congé au concours</li>
+        <li><img src={% static 'calendrier/help/take_leave.png' %} alt="palmier" width="5%">Un congé est disponible</li>
+        <li><img src={% static 'calendrier/help/wait.png' %} alt="horloge" width="5%">J'ai répondu à un souhait, une confirmation d'échange est en attente</li>
+        <li><img src={% static 'calendrier/help/confirm.png' %} alt="lettre" width="5%">Quelqu'un à répondu à mon souhait</li>
+        <li><img src={% static 'calendrier/help/confirmed.png' %} alt="double flèche" width="5%">Un échange de tour à été fait, Sopre n'est pas encore adapté</li>
+        <li><img src={% static 'calendrier/help/applied.png' %} alt="rectangle vert" width="5%">Un échange à été fait, Sopre est adapté</li>
+    </ul>
+
+    <h3>Échange de tours, de congés ou de tendance</h3>
+
+    <ol>
+        <li>Cliquer sur la date désirée</li>
+        <ol>
+            <li>Mettre le congé en concours : Je veux travailler ce jour</li>
+            <li>Modifier l'horaire : Je veux changer d'horaire de travail</li>
+            <ol>
+                <li>Choisir les heures limites d'entrée en service et / ou fin de service (Plus c'est large, plus les chances augmentent)</li>
+            </ol>
+            <li>Basculer la tendance : Je veux changer ma série du soir contre une série du matin ou inversement (choisir le 1er jour de la série)</li>
+            <ol>
+                <li>Sélectioner la date de fin de la tendance</li>
+                <li>Indiquer si l’on veut une tendance matin ou soir</li>
+            </ol>
+        </ol>
+        <li>Choisir si le souhait doit être rendu public ou non (si oui, il sera visible sur la page "Echanges")</li>
+        <li>Valider</li>
+        <li>le souhait est enregistré, le jour est affiché en jaune.</li>
+        <li>Dès qu’un collègue se propose pour cet échange, vous serez avisé par courriel et un symbole [lettre] s'affichera sur le jour concerné.</li>
+        <li>Cliquer sur ce jour puis </li>
+        <ol>
+            <li>pour un échange de tour, cliquer sur "Valider"</li>
+            <li>pour un échange de congé, le collègue aura proposé des dates d'échange. Sélectionner alors une date proposée puis "Valider". Si aucune date proposée ne permet l'échange, vous serez inviter à contacter directement le collègue.</li>
+        </ol>
+        <li>Un courriel est généré afin d'être envoyé à la gestion. Dès ce moment, le jour passe en vert, avec un petit rectangle rouge. dès que Sopre aura été adapté, le petit rectangle deviendra vert.</li>
+    </ol>
+
+
+    Un souhait peut être supprimé tant qu'il n'a pas été validé.
+    Pour ce faire, cliquer sur la case concernée puis supprimer.
+
+    Attention, seules les données de Sopre font foi.
+
+    <h3>Comment puis-je répondre à un souhait ?</h3>
+    Dès qu’un rectangle vert apparaît au bas d’une date, j’ai la possibilité de répondre à une demande d’échange.
+    En cliquant sur cette date, je verrai ce qui est demandé (échange de tours, congé ou tendance) et la possibilité d’accepter ou non.
+    Pour un échange de congé, sélectionner dans le menu plusieurs dates auxquelles je voudrais récupérer mon congé en échange
+    En cas d’acceptation, le demandeur est notifié par courriel et invité à se connecter afin de finaliser l’échange. Dès ce moment, une petite horloge est affichée sur le jour concerné.
+    Si le demandeur valide l’échange, le jour concerné passe en vert et je reçois la copie du mail envoyé au planificateur.
+
+    Attention, seules les données de Sopre font foi.
+
+
+
+
+    <h3>FAQ</h3>
+    <h4>J'ai posé un souhait et me suis trompé. C'était une tendance du matin que je souhaitais. Après suppression, impossible de poser un nouveau souhait. Que faire ?</h4>
+      <p>Pour l'instant, il faut contacter <a href="mailto:info@quai1.pherjung.ch">info@quai1.pherjung.ch</a> pour clarifier la situation. En effet, pour éviter les abus il est impossible de poser le même souhait pour le même jour. À préciser qu'il n'est pas impossible que le fonctionnement soit changé.</p>
+    <h4>Tu dois absolument ajouter telle fonctionnalité !</h4>
+      <p>Mon temps, ma motivation et mes connaissances sont parfois restreintes. Je reste ouvert à toute idée, mais devrai procéder à une priorisation. Le projet étant <a href="https://github.com/pherjung/quai1">libre</a>, j'invite toute personne à tester de son côté et m'apporter le code nécessaire pour implémenter la fonctionnalité demandée. À savoir : « Pull requests are welcome ».</p>
+
+    </div>
+{% endblock %}

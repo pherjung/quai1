@@ -33,5 +33,6 @@ urlpatterns = [
     path('calendar/', include('exchange.urls')),
     path('calendar/', include('inform.urls')),
     path('calendar/calendar', views.values, name='value'),
+    path('calendar/help', views.help, name='help'),
     path('update/', cal.save_calendar, name='update'),
 ]

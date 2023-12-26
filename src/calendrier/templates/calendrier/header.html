@@ -4,6 +4,7 @@
   <div class="topnav" id="topnav">
     <a href="{% url 'calendar' %}" class="active">Quai1 ++ bêta</a>
     <a href="{% url 'info' %}">{% translate 'info' %}</a>
+    <a href="{% url 'help' %}">{% translate 'Aide' %}</a>
     <a href="{% url 'settings' %}">{% translate 'Mon compte' %}</a>
     <a href="{% url 'logout' %}">{% translate 'Se déconnecter' %}</a>
     <p>DEBUG ON {{ request.user }}</p>

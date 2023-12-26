@@ -256,3 +256,8 @@ def next_month(date):
 def values(request):
     context = monthly_calendar(request)
     return render(request, 'calendrier/cal.html', context)
+
+
+@login_required
+def help(request):
+    return render(request, 'calendrier/help.html')

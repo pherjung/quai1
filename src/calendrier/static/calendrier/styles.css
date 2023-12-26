@@ -215,3 +215,9 @@ input[type='checkbox'] {
   display: grid;
   grid-template-columns: repeat(6, 160px);
 }
+
+#help {
+  margin-left: 5%;
+  margin-right: 5%;
+}
+.picture_explanation {list-style-type: none;}
