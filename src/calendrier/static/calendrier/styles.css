@@ -216,7 +216,7 @@ input[type='checkbox'] {
   grid-template-columns: repeat(6, 160px);
 }
 
-#info, #help {
+#info_text, #help {
   margin-left: 5%;
   margin-right: 5%;
 }
