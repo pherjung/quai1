@@ -181,7 +181,7 @@ input[type='checkbox'] {
 	height: 20px;
 }
 
-.gifted, .tendency-wish, {
+.info.gifted, .tendency-wish {
   display: grid;
   grid-template-columns: repeat(3, auto);
 }
