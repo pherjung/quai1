@@ -1,3 +1,6 @@
+from datetime import datetime
+
+
 from django import forms
 from django.utils.translation import gettext_lazy as _
 from django.core.exceptions import ValidationError
@@ -112,15 +115,19 @@ class ValidateLeaveForm(forms.Form):
         self.dates = kwargs.pop('dates')
         self.choices = []
         for i in self.dates:
-            if not isinstance(i, Shift):
+            if not isinstance(i, Shift) and i != datetime(1, 1, 1):
                 user = Request_leave.objects.get(
                     id=self.request_leave).giver_shift.owner
                 a = Shift.objects.get(date=i, owner=user)
             else:
                 a = i
-            depot = a.depot.name if a.depot else '-'
-            data = f"{a.date}, {depot}, {a.shift_name}"
-            self.choices.append((a.date, data))
+
+            if i != datetime(1, 1, 1):
+                depot = a.depot.name if a.depot else '-'
+                data = f"{a.date}, {depot}, {a.shift_name}"
+                self.choices.append((a.date, data))
+            else:
+                self.choices.append(('0001-01-01', 'Aucun congé souhaité en retour'))
 
         if not self.choices:
             self.choices.append(('no date', 'Veuillez contacter votre collègue'))

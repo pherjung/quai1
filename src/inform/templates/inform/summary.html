@@ -25,6 +25,8 @@
         <strong>{% translate 'En échange' %}</strong></br>
         {% if accept.4 %}
           {{ accept.4|date:"l, d.m.Y" }}</br>
+		{% elif accept.5 %}
+		  <span>Aucun congé en échange</span>
         {% else %}
           {% translate 'À discuter' %}
         {% endif %}

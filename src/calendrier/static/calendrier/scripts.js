@@ -430,18 +430,23 @@ function validate(bcc, asker, donor, subject, asker_shift, donor_shift, obj) {
     case 'leave':
       var subj_raw = gettext('Échange congé');
       var date2 = obj.closest('div').querySelector('select').value;
-      var donor_shift = obj.closest('div').querySelector('select').textContent.split(', ')[2].replaceAll('\n', '');
-      const options = {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'numeric',
-        day: 'numeric',
-      };
-      date2 = new Date(date2);
-      var subj = `${subj_raw} ${date1} - ${date2.toLocaleDateString(undefined, options)}`;
       var msg2 = gettext("congés comme suit :");
       var swap1 = `${date1} : ${donor} ${swap} ${asker_shift}.`
-      var swap2 = `${date2.toLocaleDateString(undefined, options)} : ${asker} ${swap} ${donor_shift}.`
+      if (date2 === '0001-01-01') {
+        var subj = `${subj_raw} ${date1}`;
+        var swap2 = `${donor} ne souhaite aucun congé en échange.`
+      } else {
+        var donor_shift = obj.closest('div').querySelector('select').textContent.split(', ')[2].replaceAll('\n', '');
+        const options = {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'numeric',
+          day: 'numeric',
+        };
+        date2 = new Date(date2);
+        var subj = `${subj_raw} ${date1} - ${date2.toLocaleDateString(undefined, options)}`;
+        var swap2 = `${date2.toLocaleDateString(undefined, options)} : ${asker} ${swap} ${donor_shift}.`
+      }
       break;
     case 'shift':
       var subj_raw = gettext('Échange le tour du');

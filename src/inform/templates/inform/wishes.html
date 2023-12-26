@@ -19,15 +19,17 @@
             {{ lastname }}
         </div>
         <div>
+        {% if not leave.no_wished_dates %}
           <strong>{% translate 'Je travaille en échange' %}</strong>
-            <form action="confirm_leave/" method="post">
-              {% csrf_token %}
-              {{ leave_forms|get_item:leave.id }}
-              <input value="{{ leave.id }}" name="id" type="hidden">
-              {% if dates|get_item:leave.id %}
-                <input onclick="validate('{{ leave.giver_shift.owner.email }}', '{{ user_firstname|add:user_lastname}}', '{{ firstname|add:lastname }}', 'leave', '{{ leave.request.user_shift.shift_name }}', 'none', this)" value="{% translate 'Valider' %}" name="status" type="submit"></input>
-              {% endif %}
-            </form>
+        {% endif %}
+          <form action="confirm_leave/" method="post">
+            {% csrf_token %}
+            {{ leave_forms|get_item:leave.id }}
+            <input value="{{ leave.id }}" name="id" type="hidden">
+            {% if dates|get_item:leave.id %}
+              <input onclick="validate('{{ leave.giver_shift.owner.email }}', '{{ user_firstname|add:user_lastname}}', '{{ firstname|add:lastname }}', 'leave', '{{ leave.request.user_shift.shift_name }}', 'none', this)" value="{% translate 'Valider' %}" name="status" type="submit"></input>
+            {% endif %}
+          </form>
         </div>
         <div>
           <a href="https://leaprint.sbb.ch" target="_blank">{% translate 'Vérifier la comptabilité' %}</a>

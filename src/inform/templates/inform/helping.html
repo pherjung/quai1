@@ -34,17 +34,20 @@
         <strong>{% translate 'Notes' %}</strong><br>
         {{ accept.request.note|default_if_none:'-' }}
       </div>
-      <div colspan="5">
+      <div>
         {% if accept.given_shift %}
-        <strong>{% translate 'En échange' %}</strong><br>
-          {{ accept.given_shift.date }}
-        {% else %}
-        <strong>{% translate 'Échange à définir' %}</strong><br>
-          <select>
-            {% for give_back in accept.wished_dates.all %}
-              <option>{{ give_back.date }}</option>
-            {% endfor %}
-          </select>
+          <strong>{% translate 'En échange' %}</strong><br>
+            {{ accept.given_shift.date }}
+        {% elif accept.no_wished_dates %}
+          <strong>{% translate 'En échange' %}</strong><br>
+		  <span>{% translate "Aucune date en échange souhaitée" %}</span>
+		{% elif accept.wished_dates.all %}
+          <strong>{% translate 'Échange à définir' %}</strong><br>
+            <select>
+              {% for give_back in accept.wished_dates.all %}
+                <option>{{ give_back.date }}</option>
+              {% endfor %}
+            </select>
         {% endif %}
       </div>
     </div>

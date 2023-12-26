@@ -213,7 +213,10 @@ def retrieve_ungiven_leaves(request):
         values = gifted_leave.filter(shift__date__in=list(dates),
                                      shift__owner=i[1]
                                      ).values_list('shift__date', 'shift__date')
-        default = [('default', ('Sélectionner des dates'))]
+        default = [
+            ('0001-01-01', ('Aucun congé en retour')),
+            ('default', ('Sélectionner des dates')),
+            ]
         if values.exists():
             default = list(values) + default
         given_leaves[i[0]] = AcceptDeclineDateForm(dates=default).as_p()
@@ -400,11 +403,14 @@ def accept(request):
                         try:
                             wish = Shift.objects.get(date=date,
                                                      owner=request.user)
+                            if wish.start_hour or wish.shift_name in RES:
+                                req.wished_dates.add(wish)
                         except Shift.DoesNotExist:
-                            # In this case, it should be created
-                            continue
-                        if wish.start_hour or wish.shift_name in RES:
-                            req.wished_dates.add(wish)
+                            if date == datetime(1, 1, 1):
+                                req.no_wished_dates =True
+                                req.save()
+                            else:
+                                continue
             if accepted:
                 channel_layer = get_channel_layer()
                 msg = _("Bonjour,\r\n\r\nUn collègue a accepté de vous dépanner")
@@ -464,11 +470,17 @@ def to_accept_leave(request):
         dont_give_back = exclude_illegal(request.user, donor_wished_dates)
         # Remove all illegal shifts
         legal_donor_wished_dates = donor_wished_dates.exclude(id__in=dont_give_back)
+        if leave.no_wished_dates:
+            legal_donor_wished_dates = [datetime(1, 1, 1)]
+
         form = ValidateLeaveForm(request_leave=leave.id,
                                  dates=legal_donor_wished_dates)
         leave_forms[leave.id] = form.as_p()
         skills[leave.id] = compare(leave.request.user, leave.giver_shift.owner)
-        dates[leave.id] = legal_donor_wished_dates.exists()
+        if legal_donor_wished_dates:
+            dates[leave.id] = True
+        else:
+            dates[leave.id] = False
 
     context = {'accepted_leaves': accepted_leaves,
                'leave_forms': leave_forms,
@@ -484,23 +496,27 @@ def confirm_leave(request):
         date = datetime.strptime(request.POST['return_date'], '%Y-%m-%d')
         form = ValidateLeaveForm(request.POST,
                                  request_leave=int(leave_log_id),
-                                 dates=[date.date()])
+                                 dates=[date])
         if form.is_valid():
             leave_log_id = form.cleaned_data['request_leave']
             exchanged_date = form.cleaned_data['return_date']
-            shift = Shift.objects.get(date=exchanged_date,
-                                      owner=request.user)
             request_leave = Request_leave.objects.get(id=leave_log_id)
-            # Asker side
-            Give_leave.objects.update_or_create(
-                shift=shift,
-                defaults={'given': True,
-                          'who': request_leave.giver_shift.owner},
-            )
-            # Donor side
-            Give_leave.objects.filter(shift=request_leave.giver_shift).update(
-                given=True,
-                who=request.user)
+            if exchanged_date != '0001-01-01':
+                shift = Shift.objects.get(date=exchanged_date,
+                                          owner=request.user)
+                # Asker side
+                Give_leave.objects.update_or_create(
+                    shift=shift,
+                    defaults={'given': True,
+                              'who': request_leave.giver_shift.owner},
+                )
+                # Donor side
+                Give_leave.objects.filter(shift=request_leave.giver_shift).update(
+                    given=True,
+                    who=request.user)
+            else:
+                shift = None
+
             Request_leave.objects.filter(
                 id=leave_log_id
             ).update(validated=True, given_shift=shift)
@@ -709,7 +725,8 @@ def summary_received(request):
         'request__note',
         'given_shift__date',
         'giver_shift__owner',
-        'giver_shift__owner__phone_nb')
+        'giver_shift__owner__phone_nb',
+        'no_wished_dates')
     # return_leave
     return_leave = accepted_leaves.filter(given_shift__date=date)
     if accepted_leaves:
