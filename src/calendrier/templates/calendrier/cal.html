@@ -1,4 +1,9 @@
-<div class="month_name"><p>{{ full_date|date:"F Y" }}</p></div>
+<div class="month_name" onclick="changeMonth(this)">
+  <i class="fa-solid fa-chevron-left  "></i>
+  <span>{{ full_date|date:"F Y" }}</span>
+  <div id="calendar_change_month"></div>
+</div>
+
 <div class="month" id="{{ next_month.0 }}-{{ next_month.1 }}">
   {% for week in events %}
   <div class="week">

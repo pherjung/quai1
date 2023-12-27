@@ -91,6 +91,27 @@ function next_month() {
   return false;
 }
 
+
+function changeMonth(obj) {
+  var pos = obj.querySelector('#calendar_change_month');
+  flatpickr.l10ns.default.firstDayOfWeek = 1;
+  flatpickr(pos, {
+    plugins: [
+      new monthSelectPlugin({
+        shorthand: true,
+        dateFormat: "Y-m",
+        altFormat: "Y-m",
+      })
+    ],
+    onChange: function(selectedDates, dateStr) {
+      const raw_url = window.location.hostname;
+      const url = `http://${raw_url}/calendar?month=${dateStr}`;
+      document.location.href = url;
+    },
+  }).open();
+}
+
+
 function printForms(obj) {
   var shift = obj.querySelector("#shift");
   var class_div = shift.closest('div').className;
