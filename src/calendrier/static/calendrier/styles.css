@@ -128,6 +128,8 @@ body {
   align-items: center;
   justify-items: center;
   background-color: grey;
+  border-top-left-radius: 5px;
+  border-top-right-radius: 5px;
 }
 
 #red, #green {
@@ -142,8 +144,8 @@ body {
   height: 90px;
   align-self: center;
   text-align: center;
-  border-left: 0.5px solid grey;
-  border-right: 0.5px solid grey;
+  border-left: 0.1px solid grey;
+  border-right: 0.1px solid grey;
 }
 .helping, .wish, .gift {background-color: #FFFF58;}
 .give, .received {background-color: lightgreen;}
@@ -151,6 +153,8 @@ body {
 .default-swap, .shift, .leave, .tendency {
   grid-row: 3;
   height: 30px;
+  border-bottom-left-radius: 5px;
+  border-bottom-right-radius: 5px;
 }
 .default-swap {background-color: lightgrey;}
 .shift, .leave, .tendency {background-color: green;}
