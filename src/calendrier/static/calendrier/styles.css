@@ -177,6 +177,7 @@ input, select, button {
   font-size: inherit;
   background-color: #CCC;
   border: none;
+  border-radius: 5px;
 }
 input:hover, select:hover, button:hover {background-color: #DDD;}
 
