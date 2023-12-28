@@ -18,7 +18,7 @@ from .rest_time import start_end_hour, horary
 from .tendency import check_depot, exclude, tendency_query, filter_users, keep_legal_donors, save_tendencies
 
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger('quai1')
 
 @login_required
 def gift_leave(request):

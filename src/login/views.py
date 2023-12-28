@@ -14,7 +14,7 @@ from exchange import models
 from .forms import User, CustomUserCreationForm, CustomUserChangeForm
 
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger('quai1')
 
 class LoginView(auth_views.LoginView):
     form_class = User

@@ -11,7 +11,7 @@ from .models import Give_leave, Request_leave, Request_shift
 from .rest_time import start_end_hour
 
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger('quai1')
 
 def exclude_illegal_donors(donors, user_shift):
     """

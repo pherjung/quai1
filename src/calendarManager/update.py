@@ -9,7 +9,7 @@ from exchange.models import Request_shift
 from exchange.rest_time import start_end_hour
 
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger('quai1')
 
 def start_or_end(log, shift):
     """

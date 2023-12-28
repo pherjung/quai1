@@ -17,7 +17,7 @@ from itertools import groupby
 from operator import itemgetter
 
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger('quai1')
 
 @login_required
 def dates(request):

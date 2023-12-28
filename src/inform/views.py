@@ -22,7 +22,7 @@ import inform.possibility as poss
 from .forms import AcceptDeclineDateForm, AcceptDeclineShiftForm, AcceptDeclineTendencyForm, DeleteForm, ValidateForm, ValidateLeaveForm
 
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger('quai1')
 
 @register.filter
 def get_item(dictionary, key):
