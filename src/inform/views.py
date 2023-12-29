@@ -214,7 +214,7 @@ def retrieve_ungiven_leaves(request):
                                      shift__owner=i[1]
                                      ).values_list('shift__date', 'shift__date')
         default = [
-            ('0001-01-01', ('Aucun congé en retour')),
+            # ('0001-01-01', ('Aucun congé en retour')),
             ('default', ('Sélectionner des dates')),
             ]
         if values.exists():
