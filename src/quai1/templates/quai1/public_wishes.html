@@ -6,28 +6,28 @@
 {% block content %}
     <form id="public_wishes" method="get">
         {{ depot }}
-        <button type="submit">{% translate 'Continuer' %}</button>
+        <button type="submit">{% translate 'Afficher' %}</button>
     </form>
     {% if depot_name %}
         {% translate 'Souhaits publics pour ' %}{{ depot_name }}
     {% endif %}
     {% if shifts %}
         <details>
-            <summary>Souhaite échanger son tour</summary>
+            <summary>Echanges de tours</summary>
             {% for shift in shifts %}
                 <p>
-                    {{ shift.date }} : Tour {{ shift.user_shift.shift_name }} {{ shift.user_shift.depot }}, {{ shift.user_shift.start_hour|date:'H:m' }} {{ shift.user_shift.end_hour|date:'H:m' }}</br>
+                    {{ shift.date }} : Tour {{ shift.user_shift.shift_name }} {{ shift.user_shift.depot }}, {{ shift.user_shift.start_hour|date:'H:m' }} - {{ shift.user_shift.end_hour|date:'H:m' }}</br>
                     {{ shift.user.first_name }} {{ shift.user.last_name }}</br>
                     {{ shift.note }}</br>
                     Souhait:
                     {% if shift.start_hour1 %}
-                        Dès {{ shift.start_hour1 }}
+                        dès {{ shift.start_hour1 }}
                     {% elif shift.start_hour1 and shift.start_hour2%}
-                        Début entre {{ shift.start_hour1 }} et {{ shift.start_hour2 }}
+                        début entre {{ shift.start_hour1 }} et {{ shift.start_hour2 }}
                     {% elif shift.end_hour1 %}
-                        Jusqu'à {{ shift.end_hour1 }}
+                        jusqu'à {{ shift.end_hour1 }}
                     {% elif shift.end_hour1 and shift.end_hour2 %}
-                        Fin entre {{ shift.end_hour1 }} et {{ shift.end_hour2 }}
+                        fin entre {{ shift.end_hour1 }} et {{ shift.end_hour2 }}
                     {% endif %}
                 </p>
                 <p>--</p>
@@ -37,7 +37,7 @@
 
     {% if leaves %}
         <details>
-            <summary>Souhaite congé</summary>
+            <summary>Demandes de congé</summary>
             {% for leave in leaves %}
                 <p>
                     {{ leave.date }}</br>
