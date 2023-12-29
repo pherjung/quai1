@@ -514,6 +514,13 @@ def confirm_leave(request):
                 Give_leave.objects.filter(shift=request_leave.giver_shift).update(
                     given=True,
                     who=request.user)
+
+                req = Request_leave_log.objects.filter(
+                    user=request_leave.giver_shift.owner,
+                    date=exchanged_date,
+                )
+                Request_leave.objects.filter(request=req.first()).update(accepted=False)
+                req.update(active=False)
             else:
                 shift = None
 
