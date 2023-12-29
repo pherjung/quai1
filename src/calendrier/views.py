@@ -93,11 +93,11 @@ def monthly_calendar(request):
 
                     if given_gift.exists():
                         top_div = 'received'
-                        validated_gift = leaves.get(given_shift__id=given_gift.first().shift.id)[0]
+                        validated_gift = True
 
                     if return_leave.exists():
                         top_div = 'give'
-                        validated_gift = leaves.get(given_shift__id=return_leave.first().shift.id)[0]
+                        validated_gift = True
 
                     # User ask for help
                     div_leave = asked_leaves.filter(date=day)
