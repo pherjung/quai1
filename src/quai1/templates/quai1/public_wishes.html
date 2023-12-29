@@ -40,8 +40,7 @@
             <summary>Demandes de congé</summary>
             {% for leave in leaves %}
                 <p>
-                    {{ leave.date }}</br>
-                    {{ leave.user_shift.shift_name }} {{ leave.user_shift.depot }} : {{ leave.user_shift.start_hour|date:'H:m' }} - {{ leave.user_shift.end_hour|date:'H:m' }}</br>
+                    {{ leave.date }}, tour {{ leave.user_shift.shift_name }} : {{ leave.user_shift.start_hour|date:'H:m' }} - {{ leave.user_shift.end_hour|date:'H:m' }}</br>
                     {{ leave.user.first_name }} {{ leave.user.last_name }}
                     {{ leave.note }}</br>
                 </p>
@@ -54,8 +53,8 @@
         <details>
             <summary>Viens travailler pour toi</summary>
             {% for gift in gifted_leaves %}
-                <p>{{ gift.shift.date }}</p>
-                <p>{{ gift.shift.owner.first_name }} {{ gift.shift.owner.last_name }}</p>
+                <p>{{ gift.shift.date }}<br>
+                {{ gift.shift.owner.first_name }} {{ gift.shift.owner.last_name }}</p>
                 <p>--</p>
             {% endfor %}
         </details>
@@ -65,7 +64,7 @@
         <details>
             <summary>Souhaite échange de tendance</summary>
             {% for tendency in tendencies %}
-                <p>{{ tendency.start_date }} au {{ tendency.end_date }}</p>
+                <p>du {{ tendency.start_date }} au {{ tendency.end_date }}</p>
                 <p>{{ tendency.user.first_name }} {{tendency.user.last_name }}</p>
                 {{ tendency.note }}</br>
                 {% for shift_td in tendency.user_shifts.all %}
