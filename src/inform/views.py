@@ -138,11 +138,13 @@ def delete_wish(request):
                         request__id=form.cleaned_data['leave'],
                         request__user=request.user,
                     )
-                    date_notify = shifts.first().request.date
-                    donors = shifts.values_list('giver_shift__owner__username', flat=True)
-                    for user in donors:
-                        notify(date_notify, channel_layer, user, 'delete')
-                    shifts.delete()
+                    if shifts.exists():
+                        date_notify = shifts.first().request.date
+                        donors = shifts.values_list('giver_shift__owner__username', flat=True)
+                        for user in donors:
+                            notify(date_notify, channel_layer, user, 'delete')
+                        shifts.delete()
+
                     logger.info("%s doesn't want to modify his shift anymore", request.user)
                     Request_shift_log.objects.filter(
                         id=form.cleaned_data['leave'],
@@ -153,12 +155,14 @@ def delete_wish(request):
                         request__id=form.cleaned_data['leave'],
                         user_shifts__owner=request.user,
                     )
-                    date_notify = tendencies.values_list('start_date')
-                    donors = tendencies.values_list('donor__username', 'start_date')
-                    for user in donors:
-                        notify(user[1], channel_layer, user[0], 'delete')
+                    if tendencies.exists():
+                        date_notify = tendencies.values_list('start_date')
+                        donors = tendencies.values_list('donor__username', 'start_date')
+                        for user in donors:
+                            notify(user[1], channel_layer, user[0], 'delete')
 
-                    tendencies.delete()
+                        tendencies.delete()
+
                     logger.info("%s doesn't want to modify his tendency anymore", request.user)
                     Request_tendency_log.objects.filter(
                         id=form.cleaned_data['leave'],
@@ -169,11 +173,14 @@ def delete_wish(request):
                         request__id=form.cleaned_data['leave'],
                         request__user=request.user,
                     )
-                    date_notify = leaves.first().request.date
-                    donors = leaves.values_list('giver_shift__owner__username', flat=True)
-                    for user in donors:
-                        notify(date_notify, channel_layer, user, 'delete')
-                    leaves.delete()
+                    if leaves.exists():
+                        date_notify = leaves.first().request.date
+                        donors = leaves.values_list('giver_shift__owner__username', flat=True)
+                        for user in donors:
+                            notify(date_notify, channel_layer, user, 'delete')
+
+                        leaves.delete()
+
                     logger.info("%s dooesn't want a leave anymore", request.user)
                     Request_leave_log.objects.filter(
                         user=request.user,
