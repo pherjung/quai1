@@ -576,6 +576,7 @@ def confirm_leave(request):
                 id=request_leave.request.id,
             ).update(active=False)
         else:
+            url = reverse('calendar')
             print("You have to give back a leave")
     return HttpResponseRedirect(url)
 
