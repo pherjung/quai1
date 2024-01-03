@@ -23,12 +23,13 @@
       <div>
         <strong>
           {% translate 'Collègue' %}
-          <a href="tel:{{ accept.request.user_shift.owner.phone_nb }}">
-            <i class="fa-solid fa-square-phone"></i>
-          </a>
         </strong><br>
         {{ accept.request.user_shift.owner.first_name }}<br>
-        {{ accept.request.user_shift.owner.last_name }}
+        {{ accept.request.user_shift.owner.last_name }}<br>
+        <span>{{ accept.request.user_shift.owner.phone_nb }}</span>
+        <a href="tel:{{ accept.request.user_shift.owner.phone_nb }}">
+          <i class="fa-solid fa-square-phone"></i>
+        </a>
       </div>
       <div>
         <strong>{% translate 'Notes' %}</strong><br>
@@ -64,12 +65,13 @@
       <div>
         <strong>
           {% translate 'Collègue' %}
-          <a href="tel:{{ return.request.user_shift.owner.phone_nb }}">
-            <i class="fa-solid fa-square-phone"></i>
-          </a>
         </strong><br>
         {{ return.request.user_shift.owner.first_name }}<br>
-        {{ return.request.user_shift.owner.last_name }}
+        {{ return.request.user_shift.owner.last_name }}<br>
+        <span>{{ return.request.user_shift.owner.phone_nb }}</span>
+        <a href="tel:{{ return.request.user_shift.owner.phone_nb }}">
+          <i class="fa-solid fa-square-phone"></i>
+        </a>
       </div>
       <div>
         <strong>{% translate 'Notes' %}</strong><br>
@@ -106,12 +108,13 @@
       <div>
         <strong>
           {% translate 'Collègue' %}
-          <a href="tel:{{ accept_shift.8 }}">
-            <i class="fa-solid fa-square-phone"></i>
-          </a>
         </strong><br>
         {{ accept_shift.4 }}<br>
-        {{ accept_shift.5 }}
+        {{ accept_shift.5 }}<br>
+        <span>{{ accept_shift.8 }}</span>
+        <a href="tel:{{ accept_shift.8 }}">
+          <i class="fa-solid fa-square-phone"></i>
+        </a>
       </div>
       <div>
         <strong>{% translate 'Notes' %}</strong><br>
@@ -141,12 +144,13 @@
         <div>
           <strong>
             {% translate 'Collègue' %}
-            <a href="tel:{{ shifts.user_shifts.all.0.owner.phone_nb }}">
-              <i class="fa-solid fa-square-phone"></i>
-            </a>
           </strong><br>
           {{ shifts.user_shifts.all.0.owner.first_name }}<br>
-          {{ shifts.user_shifts.all.0.owner.last_name }}
+          {{ shifts.user_shifts.all.0.owner.last_name }}<br>
+          <span>{{ shifts.user_shifts.all.0.owner.phone_nb }}</span>
+          <a href="tel:{{ shifts.user_shifts.all.0.owner.phone_nb }}">
+            <i class="fa-solid fa-square-phone"></i>
+          </a>
         </div>
         <div>
           <strong>{% translate 'Notes' %}</strong><br>

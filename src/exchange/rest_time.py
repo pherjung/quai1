@@ -146,7 +146,7 @@ def horary(last, datum, username):
     return datetime.datetime object
     """
     day = datetime.combine(datum, time())
-    first_shift_horary, adjacent_shift, count_leaves = find(last, datum, username)
+    first_shift_horary, adjacent_shift, count_leaves = find(last, day, username)
     if isinstance(adjacent_shift, Shift) and adjacent_shift.start_hour:
         type_shift = define_art(adjacent_shift)
         work_end = adjacent_shift.end_hour

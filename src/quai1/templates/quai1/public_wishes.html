@@ -16,18 +16,30 @@
             <summary>Echanges de tours</summary>
             {% for shift in shifts %}
                 <p>
-                    {{ shift.date }} : Tour {{ shift.user_shift.shift_name }} {{ shift.user_shift.depot }}, {{ shift.user_shift.start_hour|date:'H:m' }} - {{ shift.user_shift.end_hour|date:'H:m' }}</br>
+                    {{ shift.date }} : Tour {{ shift.user_shift.shift_name }}, {{ shift.user_shift.start_hour|date:'H:m' }} - {{ shift.user_shift.end_hour|date:'H:m' }}</br>
                     {{ shift.user.first_name }} {{ shift.user.last_name }}</br>
-                    {{ shift.note }}</br>
+                    {% if shift.note %}
+                        {{ shift.note }}</br>
+                    {% endif %}
                     Souhait:
-                    {% if shift.start_hour1 %}
-                        dès {{ shift.start_hour1 }}
-                    {% elif shift.start_hour1 and shift.start_hour2%}
-                        début entre {{ shift.start_hour1 }} et {{ shift.start_hour2 }}
-                    {% elif shift.end_hour1 %}
-                        jusqu'à {{ shift.end_hour1 }}
-                    {% elif shift.end_hour1 and shift.end_hour2 %}
-                        fin entre {{ shift.end_hour1 }} et {{ shift.end_hour2 }}
+                    {% if shift.start_hour1 or shift.start_hour2 %}
+                        {% translate 'Entrée de service' %}</br>
+                        {{ shift.start_hour1|default_if_none:'' }}
+                        {% if shift.start_hour1 and shift.start_hour2 %}
+                            <span>-</span>
+                        {% endif %}
+                        {{ shift.start_hour2|default_if_none:'' }}
+                    {% endif %}
+                    {% if shift.start_hour1 or shift.start_hour2 and shift.end_hour1 or shift.start_hour2 %}
+                        <br>
+                    {% endif %}
+                    {% if shift.end_hour1 or shift.end_hour2 %}
+                        {% translate 'Fin de service' %}</br>
+                        {{ shift.end_hour1|default_if_none:'' }}
+                        {% if shift.end_hour1 and shift.end_hour2 %}
+                            <span>-</span>
+                        {% endif %}
+                        {{ shift.end_hour2|default_if_none:'' }}
                     {% endif %}
                 </p>
                 <p>--</p>

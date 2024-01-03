@@ -45,7 +45,9 @@ def gift_leave(request):
         except IntegrityError:
             logger.error("%s gifted twice his leave from %s", request.user, cleaned_date)
             logger.info("[TO-DO] Need to inform the user")
-        return HttpResponseRedirect(reverse('calendar'))
+
+        url = f"{reverse('calendar')}?month={form_date.year}-{form_date.month}"
+        return HttpResponseRedirect(url)
 
 
 @login_required

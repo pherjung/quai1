@@ -10,12 +10,13 @@
       <div>
         <strong>
           {% translate 'Collègue' %}
-          <a href="tel:{{ accept.6 }}">
-            <i class="fa-solid fa-square-phone"></i>
-          </a>
         </strong></br>
         {{ accept.1 }}</br>
-        {{ accept.2 }}
+        {{ accept.2 }}<br>
+        <span>{{ accept.6 }}</span>
+        <a href="tel:{{ accept.6 }}">
+          <i class="fa-solid fa-square-phone"></i>
+        </a>
       </div>
       <div>
         <strong>{% translate 'Notes' %}</strong></br>
@@ -58,12 +59,13 @@
       <div>
         <strong>
           {% translate 'Collègue' %}
-          <a href="tel:{{ gifted.6 }}">
-            <i class="fa-solid fa-square-phone"></i>
-          </a>
         </strong></br>
         {{ gifted.1 }}</br>
-        {{ gifted.2 }}
+        {{ gifted.2 }}<br>
+        <span>{{ gifted.6 }}</span>
+        <a href="tel:{{ gifted.6 }}">
+          <i class="fa-solid fa-square-phone"></i>
+        </a>
       </div>
       <div>
         <strong>{% translate 'Notes' %}</strong></br>
@@ -100,12 +102,13 @@
       <div>
         <strong>
           {% translate 'Collègue' %}
-          <a href="tel:{{ accept_shift.7 }}">
-            <i class="fa-solid fa-square-phone"></i>
-          </a>
         </strong></br>
         {{ accept_shift.4 }}</br>
-        {{ accept_shift.5 }}
+        {{ accept_shift.5 }}<br>
+        <span>{{ accept_shift.7 }}</span>
+        <a href="tel:{{ accept_shift.7 }}">
+          <i class="fa-solid fa-square-phone"></i>
+        </a>
       </div>
       <div>
         <strong>{% translate 'Notes' %}</strong></br>
@@ -156,12 +159,13 @@
       <div>
         <strong>
           {% translate 'Collègue' %}
-          <a href="tel:{{ shifts.giver_shifts.all.0.owner.phone_nb }}">
-            <i class="fa-solid fa-square-phone"></i>
-          </a>
         </strong><br>
         {{ shifts.giver_shifts.all.0.owner.first_name }}<br>
-        {{ shifts.giver_shifts.all.0.owner.last_name }}
+        {{ shifts.giver_shifts.all.0.owner.last_name }}<br>
+        <span>{{ shifts.giver_shifts.all.0.owner.phone_nb }}</span>
+        <a href="tel:{{ shifts.giver_shifts.all.0.owner.phone_nb }}">
+          <i class="fa-solid fa-square-phone"></i>
+        </a>
       </div>
       <div>
         <strong>{% translate 'Notes' %}</strong><br>

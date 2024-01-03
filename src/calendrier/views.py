@@ -191,11 +191,9 @@ def monthly_calendar(request):
                             top_div = 'received' if asker else 'give'
                             # Find out who asked for help
                             if asker:
-                                swap1 = tendencies.first().giver_shifts.all().first().start_hour
-                                swap2 = tendencies.first().user_shifts.all().first().start_hour
+                                swap1 = validated_tendency.first().giver_shifts.all().first().start_hour
                             else:
-                                swap1 = tendencies.first().user_shifts.all().first().start_hour
-                                swap2 = tendencies.first().giver_shifts.all().first().start_hour
+                                swap1 = validated_tendency.first().user_shifts.all().first().start_hour
 
                             swaped_tendency = shift['start_hour'] == swap1
 

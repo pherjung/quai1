@@ -303,11 +303,27 @@ def update_tendency(user, request_tendency_logs):
 
         # Save new possibilities
         if construct_possibilities:
-            df, users_more_days = poss.return_accepted_df(log.start_date, log.end_date, donations.filter(accepted=True))
+            df, users_more_days = poss.return_accepted_df(
+                log.start_date,
+                log.end_date,
+                donations.filter(accepted=True)
+            )
             possibilities = poss.construct_possibilities(df)
             if not possibilities.empty:
-                illegal = poss.remove_illegal_first_last(log.tendency, users_more_days, possibilities)
+                illegal = poss.remove_illegal_first_last(
+                    log.tendency,
+                    users_more_days,
+                    possibilities
+                )
                 illegal = poss.remove_illegal_not_following(illegal, users_more_days, possibilities)
+                not_flexible = donations.filter(not_flexible=True, accepted=True)
+                for not_flexible_user in not_flexible.values_list('donor', flat=True):
+                    illegal = poss.remove_illegal_first_last(
+                        not illegal,
+                        users_more_days[not_flexible_user],
+                        possibilities
+                    )
+
                 poss.save_all_possibilities(log, donations, possibilities, set(illegal))
 
 

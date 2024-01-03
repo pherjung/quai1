@@ -19,7 +19,6 @@
           <form onclick="validate_tendency('{{ users|get_item:possibility.id }}', '{{ mails|get_item:possibility.id }}', this)" action="confirm_tendency/" method="post">
             {% csrf_token %}
             {{ tendency_forms|get_item:possibility.id }}
-            <input value="{{ possibility.request.id }}" name="id" type="hidden">
             <input value="{% translate 'Valider' %}" name="status" type="submit"></input>
           </form>
         </div>
@@ -28,10 +27,12 @@
 {% endif %}
 
 {% if illegal_possibilities %}
+  <details>
+    <summary><strong>Afficher les possibilités potentiellement illégales</strong></summary>
   {% for illegal in illegal_possibilities %}
       <div id="info" class="info final-illegal-tendency">
         <div>
-          <strong>Possibilité illégale</strong>
+      <strong>Possibilité illégale</strong>
         </div>
       </div>
       <div id="info" class="info final-illegal-tendency-shifts">
@@ -44,6 +45,7 @@
         {% endfor %}
       </div>
   {% endfor %}
+  </details>
 {% endif %}
 
 {% if accepted_tendencies %}
@@ -67,12 +69,13 @@
         <div>
           <strong>
             {% translate 'Collègue' %}
-            <a href="tel:{{ shifts.giver_shifts.all.0.owner.phone_nb }}">
-              <i class="fa-solid fa-square-phone"></i>
-            </a>
           </strong><br>
           {{ firstname }}<br>
-          {{ lastname }}
+          {{ lastname }}<br>
+          <span>{{ shifts.giver_shifts.all.0.owner.phone_nb }}</span>
+          <a href="tel:{{ shifts.giver_shifts.all.0.owner.phone_nb }}">
+            <i class="fa-solid fa-square-phone"></i>
+          </a>
         </div>
       </div>
     {% endwith %}

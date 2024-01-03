@@ -10,13 +10,14 @@
         <div>
           <strong>
             {% translate 'Collègue' %}
-            <a href="tel:{{ leave.giver_shift.owner.phone_nb }}">
-              <i class="fa-solid fa-square-phone"></i>
-            </a>
           </strong>
           <br>
-            {{ firstname }}</br>
-            {{ lastname }}
+          {{ firstname }}</br>
+          {{ lastname }}<br>
+          <span>{{ leave.giver_shift.owner.phone_nb }}</span>
+          <a href="tel:{{ leave.giver_shift.owner.phone_nb }}">
+            <i class="fa-solid fa-square-phone"></i>
+          </a>
         </div>
         <div>
         {% if not leave.no_wished_dates %}
@@ -25,7 +26,6 @@
           <form action="confirm_leave/" method="post">
             {% csrf_token %}
             {{ leave_forms|get_item:leave.id }}
-            <input value="{{ leave.id }}" name="id" type="hidden">
             {% if dates|get_item:leave.id %}
               <input onclick="validate('{{ leave.giver_shift.owner.email }}', '{{ user_firstname|add:user_lastname}}', '{{ firstname|add:lastname }}', 'leave', '{{ leave.request.user_shift.shift_name }}', 'none', this)" value="{% translate 'Valider' %}" name="status" type="submit"></input>
             {% endif %}
@@ -50,12 +50,13 @@
         <div>
           <strong>
             {% translate 'Collègue' %}
-            <a href="tel:{{ shift.10 }}">
-              <i class="fa-solid fa-square-phone"></i>
-            </a>
           </strong><br>
-            {{ firstname }}</br>
-            {{ lastname }}
+          {{ firstname }}</br>
+          {{ lastname }}<br>
+          <span>{{ shift.10 }}</span>
+          <a href="tel:{{ shift.10 }}">
+            <i class="fa-solid fa-square-phone"></i>
+          </a>
         </div>
         <div>
           <strong>{% translate 'Son tour' %}</strong><br>
@@ -70,7 +71,6 @@
           <form onclick="validate('{{ shift.8 }}', '{{ user_firstname|add:user_lastname}}', '{{ firstname|add:lastname }}', 'shift', '{{ shift.11 }}', '{{ shift.9 }}', this)" action="confirm_shift/" method="post">
             {% csrf_token %}
             {{ shift_forms|get_item:shift.7 }}
-            <input value="{{ shift.7 }}" name="id" type="hidden">
             <input value="{% translate 'Valider' %}" name="status" type="submit"></input>
           </form>
         </div>
