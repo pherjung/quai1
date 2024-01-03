@@ -577,7 +577,7 @@ def confirm_leave(request):
             ).update(active=False)
         else:
             print("You have to give back a leave")
-    return HttpResponseRedirect(reverse('calendar'))
+    return HttpResponseRedirect(url)
 
 
 @login_required
