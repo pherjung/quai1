@@ -48,11 +48,10 @@ class Request_tendency(models.Model):
     start_date = models.DateField()
     end_date = models.DateField()
     accepted = models.BooleanField(null=True)
+    not_flexible = models.BooleanField(null=False, default=False)
     confirmed = models.BooleanField(null=True)
-    donor = models.ForeignKey(CustomUser,
-                              on_delete=models.CASCADE)
-    request = models.ForeignKey(Request_tendency_log,
-                                on_delete=models.CASCADE)
+    donor = models.ForeignKey(CustomUser, on_delete=models.CASCADE)
+    request = models.ForeignKey(Request_tendency_log, on_delete=models.CASCADE)
 
 
 class Request_tendency_possibility(models.Model):

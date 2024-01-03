@@ -330,8 +330,8 @@ def accept(request):
                                                                                       log.end_date)
                         return HttpResponseRedirect(reverse('calendar'))
 
-                    flexible = form.cleaned_data['flexibility']
-                    logs.update(accepted=accepted)
+                    not_flexible = form.cleaned_data['flexibility']
+                    logs.update(accepted=accepted, not_flexible=not_flexible)
                     user = request_id.user
                     logger.info("%s agrees to swap his tendency from %s to %s", request.user,
                                                                                 log.start_date,
@@ -349,7 +349,7 @@ def accept(request):
                     if not possibilities.empty:
                         illegal = poss.remove_illegal_first_last(request_id.tendency, users_more_days, possibilities)
                         logger.info("For %s, lines are illegal: %s", request.user, illegal)
-                        if not flexible:
+                        if not_flexible:
                             illegal = poss.remove_illegal_first_last(not request_id.tendency, users_more_days, possibilities)
                             logger.info("%s is not flexible, remove lines %s", request.user, illegal)
 
