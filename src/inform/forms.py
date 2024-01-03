@@ -30,6 +30,8 @@ class AcceptDeclineDateForm(forms.Form):
 
         return cleaned_data
 
+    date = forms.DateField(label="",
+                           widget=forms.HiddenInput())
     accept_decline_date = forms.ChoiceField(label="",
                                             required=False,
                                             choices=[],
@@ -49,15 +51,18 @@ class AcceptDeclineDateForm(forms.Form):
 
 
 class DeleteForm(forms.Form):
+    date = forms.DateField(label="", widget=forms.HiddenInput())
     leave = forms.CharField(label="", widget=forms.HiddenInput())
 
 
 class AcceptDeclineShiftForm(forms.Form):
+    date = forms.DateField(label="", widget=forms.HiddenInput())
     shift = forms.CharField(label="", widget=forms.HiddenInput())
     kind = forms.CharField(label="", widget=forms.HiddenInput())
 
 
 class AcceptDeclineTendencyForm(forms.Form):
+    date = forms.DateField(label="", widget=forms.HiddenInput())
     flexibility = forms.BooleanField(label="Échange en un seul bloc",
                                      help_text="Échanger uniquement du début à la fin. Réduit considérablement les chances d'échange",
                                      required=False)
@@ -68,6 +73,7 @@ class AcceptDeclineTendencyForm(forms.Form):
 class ValidateForm(forms.Form):
     """Validated shift or leave"""
     form_id = forms.IntegerField(label="", widget=forms.HiddenInput())
+    date = forms.DateField(label="", widget=forms.HiddenInput())
     request_leave = forms.CharField(label="", widget=forms.HiddenInput())
     exchange = forms.CharField(label="", widget=forms.HiddenInput())
 
@@ -76,6 +82,7 @@ class ValidateLeaveForm(forms.Form):
     """Validated leave"""
     def __init__(self, *args, **kwargs):
         self.request_leave = kwargs.pop('request_leave')
+        self.date = kwargs.pop('date')
         self.dates = kwargs.pop('dates')
         self.form_id = kwargs.pop('form_id')
         self.choices = []
@@ -99,10 +106,13 @@ class ValidateLeaveForm(forms.Form):
 
         super().__init__(*args, **kwargs)
         self.fields['form_id'].initial = self.form_id
+        self.fields['date'].initial = self.date
         self.fields['request_leave'].initial = self.request_leave
         self.fields['return_date'].choices = self.choices
 
     form_id = forms.IntegerField(label="", widget=forms.HiddenInput())
+    date = forms.DateField(label="",
+                           widget=forms.HiddenInput())
     request_leave = forms.CharField(label="",
                                     widget=forms.HiddenInput())
     return_date = forms.ChoiceField(label="",
