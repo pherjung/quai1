@@ -10,13 +10,14 @@
         <div>
           <strong>
             {% translate 'Collègue' %}
-            <a href="tel:{{ leave.giver_shift.owner.phone_nb }}">
-              <i class="fa-solid fa-square-phone"></i>
-            </a>
           </strong>
           <br>
-            {{ firstname }}</br>
-            {{ lastname }}
+          {{ firstname }}</br>
+          {{ lastname }}<br>
+          <span>{{ leave.giver_shift.owner.phone_nb }}</span>
+          <a href="tel:{{ leave.giver_shift.owner.phone_nb }}">
+            <i class="fa-solid fa-square-phone"></i>
+          </a>
         </div>
         <div>
         {% if not leave.no_wished_dates %}
@@ -49,12 +50,13 @@
         <div>
           <strong>
             {% translate 'Collègue' %}
-            <a href="tel:{{ shift.10 }}">
-              <i class="fa-solid fa-square-phone"></i>
-            </a>
           </strong><br>
-            {{ firstname }}</br>
-            {{ lastname }}
+          {{ firstname }}</br>
+          {{ lastname }}<br>
+          <span>{{ shift.10 }}</span>
+          <a href="tel:{{ shift.10 }}">
+            <i class="fa-solid fa-square-phone"></i>
+          </a>
         </div>
         <div>
           <strong>{% translate 'Son tour' %}</strong><br>

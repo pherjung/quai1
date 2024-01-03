@@ -66,12 +66,13 @@
         <div>
           <strong>
             {% translate 'Collègue' %}
-            <a href="tel:{{ shifts.giver_shifts.all.0.owner.phone_nb }}">
-              <i class="fa-solid fa-square-phone"></i>
-            </a>
           </strong><br>
           {{ firstname }}<br>
-          {{ lastname }}
+          {{ lastname }}<br>
+          <span>{{ shifts.giver_shifts.all.0.owner.phone_nb }}</span>
+          <a href="tel:{{ shifts.giver_shifts.all.0.owner.phone_nb }}">
+            <i class="fa-solid fa-square-phone"></i>
+          </a>
         </div>
       </div>
     {% endwith %}
