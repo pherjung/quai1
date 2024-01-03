@@ -25,7 +25,6 @@
           <form action="confirm_leave/" method="post">
             {% csrf_token %}
             {{ leave_forms|get_item:leave.id }}
-            <input value="{{ leave.id }}" name="id" type="hidden">
             {% if dates|get_item:leave.id %}
               <input onclick="validate('{{ leave.giver_shift.owner.email }}', '{{ user_firstname|add:user_lastname}}', '{{ firstname|add:lastname }}', 'leave', '{{ leave.request.user_shift.shift_name }}', 'none', this)" value="{% translate 'Valider' %}" name="status" type="submit"></input>
             {% endif %}
@@ -70,7 +69,6 @@
           <form onclick="validate('{{ shift.8 }}', '{{ user_firstname|add:user_lastname}}', '{{ firstname|add:lastname }}', 'shift', '{{ shift.11 }}', '{{ shift.9 }}', this)" action="confirm_shift/" method="post">
             {% csrf_token %}
             {{ shift_forms|get_item:shift.7 }}
-            <input value="{{ shift.7 }}" name="id" type="hidden">
             <input value="{% translate 'Valider' %}" name="status" type="submit"></input>
           </form>
         </div>

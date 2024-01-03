@@ -40,7 +40,10 @@ def gifts(request):
         'shift',
         'shift__date')
     if gifted_leaves.exists():
-        gifts_form = DeleteForm(leave_id=gifted_leaves.first()[0])
+        data = {
+            'leave': gifted_leaves.first()[0],
+        }
+        gifts_form = DeleteForm(initial=data)
     else:
         gifts_form = None
 
@@ -59,8 +62,10 @@ def wishes(request):
     ).values_list('id', 'start_date', 'end_date', 'tendency', 'note')
     tendency_form = None
     if tendency.exists():
-        serie = tendency.first()[0]
-        tendency_form = DeleteForm(leave_id=serie).as_p()
+        initial_data = {
+            'leave': tendency.first()[0],
+        }
+        tendency_form = DeleteForm(initial=initial_data).as_p()
 
     user_wishes = Request_leave_log.objects.filter(
         user=request.user,
@@ -69,8 +74,10 @@ def wishes(request):
     ).values_list('id', 'date', 'note')
     wish = None
     if user_wishes.exists():
-        item = user_wishes.first()[0]
-        wish = DeleteForm(leave_id=item).as_p()
+        initial_data = {
+            'leave': user_wishes.first()[0],
+        }
+        wish = DeleteForm(initial=initial_data).as_p()
 
     schedules = Request_shift_log.objects.filter(
         user=request.user,
@@ -86,8 +93,10 @@ def wishes(request):
         'id')
     schedules_form = None
     if schedules.exists():
-        day = schedules.first()[6]
-        schedules_form = DeleteForm(leave_id=day)
+        initial_data = {
+            'leave': schedules.first()[6],
+        }
+        schedules_form = DeleteForm(initial=initial_data)
 
     context = {'tendency': tendency,
                'tendency_form': tendency_form,
@@ -103,13 +112,12 @@ def delete_wish(request):
     "Delete schedule or requested leave"
     if request.method == 'POST':
         channel_layer = get_channel_layer()
-        shift = request.POST['leave']
-        form = DeleteForm(request.POST, leave_id=shift)
+        form = DeleteForm(request.POST)
         if form.is_valid():
             match request.POST['shift']:
                 case 'gift':
                     gifted = Give_leave.objects.filter(
-                        shift=shift,
+                        shift=form.cleaned_data['leave'],
                         shift__owner=request.user
                     )
                     gives = TakeLeave.objects.filter(request=gifted.first())
@@ -219,7 +227,10 @@ def retrieve_ungiven_leaves(request):
             ]
         if values.exists():
             default = list(values) + default
-        given_leaves[i[0]] = AcceptDeclineDateForm(dates=default).as_p()
+
+        form = AcceptDeclineDateForm()
+        form.fields['accept_decline_date'].choices = default
+        given_leaves[i[0]] = form.as_p()
 
     context = {'request_leaves': request_leaves.filter(request__date=date,
                                                        accepted=None),
@@ -240,9 +251,11 @@ def recover_ungiven_shifts(request):
     skills = {}
     shifts_forms = {}
     for item2 in req:
-        shifts_forms[item2.request.user_shift] = AcceptDeclineShiftForm(
-            shift_id=item2.request.user_shift.shift_name,
-            kind_id='shift').as_p()
+        data = {
+            'shift': item2.request.user_shift.shift_name,
+            'kind': 'shift',
+        }
+        shifts_forms[item2.request.user_shift] = AcceptDeclineShiftForm(initial=data).as_p()
         skills[item2.id] = compare(item2.giver_shift.owner, item2.request.user)
 
     context = {'request_shifts': req,
@@ -264,10 +277,12 @@ def recover_ungiven_tendencies(request):
     tendencies_forms = {}
     skills = {}
     for item in req:
-        tendencies_forms[item.id] = AcceptDeclineTendencyForm(
-            shift_id=item.id,
-            kind_id='tendency',
-            flexibility_id=False).as_p()
+        data = {
+            'shift': item.id,
+            'kind': 'tendency',
+            'flexibility': False,
+        }
+        tendencies_forms[item.id] = AcceptDeclineTendencyForm(initial=data).as_p()
         giver = item.giver_shifts.first().owner
         asker = item.request.user
         skills[item.request.id] = compare(giver, asker)
@@ -292,17 +307,14 @@ def accept(request):
         match kind:
             case 'shift':
                 dates = None
-                form = AcceptDeclineShiftForm(request.POST, shift_id=shift, kind_id=kind)
+                form = AcceptDeclineShiftForm(request.POST)
             case 'tendency':
                 dates = None
-                flexibility = request.POST.get('flexibility')
-                form = AcceptDeclineTendencyForm(request.POST,
-                                                 shift_id=shift,
-                                                 kind_id=kind,
-                                                 flexibility_id=flexibility)
+                form = AcceptDeclineTendencyForm(request.POST)
             case _:
-                dates = request.POST['accept_decline_date']
-                form = AcceptDeclineDateForm(request.POST, dates=[(dates, dates)])
+                wished_back = request.POST['accept_decline_date']
+                form = AcceptDeclineDateForm(request.POST)
+                form.fields['accept_decline_date'].choices = [(wished_back, (wished_back))]
 
         if form.is_valid():
             match kind:
@@ -368,14 +380,16 @@ def accept(request):
                                                                                 lv.giver_shift.date)
                 # Accepted leave
                 case _ as art if not art and accepted:
+                    # 0001-01-01
+                    wished_back = form.cleaned_data['accept_decline_date']
                     selected_dates = []
-                    if dates == 'default':
+                    if wished_back == 'default':
                         datepicker = form.cleaned_data['datepicker']
                         regex_match = r'[\d4]{4}-[\d]{2}-[\d]{2}'
                         dates = re.findall(regex_match, datepicker)
                         selected_dates.extend(dates)
                     else:
-                        selected_dates = [form.cleaned_data['accept_decline_date']]
+                        selected_dates = []
 
                     reqs = Request_leave.objects.filter(
                         request__user_shift=shift,
@@ -399,14 +413,15 @@ def accept(request):
                     logger.info("%s wants %s in exchange", request.user, selected_dates)
                     for choice in selected_dates:
                         req = reqs.first()
-                        date = datetime.strptime(choice, '%Y-%m-%d')
+                        user_date = datetime.strptime(choice, '%Y-%m-%d')
                         try:
-                            wish = Shift.objects.get(date=date,
+                            wish = Shift.objects.get(date=user_date,
                                                      owner=request.user)
                             if wish.start_hour or wish.shift_name in RES:
                                 req.wished_dates.add(wish)
                         except Shift.DoesNotExist:
-                            if date == datetime(1, 1, 1):
+                            # User don't wish a leave back
+                            if user_date == datetime(1, 1, 1):
                                 req.no_wished_dates =True
                                 req.save()
                             else:
@@ -473,8 +488,11 @@ def to_accept_leave(request):
         if leave.no_wished_dates:
             legal_donor_wished_dates = [datetime(1, 1, 1)]
 
-        form = ValidateLeaveForm(request_leave=leave.id,
-                                 dates=legal_donor_wished_dates)
+        form = ValidateLeaveForm(
+            form_id=leave.id,
+            request_leave=leave.id,
+            dates=legal_donor_wished_dates
+        )
         leave_forms[leave.id] = form.as_p()
         skills[leave.id] = compare(leave.request.user, leave.giver_shift.owner)
         if legal_donor_wished_dates:
@@ -494,9 +512,12 @@ def confirm_leave(request):
     if request.method == 'POST':
         leave_log_id = request.POST['request_leave']  # better key name
         date = datetime.strptime(request.POST['return_date'], '%Y-%m-%d')
-        form = ValidateLeaveForm(request.POST,
-                                 request_leave=int(leave_log_id),
-                                 dates=[date])
+        form = ValidateLeaveForm(
+            request.POST,
+            form_id=form_id,
+            request_leave=int(leave_log_id),
+            dates=[date],
+        )
         if form.is_valid():
             leave_log_id = form.cleaned_data['request_leave']
             exchanged_date = form.cleaned_data['return_date']
@@ -570,8 +591,12 @@ def to_accept_shift(request):
         'request__user_shift__shift_name')
     shift_forms = {}
     for switch in accepted_shifts:
-        shift_forms[switch[7]] = ValidateForm(request_leave=switch[5],
-                                              exchange=switch[6])
+        data = {
+            'form_id': switch[7],
+            'request_leave': switch[5],
+            'exchange': switch[6],
+        }
+        shift_forms[switch[7]] = ValidateForm(initial=data)
     context = {'accepted_shifts': accepted_shifts,
                'shift_forms': shift_forms}
     return render(request, 'inform/wishes.html', context)
@@ -580,11 +605,7 @@ def to_accept_shift(request):
 @login_required
 def confirm_shift(request):
     if request.method == 'POST':
-        validate_data = request.POST['request_leave']
-        exchange = request.POST['exchange']
-        form = ValidateForm(request.POST,
-                            request_leave=validate_data,
-                            exchange=exchange)
+        form = ValidateForm(request.POST)
         if form.is_valid():
             request_shift = Request_shift.objects.filter(
                 request__user_shift=form.cleaned_data['request_leave'],
@@ -626,7 +647,12 @@ def to_accept_tendency(request):
     mails = {}
     for switch in possibilities.filter(legal=True):
         date_range = f'{switch.request.start_date} - {switch.request.end_date}'
-        tendency_forms[switch.id] = ValidateForm(request_leave=date_range, exchange=switch.id)
+        data = {
+            'form_id': switch.request.id,
+            'request_leave': date_range,
+            'exchange': switch.id,
+        }
+        tendency_forms[switch.id] = ValidateForm(initial=data)
         query = switch.given_shifts.order_by()
         values_raw = list(query.values_list('date', 'owner__first_name', 'owner__last_name'))
         values = json.dumps(
@@ -653,23 +679,22 @@ def to_accept_tendency(request):
 @login_required
 def confirm_tendency(request):
     if request.method == 'POST':
-        validate_data = request.POST['request_leave']
-        request_log = request.POST['id']
-        exchange = request.POST['exchange']
-        form = ValidateForm(request.POST,
-                            request_leave=validate_data,
-                            exchange=exchange)
+        form = ValidateForm(request.POST)
         if form.is_valid():
+            request_log = form.cleaned_data['form_id']
+            exchange = form.cleaned_data['exchange']
             possibilities = Request_tendency_possibility.objects.filter(
                 request=request_log,
-                request__user=request.user)
+                request__user=request.user
+            )
             choosen = possibilities.filter(id=exchange)
             logger.info("%s choosed the possibility with ID %s", request.user, choosen.first().id)
             choosen.update(choosen=True)
             possibilities.exclude(id=exchange).update(choosen=False)
             request_tendency = Request_tendency.objects.filter(
                 request=request_log,
-                request__user=request.user)
+                request__user=request.user
+            )
             users = choosen.first().given_shifts.all().order_by().distinct('owner').values_list('owner')
             logger.info("%s confirmed to swap his tendency with %s", request.user, users)
             request_tendency.filter(giver_shifts__owner__in=users).update(confirmed=True)

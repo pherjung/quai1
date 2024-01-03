@@ -10,12 +10,6 @@ import re
 
 
 class AcceptDeclineDateForm(forms.Form):
-    def __init__(self, *args, **kwargs):
-        self.dates = kwargs.pop('dates')
-        super().__init__(*args, **kwargs)
-        self.fields['accept_decline_date'].choices = self.dates
-
-
     def clean(self):
         "Check AcceptDeclineDateForm is valid"
         cleaned_data = super().clean()
@@ -45,67 +39,37 @@ class AcceptDeclineDateForm(forms.Form):
                                             ))
     datepicker = forms.CharField(label="",
                                  required=False,
-                                 widget=forms.TextInput(attrs={
-                                     'id': 'dates',
-                                     'class': 'form-control',
-                                     'placeholder': _('Date(s) à sélectionner')
-                                 }))
+                                 widget=forms.TextInput(
+                                    attrs={
+                                        'id': 'dates',
+                                        'class': 'form-control',
+                                        'placeholder': _('Date(s) à sélectionner')
+                                    }
+                                ))
 
 
 class DeleteForm(forms.Form):
-    def __init__(self, *args, **kwargs):
-        self.leave_id = kwargs.pop('leave_id')
-        super().__init__(*args, **kwargs)
-        self.fields['leave'].initial = self.leave_id
-
-    leave = forms.CharField(label="",
-                            widget=forms.HiddenInput())
+    leave = forms.CharField(label="", widget=forms.HiddenInput())
 
 
 class AcceptDeclineShiftForm(forms.Form):
-    def __init__(self, *args, **kwargs):
-        self.shift_id = kwargs.pop('shift_id')
-        self.kind_id = kwargs.pop('kind_id')
-        super().__init__(*args, **kwargs)
-        self.fields['shift'].initial = self.shift_id
-        self.fields['kind'].initial = self.kind_id
-
-    shift = forms.CharField(label="",
-                            widget=forms.HiddenInput())
+    shift = forms.CharField(label="", widget=forms.HiddenInput())
     kind = forms.CharField(label="", widget=forms.HiddenInput())
 
 
 class AcceptDeclineTendencyForm(forms.Form):
-    def __init__(self, *args, **kwargs):
-        self.shift_id = kwargs.pop('shift_id')
-        self.kind_id = kwargs.pop('kind_id')
-        self.flexibility_id = kwargs.pop('flexibility_id')
-        super().__init__(*args, **kwargs)
-        self.fields['shift'].initial = self.shift_id
-        self.fields['kind'].initial = self.kind_id
-        self.fields['flexibility'].initial = self.flexibility_id
-
     flexibility = forms.BooleanField(label="Échange en un seul bloc",
                                      help_text="Échanger uniquement du début à la fin. Réduit considérablement les chances d'échange",
                                      required=False)
-    shift = forms.CharField(label="",
-                            widget=forms.HiddenInput())
+    shift = forms.CharField(label="", widget=forms.HiddenInput())
     kind = forms.CharField(label="", widget=forms.HiddenInput())
 
 
 class ValidateForm(forms.Form):
     """Validated shift or leave"""
-    def __init__(self, *args, **kwargs):
-        self.request_leave = kwargs.pop('request_leave')
-        self.exchange = kwargs.pop('exchange')
-        super().__init__(*args, **kwargs)
-        self.fields['request_leave'].initial = self.request_leave
-        self.fields['exchange'].initial = self.exchange
-
-    request_leave = forms.CharField(label="",
-                                    widget=forms.HiddenInput())
-    exchange = forms.CharField(label="",
-                               widget=forms.HiddenInput())
+    form_id = forms.IntegerField(label="", widget=forms.HiddenInput())
+    request_leave = forms.CharField(label="", widget=forms.HiddenInput())
+    exchange = forms.CharField(label="", widget=forms.HiddenInput())
 
 
 class ValidateLeaveForm(forms.Form):
@@ -113,6 +77,7 @@ class ValidateLeaveForm(forms.Form):
     def __init__(self, *args, **kwargs):
         self.request_leave = kwargs.pop('request_leave')
         self.dates = kwargs.pop('dates')
+        self.form_id = kwargs.pop('form_id')
         self.choices = []
         for i in self.dates:
             if not isinstance(i, Shift) and i != datetime(1, 1, 1):
@@ -133,9 +98,11 @@ class ValidateLeaveForm(forms.Form):
             self.choices.append(('no date', 'Veuillez contacter votre collègue'))
 
         super().__init__(*args, **kwargs)
+        self.fields['form_id'].initial = self.form_id
         self.fields['request_leave'].initial = self.request_leave
         self.fields['return_date'].choices = self.choices
 
+    form_id = forms.IntegerField(label="", widget=forms.HiddenInput())
     request_leave = forms.CharField(label="",
                                     widget=forms.HiddenInput())
     return_date = forms.ChoiceField(label="",
