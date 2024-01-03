@@ -7,7 +7,7 @@
   {% if shifts|length %}
     <h3>Tours à modifier</h3>
     {% for shift in shifts %}
-      <p>Date souhaitée : {{ shift.date }} | Actif : {{ shift.active|yesno:"Vrai,Faux" }}</p>
+      <p>Date souhaitée : {{ shift.date }} | {{ shift.active|yesno:"Actif,Supprimé" }}</p>
       {% if shift.start_hour1 or shift.start_hour2 %}
         <p>Début souhaité : {{shift.start_hour1 }} {{ shift.start_hour2 }}</p>
       {% endif %}
@@ -32,7 +32,7 @@
   {% if leaves|length %}
     <h3>Congés souhaités</h3>
     {% for leave in leaves %}
-      <p>Date souhaitée : {{ leave.date }} | Actif : {{ leave.active|yesno:"Vrai,Faux" }} </p>
+      <p>Date souhaitée : {{ leave.date }} | {{ leave.active|yesno:"Actif,Supprimé" }} </p>
       <hr>
     {% endfor %}
   {% endif %}
@@ -40,7 +40,7 @@
   {% if tendencies %}
     <h3>Tendances souhaités</h3>
     {% for tendency in tendencies %}
-      <p>Date souhaitée : {{ tendency.start_date }} - {{ tendency.end_date }} | Actif : {{ tendency.active|yesno:"Vrai,Faux" }}</p>
+      <p>Date souhaitée : {{ tendency.start_date }} - {{ tendency.end_date }} | {{ tendency.active|yesno:"Actif,Supprimé" }}</p>
       <p>Tendance souhaitée : {{ tendency.tendency|yesno:"Soir,Matin" }}</p>
       <hr>
     {% endfor %}
