@@ -27,10 +27,12 @@
 {% endif %}
 
 {% if illegal_possibilities %}
+  <details>
+    <summary><strong>Afficher les possibilités potentiellement illégales</strong></summary>
   {% for illegal in illegal_possibilities %}
       <div id="info" class="info final-illegal-tendency">
         <div>
-          <strong>Possibilité illégale</strong>
+      <strong>Possibilité illégale</strong>
         </div>
       </div>
       <div id="info" class="info final-illegal-tendency-shifts">
@@ -43,6 +45,7 @@
         {% endfor %}
       </div>
   {% endfor %}
+  </details>
 {% endif %}
 
 {% if accepted_tendencies %}
