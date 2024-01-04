@@ -4,8 +4,9 @@
   {% for data in request_leaves %}
     <div id="info" class="info helping-leave">
       <div>
-        <strong>{% translate 'Tour' %}</strong>
-        </br>{{ data.request.user_shift.shift_name }} - {{ data.request.user_shift.depot }}
+        <strong>{% translate 'Tour' %}</strong></br>
+        {{ data.request.user_shift.shift_name }}<br>
+        {{ data.request.user_shift.depot|default_if_none:'' }}
       </div>
       <div>
       <strong>{% translate 'Horaire' %}</strong></br>

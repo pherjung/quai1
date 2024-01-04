@@ -26,8 +26,8 @@
         <strong>{% translate 'En échange' %}</strong></br>
         {% if accept.4 %}
           {{ accept.4|date:"l, d.m.Y" }}</br>
-		{% elif accept.5 %}
-		  <span>Aucun congé en échange</span>
+        {% elif accept.5 %}
+          <span>Aucun congé en échange</span>
         {% else %}
           {% translate 'À discuter' %}
         {% endif %}
@@ -41,7 +41,8 @@
     <div id="info" class="info summary-return-leave">
       <div>
         <strong>{% translate 'Tour' %}</strong></br>
-        {{ return_shift.shift_name }}
+        {{ return_shift.shift_name }}</br>
+        {{ return_shift.depot|default_if_none:'' }}
       </div>
       <div>
         <strong>{% translate 'Date' %}</strong></br>
@@ -84,7 +85,8 @@
     <div id="info" class="info summary-shift">
       <div>
         <strong>{% translate 'Tour' %}</strong></br>
-        {{ accept_shift.0 }}
+        {{ accept_shift.0 }}</br>
+        {{ accept_shift.8|default_if_none:'' }}
       </div>
       <div>
         <strong>{% translate 'Date' %}</strong></br>

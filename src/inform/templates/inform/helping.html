@@ -5,7 +5,8 @@
     <div id="info" class="info accepted-leave">
       <div>
         <strong>{% translate 'Tour' %}</strong><br>
-        {{ accept.request.user_shift.shift_name }}
+        {{ accept.request.user_shift.shift_name }}</br>
+        {{ accept.request.user_shift.depot|default_if_none:'' }}
       </div>
       <div>
         <strong>{% translate 'Date' %}</strong><br>
@@ -41,8 +42,8 @@
             {{ accept.given_shift.date }}
         {% elif accept.no_wished_dates %}
           <strong>{% translate 'En échange' %}</strong><br>
-		  <span>{% translate "Aucune date en échange souhaitée" %}</span>
-		{% elif accept.wished_dates.all %}
+          <span>{% translate "Aucune date en échange souhaitée" %}</span>
+        {% elif accept.wished_dates.all %}
           <strong>{% translate 'Échange à définir' %}</strong><br>
             <select>
               {% for give_back in accept.wished_dates.all %}
@@ -90,7 +91,8 @@
     <div id="info" class="info accepted-shift">
       <div>
         <strong>{% translate 'Tour' %}</strong><br>
-        {{ accept_shift.0 }}
+        {{ accept_shift.0 }}</br>
+        {{ accept_shift.9|default_if_none:'' }}
       </div>
       <div>
         <strong>{% translate 'Date' %}</strong><br>
@@ -130,7 +132,8 @@
       <div id="info" class="info accepted-tendency">
         <div>
           <strong>{% translate 'Tour' %}</strong><br>
-          {{ shifts.user_shifts.all.0.shift_name }} {{ shifts.user_shifts.all.0.depot|default_if_none:'' }}
+          {{ shifts.user_shifts.all.0.shift_name }}</br>
+          {{ shifts.user_shifts.all.0.depot|default_if_none:'' }}
         </div>
         <div>
           <strong>{% translate 'Date' %}</strong><br>

@@ -6,7 +6,7 @@
       <div>
         <strong>{% translate 'Tour' %}</strong></br>
         {{ shift.request.user_shift.shift_name }}</br>
-        {{ shift.request.user_shift.depot }}
+        {{ shift.request.user_shift.depot|default_if_none:'' }}
       </div>
       <div>
         <strong>{% translate 'Horaire' %}</strong></br>
