@@ -530,6 +530,8 @@ def to_accept_leave(request):
 def confirm_leave(request):
     "Asker confirm leave"
     if request.method == 'POST':
+        form_id = request.POST['form_id']
+        selected_date = request.POST['date']
         leave_log_id = request.POST['request_leave']  # better key name
         date = datetime.strptime(request.POST['return_date'], '%Y-%m-%d')
         url = f"{reverse('calendar')}?month={date.year}-{date.month}"
