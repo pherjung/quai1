@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.translation import gettext_lazy as _
 from .models import Route, Vehicle
 
 
@@ -19,8 +20,12 @@ class SkillForm(forms.Form):
 
 
     route = forms.ModelMultipleChoiceField(
-            Route.objects.all(),
-            widget=forms.CheckboxSelectMultiple)
+        Route.objects.all(),
+        widget=forms.CheckboxSelectMultiple,
+        label=_('Lignes'),
+    )
     vehicle = forms.ModelMultipleChoiceField(
-            Vehicle.objects.all(),
-            widget=forms.CheckboxSelectMultiple)
+        Vehicle.objects.all(),
+        widget=forms.CheckboxSelectMultiple,
+        label=_('Véhicules'),
+    )
