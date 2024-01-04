@@ -1,5 +1,9 @@
 {% load i18n %}
 
+{% if tendency or wishes or schedules %}
+  <h3>{% translate 'Mon souhait'%}</h3>
+{% endif %}
+
 {% if tendency %}
   <div id="info" class="info tendency-wish">
     <div>

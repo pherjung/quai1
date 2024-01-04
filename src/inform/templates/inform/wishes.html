@@ -1,4 +1,9 @@
 {% load i18n %}
+
+{% if accepted_leaves or accepted_shifts %}
+  <h3>{% translate 'Propositions'%}</h3>
+{% endif %}
+
 {% if accepted_leaves %}
   {% for leave in accepted_leaves %}
     {% with user_firstname=request.user.first_name|add:' ' user_lastname=request.user.last_name firstname=leave.giver_shift.owner.first_name|add:' ' lastname=leave.giver_shift.owner.last_name %}
