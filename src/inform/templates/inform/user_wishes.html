@@ -67,6 +67,9 @@
       {% if schedules.0.2 or schedules.0.3 %}
         {% translate 'Entrée de service' %}</br>
         {{ schedules.0.2|default_if_none:'' }}
+        {% if schedules.0.2 and schedules.0.3 %}
+            <span>-</span>
+        {% endif %}
         {{ schedules.0.3|default_if_none:'' }}
       {% endif %}
 
@@ -77,6 +80,9 @@
       {% if schedules.0.4 or day.5 %}
         {% translate 'Fin de service' %}</br>
         {{ schedules.0.4|default_if_none:'' }}
+        {% if schedules.0.4 and day.5 %}
+            <span>-</span>
+        {% endif %}
         {{ schedules.0.5|default_if_none:'' }}
       {% endif %}
     </div>
