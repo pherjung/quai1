@@ -8,12 +8,12 @@
         </br>{{ data.request.user_shift.shift_name }} - {{ data.request.user_shift.depot }}
       </div>
       <div>
-		<strong>{% translate 'Horaire' %}</strong></br>
+      <strong>{% translate 'Horaire' %}</strong></br>
         {{ data.request.user_shift.start_hour|time:"H:i" }}</br>
         {{ data.request.user_shift.end_hour|time:"H:i" }}
       </div>
       <div>
-        <strong>{% translate 'Remarque' %}</strong>
+      <strong>{% translate 'Remarque' %}</strong><br>
         {{ data.request.note|default_if_none:'' }}
       </div>
       <div>
