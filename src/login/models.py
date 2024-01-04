@@ -43,7 +43,7 @@ class CustomUser(AbstractUser):
 
 
 @receiver(user_logged_in)
-def update_user(sender, user, request, **kwargs):
+def update_user(request, **kwargs):
     """
     Mark user as connected
     """
