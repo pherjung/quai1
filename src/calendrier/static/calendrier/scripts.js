@@ -195,10 +195,10 @@ function exchanges(date, url) {
   })
     .then((response) => response.text())
     .then((data) => {
-      const infos = document.querySelectorAll('.info');
-      const info = infos[infos.length - 1];
-      const new_div = document.createElement('div');
-      new_div.id = 'info';
+      // Select div.info with the xmark
+      var infos = document.querySelectorAll('.info');
+      var info = infos[0];
+      var new_div = document.createElement('div');
       new_div.className = 'info';
       new_div.innerHTML = data;
       info.after(new_div);
@@ -272,13 +272,6 @@ function displayBlock(obj, id) {
       for (let a = 0; a < swap_array.length; a++) {
         exchanges(full_date, '/calendar/exchanges_'+swap_array[a]);
       }
-    }
-
-    var validate = shift.closest('.day').querySelector('#accepted');
-    if (validate?.className === 'fa-solid fa-envelope') {
-      exchanges(full_date, '/calendar/to_accept_leave');
-      exchanges(full_date, '/calendar/to_accept_shift');
-      exchanges(full_date, '/calendar/to_accept_tendency');
     }
   }
 }

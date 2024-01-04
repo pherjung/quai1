@@ -102,13 +102,24 @@ def wishes(request):
         }
         schedules_form = DeleteForm(initial=initial_data)
 
-    context = {'tendency': tendency,
-               'tendency_form': tendency_form,
-               'wishes': user_wishes,
-               'wishes_form': wish,
-               'schedules': schedules,
-               'schedules_form': schedules_form}
-    return render(request, 'inform/user_wishes.html', context)
+    context_wish = {
+        'tendency': tendency,
+        'tendency_form': tendency_form,
+        'wishes': user_wishes,
+        'wishes_form': wish,
+        'schedules': schedules,
+        'schedules_form': schedules_form
+    }
+    context_shift = to_accept_shift(date, request.user)
+    context_leave = to_accept_leave(date, request.user)
+    context_tendency = to_accept_tendency(date, request.user)
+    context = {
+        **context_wish,
+        **context_shift,
+        **context_leave,
+        **context_tendency,
+    }
+    return render(request, 'inform/global_wishes.html', context)
 
 
 @login_required
@@ -473,12 +484,10 @@ def accept(request):
 
 
 # Should be renamed to_confirm_leave
-@login_required
-def to_accept_leave(request):
+def to_accept_leave(date, user):
     """Show accepted leaves"""
-    date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
     accepted_leaves = Request_leave.objects.filter(
-        request__user=request.user,
+        request__user=user,
         request__date=date,
         accepted=True,
         validated=False)
@@ -488,20 +497,20 @@ def to_accept_leave(request):
     for leave in accepted_leaves:
         # donor_wished_dates = leave.wished_dates.all().exclude(date__lte=today)
         donor_wished_dates = leave.wished_dates.all()
-        logger.info("%s may get a leave the %s", request.user, date)
+        logger.info("%s may get a leave the %s", user, date)
         logger.info("In exchange to %s, %s wishes back the: %s",
             date,
             leave.giver_shift.owner,
             donor_wished_dates.values_list('date', flat=True))
         donor_dates_values = donor_wished_dates.values_list('date', flat=True)
         give_back = Shift.objects.filter(date__in=donor_dates_values,
-                                         owner=request.user,
+                                         owner=user,
                                          shift_name__in=LEAVES,
         )
         give_back_values = give_back.values_list('date', flat=True)
         # Keep only dates that asker can give back
         donor_wished_dates = donor_wished_dates.filter(date__in=give_back_values)
-        dont_give_back = exclude_illegal(request.user, donor_wished_dates)
+        dont_give_back = exclude_illegal(user, donor_wished_dates)
         # Remove all illegal shifts
         legal_donor_wished_dates = donor_wished_dates.exclude(id__in=dont_give_back)
         if leave.no_wished_dates:
@@ -524,7 +533,7 @@ def to_accept_leave(request):
                'leave_forms': leave_forms,
                'skills': skills,
                'dates': dates}
-    return render(request, 'inform/wishes.html', context)
+    return context
 
 
 def confirm_leave(request):
@@ -591,13 +600,11 @@ def confirm_leave(request):
     return HttpResponseRedirect(url)
 
 
-@login_required
-def to_accept_shift(request):
+def to_accept_shift(date, user):
     """Show accepted shifts"""
-    date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
     # Show accepted shifts
     accepted_shifts = Request_shift.objects.filter(
-        request__user=request.user,
+        request__user=user,
         request__date=date,
         accepted=True,
         confirmed=False,
@@ -625,7 +632,7 @@ def to_accept_shift(request):
         shift_forms[switch[7]] = ValidateForm(initial=data)
     context = {'accepted_shifts': accepted_shifts,
                'shift_forms': shift_forms}
-    return render(request, 'inform/wishes.html', context)
+    return context
 
 
 @login_required
@@ -658,17 +665,15 @@ def confirm_shift(request):
     return HttpResponseRedirect(url)
 
 
-@login_required
-def to_accept_tendency(request):
+def to_accept_tendency(date, user):
     "Show accepted tendency"
-    date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
     # Show legal possibilities
     possibilities = Request_tendency_possibility.objects.filter(
-        request__user=request.user,
+        request__user=user,
         request__start_date=date)
     # Show accepted tendencies
     accepted_tendencies = Request_tendency.objects.filter(
-        request__user=request.user,
+        request__user=user,
         request__start_date=date,
         accepted=True,
         confirmed__isnull=True,
@@ -705,7 +710,7 @@ def to_accept_tendency(request):
                'tendency_forms': tendency_forms,
                'users': users,
                'mails': mails}
-    return render(request, 'inform/wishes_tendencies.html', context)
+    return context
 
 
 @login_required
