@@ -3,16 +3,16 @@
 
 {% block content %}
   <div id='parent' class='parent'>
-    <div class="calendar" id="calendar">
-      <div class='week_day'>
-        <div>{% translate 'LU' %}</div>
-        <div>{% translate 'MA' %}</div>
-        <div>{% translate 'ME' %}</div>
-        <div>{% translate 'JE' %}</div>
-        <div>{% translate 'VE' %}</div>
-        <div>{% translate 'SA' %}</div>
-        <div>{% translate 'DI' %}</div>
-      </div>
+    <div class='week_day'>
+      <div>{% translate 'LU' %}</div>
+      <div>{% translate 'MA' %}</div>
+      <div>{% translate 'ME' %}</div>
+      <div>{% translate 'JE' %}</div>
+      <div>{% translate 'VE' %}</div>
+      <div>{% translate 'SA' %}</div>
+      <div>{% translate 'DI' %}</div>
+    </div>
+    <div class="calendar">
       {% include 'calendrier/cal.html' %}
     </div>
   </div>
