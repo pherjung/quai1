@@ -444,6 +444,7 @@ def accept(request):
                             else:
                                 continue
             if accepted:
+                logger.info("Inform %s that he can confirm his wish the %s", request.user, date)
                 channel_layer = get_channel_layer()
                 msg = _("Bonjour,\r\n\r\nUn collègue a accepté de vous dépanner")
                 msg2 = _("Veuillez accéder à quai1.pherjung.ch pour clore l'échange.")
