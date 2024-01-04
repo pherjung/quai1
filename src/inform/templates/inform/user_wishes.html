@@ -65,7 +65,7 @@
     <div>
       <strong>{% translate 'Souhait' %}</strong></br>
       {% if schedules.0.2 or schedules.0.3 %}
-        {% translate 'Entrée de service' %}</br>
+        {% translate 'Entrée en service' %}</br>
         {{ schedules.0.2|default_if_none:'' }}
         {% if schedules.0.2 and schedules.0.3 %}
             <span>-</span>
