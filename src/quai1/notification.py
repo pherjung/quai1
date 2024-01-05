@@ -7,6 +7,6 @@ def notify(date_notify, channel_layer, user, message):
     """
     message = {'date': date_notify.strftime('%Y-%m-%d'), 'value': message}
     async_to_sync(channel_layer.group_send)(
-        user,
+        str(user),
         {'type': 'notify', 'message': message}
     )
