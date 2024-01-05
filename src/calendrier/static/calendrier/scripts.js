@@ -69,9 +69,14 @@ function getCookie(name) {
 function next_month() {
   const button = document.querySelector('#button');
   button.setAttribute('disabled', 'disabled');
+  const next = document.querySelector('.calendar:last-child .month').id;
+  one_month(next).then(month=>one_month(month))
+  setTimeout(function () { button.removeAttribute('disabled'); }, 2000);
+}
+
+function one_month(month) {
   const csrftoken = getCookie('csrftoken');
-  const next = document.querySelector('.calendar:last-child .month');
-  fetch("/calendar/calendar?month=" + next.id, {
+  return fetch("/calendar/calendar?month=" + month, {
     method: 'POST',
     headers: {
       'X-CSRFToken': csrftoken,
@@ -85,9 +90,8 @@ function next_month() {
       newDiv.className = 'calendar';
       newDiv.innerHTML = text;
       document.querySelector('.parent').appendChild(newDiv);
+      return newDiv.querySelector('.month').id
     })
-  setTimeout(function () { button.removeAttribute('disabled'); }, 2000);
-  return false;
 }
 
 
