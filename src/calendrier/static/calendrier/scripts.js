@@ -99,6 +99,7 @@ function changeMonth(obj) {
   var pos = obj.querySelector('#calendar_change_month');
   flatpickr.l10ns.default.firstDayOfWeek = 1;
   flatpickr(pos, {
+    'locale': navigator.language,
     plugins: [
       new monthSelectPlugin({
         shorthand: true,
@@ -211,6 +212,7 @@ function exchanges(date, url) {
         const cal_forms = document.querySelectorAll('.form-control');
         for (let a = 0; a < cal_forms.length; a++) {
           cal_forms[a].flatpickr({
+            'locale': navigator.language,
             // minDate: "today",
             mode: "multiple",
             dateFormat: 'Y-m-d',
