@@ -138,7 +138,7 @@ def delete_wish(request):
                     )
                     gives = TakeLeave.objects.filter(request=gifted.first())
                     date_notify = gifted.first().shift.date
-                    donors = gives.values_list('receiver__username', flat=True)
+                    donors = gives.values_list('receiver__id', flat=True)
                     for user in donors:
                         notify(date_notify, channel_layer, user, 'delete-holiday')
                     gives.delete()
@@ -151,7 +151,7 @@ def delete_wish(request):
                     )
                     if shifts.exists():
                         date_notify = shifts.first().request.date
-                        donors = shifts.values_list('giver_shift__owner__username', flat=True)
+                        donors = shifts.values_list('giver_shift__owner__id', flat=True)
                         for user in donors:
                             notify(date_notify, channel_layer, user, 'delete')
                         shifts.delete()
@@ -168,7 +168,7 @@ def delete_wish(request):
                     )
                     if tendencies.exists():
                         date_notify = tendencies.values_list('start_date')
-                        donors = tendencies.values_list('donor__username', 'start_date')
+                        donors = tendencies.values_list('donor__id', 'start_date')
                         for user in donors:
                             notify(user[1], channel_layer, user[0], 'delete')
 
@@ -186,7 +186,7 @@ def delete_wish(request):
                     )
                     if leaves.exists():
                         date_notify = leaves.first().request.date
-                        donors = leaves.values_list('giver_shift__owner__username', flat=True)
+                        donors = leaves.values_list('giver_shift__owner__id', flat=True)
                         for user in donors:
                             notify(date_notify, channel_layer, user, 'delete')
 
@@ -466,7 +466,7 @@ def accept(request):
                     None,
                     recipient_list=[user.email],
                 )
-                notify(date, channel_layer, user.username, 'gift')
+                notify(date, channel_layer, user.id, 'gift')
         else:
             # Only AcceptDeclineDateForm can be no valid
             logger.info("%s accepted a leave without asking a leave back", request.user)

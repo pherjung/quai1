@@ -8,7 +8,7 @@ class SwapDayConsumer(AsyncWebsocketConsumer):
         self.session = None
 
     async def connect(self):
-        self.session = self.scope["user"].username
+        self.session = self.scope["user"].id
         await self.channel_layer.group_add(self.session, self.channel_name)
         await self.accept()
 

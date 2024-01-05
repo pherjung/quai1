@@ -37,7 +37,7 @@ def gift_leave(request):
                 channel_layer = get_channel_layer()
                 for shift in work:
                     objs.append(TakeLeave(receiver=shift.owner, request=gift, shift=shift))
-                    notify(form_date, channel_layer, shift.owner.username, 'holiday')
+                    notify(form_date, channel_layer, shift.owner.id, 'holiday')
 
                 TakeLeave.objects.bulk_create(objs)
                 # Notify each connected users

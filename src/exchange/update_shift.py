@@ -116,7 +116,7 @@ def write_legal_leaves(user, log_id, user_shift):
             validated=False,
             request=log_id,
         )
-        notify(log_id.date, channel_layer, give_it.owner.username, 'leave')
+        notify(log_id.date, channel_layer, give_it.owner.id, 'leave')
         notify_mail(log_id.date, give_it.owner, 'leave')
         logger.info("Ask %s if he can swap his leave the %s with %s", give_it.owner,
                                                                       log_id.date,
@@ -266,7 +266,7 @@ def write_legal_shifts(user_shift, shifts, log):
             giver_shift=shift,
             request=log,
         )
-        notify(log.date, channel_layer, shift.owner.username, 'shift')
+        notify(log.date, channel_layer, shift.owner.id, 'shift')
         notify_mail(log.date, shift.owner, 'shift')
         logger.info("Ask %s if he can swap his shift the %s with %s", shift.owner,
                                                                       log.date,
