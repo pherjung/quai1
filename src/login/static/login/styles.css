@@ -109,3 +109,8 @@ a {
   color: rgb(0, 123, 255);
   text-decoration: none;
 }
+
+.errorlist {
+  list-style: none;
+  color: red;
+}
