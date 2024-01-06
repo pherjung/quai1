@@ -22,25 +22,24 @@
                         {{ shift.note }}</br>
                     {% endif %}
                     Souhait:
+                    <ul>
                     {% if shift.start_hour1 or shift.start_hour2 %}
-                        {% translate 'Entrée de service' %}</br>
+                        <li>{% translate 'Entrée de service : ' %}
                         {{ shift.start_hour1|default_if_none:'' }}
                         {% if shift.start_hour1 and shift.start_hour2 %}
                             <span>-</span>
                         {% endif %}
-                        {{ shift.start_hour2|default_if_none:'' }}
-                    {% endif %}
-                    {% if shift.start_hour1 or shift.start_hour2 and shift.end_hour1 or shift.start_hour2 %}
-                        <br>
+                        {{ shift.start_hour2|default_if_none:'' }}</li>
                     {% endif %}
                     {% if shift.end_hour1 or shift.end_hour2 %}
-                        {% translate 'Fin de service' %}</br>
+                        <li>{% translate 'Fin de service : ' %}
                         {{ shift.end_hour1|default_if_none:'' }}
                         {% if shift.end_hour1 and shift.end_hour2 %}
                             <span>-</span>
                         {% endif %}
-                        {{ shift.end_hour2|default_if_none:'' }}
+                        {{ shift.end_hour2|default_if_none:'' }}</li>
                     {% endif %}
+                    </ul>
                 </p>
                 <p>--</p>
             {% endfor %}
