@@ -378,7 +378,10 @@ def accept(request):
                                                                                 log.start_date,
                                                                                 log.end_date)
                     req = Request_tendency.objects.filter(request=request_id)
-                    value = _("du %(day1)s au %(day2)s.") % {"day1": date.strftime('%d.%m.%Y'), "day2": log.end_date.strftime('%d.%m.%Y')}
+                    if date == log.end_date:
+                        value = _("le %(day1)s") % {"day1": date.strftime('%d.%m.%Y')}
+                    else:
+                        value = _("du %(day1)s au %(day2)s.") % {"day1": date.strftime('%d.%m.%Y'), "day2": log.end_date.strftime('%d.%m.%Y')}
                     days = log.giver_shifts.all().values_list('date', flat=True)
                     req.filter(donor=request.user, giver_shifts__date__in=days).exclude(id=shift).update(accepted=False)
                     df, users_more_days = poss.return_accepted_df(request_id.start_date,

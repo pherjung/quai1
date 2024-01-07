@@ -33,7 +33,10 @@ def notify_mail(date, contact, kind, end_date=None):
         case 'tendency':
             end_date_clean = datetime.combine(end_date, time(0, 0))
             end_date_txt = end_date_clean.strftime('%d.%m.%Y')
-            value = _("tendance du %(day1)s au %(day2)s.\r\n") % {"day1": date_txt, "day2": end_date_txt}
+            if date_clean == end_date_clean:
+                value = _("tendance le %(day1)s") % {"day1": date_txt}
+            else:
+                value = _("tendance du %(day1)s au %(day2)s.\r\n") % {"day1": date_txt, "day2": end_date_txt}
 
     if date_diff <= 60 and can_send_mail:
         msg = _("Bonjour,\r\n\r\nVous pouvez dépanner un collègue pour un échange de")
