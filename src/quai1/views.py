@@ -27,7 +27,7 @@ def public_wishes(request):
                     date__gte=today,
                     public=True,
                     active=True,
-                )
+                ).order_by('date').distinct()
                 leaves = Request_leave_log.objects.filter(
                     Q(public=True) & Q(date__gte=today) &
                     (Q(user_shift__start_hour__isnull=True) & Q(user__depot=depot)) |
