@@ -46,11 +46,11 @@
 
 {% if accepted_shifts %}
   {% for shift in accepted_shifts %}
-    {% with user_firstname=request.user.first_name|add:' ' user_lastname=request.user.last_name firstname=shift.1|add:' '  lastname=shift.2 %}
+    {% with user_firstname=request.user.first_name|add:' ' user_lastname=request.user.last_name firstname=shift.giver_shift.owner.first_name|add:' '  lastname=shift.giver_shift.owner.last_name %}
       <div id="info" class="info confirm-shift">
         <div class="target-date">
           <strong>{% translate 'Date' %}</strong></br>
-          <span>{{ shift.0|date:"l, d.m.Y" }}</span>
+          <span>{{ shift.request.date|date:"l, d.m.Y" }}</span>
         </div>
         <div>
           <strong>
@@ -58,24 +58,24 @@
           </strong><br>
           {{ firstname }}</br>
           {{ lastname }}<br>
-          <span>{{ shift.10 }}</span>
-          <a href="tel:{{ shift.10 }}">
+          <span>{{ shift.giver_shift.owner.phone_nb }}</span>
+          <a href="tel:{{ shift.giver_shift.owner.phone_nb }}">
             <i class="fa-solid fa-square-phone"></i>
           </a>
         </div>
         <div>
           <strong>{% translate 'Son tour' %}</strong><br>
-          {{ shift.9 }}
+          {{ shift.giver_shift.shift_name }}
         </div>
         <div>
           <strong>{% translate 'Horaire de son tour' %}</strong></br>
-          {{ shift.3|time:"H:i" }}</br>
-          {{ shift.4|time:"H:i" }}
+          {{ shift.giver_shift.start_hour|time:"H:i" }}</br>
+          {{ shift.giver_shift.end_hour|time:"H:i" }}
         </div>
         <div>
-          <form onclick="validate('{{ shift.8 }}', '{{ user_firstname|add:user_lastname}}', '{{ firstname|add:lastname }}', 'shift', '{{ shift.11 }}', '{{ shift.9 }}', this)" action="confirm_shift/" method="post">
+          <form onclick="validate('{{ shift.giver_shift.owner.email }}', '{{ user_firstname|add:user_lastname}}', '{{ firstname|add:lastname }}', 'shift', '{{ shift.request.user_shift.shift_name }}', '{{ shift.giver_shift.shift_name }}', this)" action="confirm_shift/" method="post">
             {% csrf_token %}
-            {{ shift_forms|get_item:shift.7 }}
+            {{ shift_forms|get_item:shift.request.id }}
             <input value="{% translate 'Valider' %}" name="status" type="submit"></input>
           </form>
         </div>

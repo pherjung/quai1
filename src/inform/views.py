@@ -611,28 +611,16 @@ def to_accept_shift(date, user):
         request__date=date,
         accepted=True,
         confirmed=False,
-    ).values_list(
-        'request__date',
-        'giver_shift__owner__first_name',
-        'giver_shift__owner__last_name',
-        'giver_shift__start_hour',
-        'giver_shift__end_hour',
-        'request__user_shift',
-        'giver_shift',
-        'request',
-        'giver_shift__owner__email',
-        'giver_shift__shift_name',
-        'giver_shift__owner__phone_nb',
-        'request__user_shift__shift_name')
+    )
     shift_forms = {}
     for switch in accepted_shifts:
         data = {
-            'form_id': switch[7],
+            'form_id': switch.request.id,
             'date': date.date(),
-            'request_leave': switch[5],
-            'exchange': switch[6],
+            'request_leave': switch.request.user_shift.id,
+            'exchange': switch.giver_shift.id,
         }
-        shift_forms[switch[7]] = ValidateForm(initial=data)
+        shift_forms[switch.request.id] = ValidateForm(initial=data)
     context = {'accepted_shifts': accepted_shifts,
                'shift_forms': shift_forms}
     return context
