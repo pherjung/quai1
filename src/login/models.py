@@ -8,6 +8,20 @@ from django.dispatch import receiver
 from django.contrib.auth.signals import user_logged_in
 
 
+class ShortTermPlanning(models.Model):
+    email = models.EmailField()
+
+    def __str__(self):
+        return self.email
+
+
+class LongTermPlanning(models.Model):
+    email = models.EmailField()
+
+    def __str__(self):
+        return self.email
+
+
 class Depot(models.Model):
     name = models.CharField(_('Dépôt'),
                             max_length=20)
@@ -15,6 +29,8 @@ class Depot(models.Model):
                               null=True)
     route = models.ManyToManyField(Route)
     vehicle = models.ManyToManyField(Vehicle)
+    short_term_planning = models.ForeignKey(ShortTermPlanning, null=True, on_delete=models.CASCADE)
+    long_term_planning = models.ForeignKey(LongTermPlanning, null=True, on_delete=models.CASCADE)
 
     def __str__(self):
         return self.name

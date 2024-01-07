@@ -425,60 +425,86 @@ function send_mail(to, bcc, subj, msg, date) {
 
 }
 
-function validate_tendency(data, mails, obj) {
-  var to = "repartition@sbb.ch";
+function string_to_date(date) {
+  const [date_year, date_month, date_day] = date.split('-');
+  const date_month_int = Number(date_month);
+  return new Date(date_year, date_month_int-1, date_day);
+
+}
+
+function validate_tendency(short_term_to, long_term_to, data, mails, obj) {
+  const today = new Date();
+  const thirty_days  = new Date(today.setTime(today.getTime() + 30 * 86400000));
   var users = JSON.parse(data);
-  var date1 = users[0]['date'][0];
-  var date2 = users[users.length-1]['date'][0];
+  const date1 = string_to_date(users[0]['date'][0]);
+  const date2 = string_to_date(users[users.length-1]['date'][0]);
+  const options = {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  };
+  const compare_date = Math.min(date1.getTime(), date2.getTime());
+  const to = today.getTime() <= compare_date <= thirty_days.getTime() ? short_term_to : long_term_to;
   var msg = gettext("Bonjour,%0D%0A%0D%0Aj'échange les dates suivantes :%0D%0A%0D%0A");
   for (let i = 0; i < users.length; i++) {
-    msg = msg.concat(`${users[i]['date'][0]} : ${users[i]['date'][1]}%0D%0A`);
+    var date_user = string_to_date(users[i]['date'][0]);
+    var date_user_str = date_user.toLocaleDateString(undefined, options);
+    msg = msg.concat(`${date_user_str} : ${users[i]['date'][1]}%0D%0A`);
   }
 
   var subj_txt = gettext('Échange ma tendance du');
-  var subj = `${subj_txt} ${date1.toLocaleDateString(undefined, options)} - ${date2.toLocaleDateString(undefined, options)}`;
+  var subj = `${subj_txt} ${date1.toLocaleDateString(undefined, options)} au ${date2.toLocaleDateString(undefined, options)}`;
   const end = gettext('Cordialement');
   msg = `${msg}%0D%0A${end}`
   send_mail(to, mails, subj, msg, date1);
 
 }
 
-function validate(bcc, asker, donor, subject, asker_shift, donor_shift, obj) {
-  var to = "repartition@sbb.ch";
-  var date1 = obj.closest('#info').querySelector('div > .target-date > span').textContent;
+function validate(short_term_to, long_term_to, bcc, asker, donor, subject, asker_shift, donor_shift, obj) {
+  const today = new Date();
+  const thirty_days  = new Date(today.getTime() + 30 * 86400000);
+  const date1 = string_to_date(obj.closest('form').querySelector('#id_date').value);
+  const options = {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  };
+  const date1_str = date1.toLocaleDateString(undefined, options);
   var msg1 = gettext("Bonjour,%0D%0AAprès concertation nous échangeons nos");
   const swap = gettext("assure le tour")
   switch(subject) {
     case 'leave':
       var subj_raw = gettext('Échange congé');
-      var date2 = obj.closest('div').querySelector('select').value;
+      const date2_str_raw = obj.closest('div').querySelector('select').value;
+      const date2 = string_to_date(obj.closest('div').querySelector('select').value);
+      const date2_str = date2.toLocaleDateString(undefined, options)
       var msg2 = gettext("congés comme suit :");
-      var swap1 = `${date1} : ${donor} ${swap} ${asker_shift}.`
-      if (date2 === '0001-01-01') {
-        var subj = `${subj_raw} ${date1}`;
+      var swap1 = `${date1_str} : ${donor} ${swap} ${asker_shift}.`
+      // Hacky way to define that a user doesn't want a leave back
+      if (date2_str_raw === '0001-01-01') {
+        var subj = `${subj_raw} ${date1_str}`;
         var swap2 = `${donor} ne souhaite aucun congé en échange.`
       } else {
         var donor_shift = obj.closest('div').querySelector('select').textContent.split(', ')[2].replaceAll('\n', '');
-        const options = {
-          weekday: 'long',
-          year: 'numeric',
-          month: 'numeric',
-          day: 'numeric',
-        };
-        date2 = new Date(date2);
-        var subj = `${subj_raw} ${date1} - ${date2.toLocaleDateString(undefined, options)}`;
-        var swap2 = `${date2.toLocaleDateString(undefined, options)} : ${asker} ${swap} ${donor_shift}.`
+        var subj = `${subj_raw} ${date1_str} - ${date2_str}`;
+        var swap2 = `${date2_str} : ${asker} ${swap} ${donor_shift}.`
       }
+      // Find smallest date
+      var compare_date = Math.min(date1.getTime(), date2.getTime());
       break;
     case 'shift':
+      var compare_date = date1.getTime();
       var subj_raw = gettext('Échange le tour du');
-      var subj = `${subj_raw} ${date1}`;
+      var subj = `${subj_raw} ${date1_str}`;
       var msg2 = gettext("tour comme suit :");
-      var swap1 = `${date1} : ${asker} ${swap} ${donor_shift}.`
-      var swap2 = `${date1} : ${donor} ${swap} ${asker_shift}.`
+      var swap1 = `${date1_str} : ${asker} ${swap} ${donor_shift}.`
+      var swap2 = `${date1_str} : ${donor} ${swap} ${asker_shift}.`
       break;
   }
 
+  const to = today.getTime() <= compare_date <= thirty_days.getTime() ? short_term_to : long_term_to;
   const end = gettext('Cordialement');
   var msg = `${msg1} ${msg2}%0D%0A%0D%0A${swap1}%0D%0A${swap2}%0D%0A%0D%0A${end}.`;
   send_mail(to, bcc, subj, msg, date1);

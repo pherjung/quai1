@@ -12,6 +12,7 @@ Generate passwords to get a working service and store them in separate files:
   * To send mail: `mail_password`.
 
 They should be saved on the same root as the docker-compose file.
+Save email addresses in the file /src/login/fixtures/mails.json.
 
 Start the project:
 ```

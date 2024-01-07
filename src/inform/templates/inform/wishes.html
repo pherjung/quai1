@@ -32,7 +32,7 @@
             {% csrf_token %}
             {{ leave_forms|get_item:leave.id }}
             {% if dates|get_item:leave.id %}
-              <input onclick="validate('{{ leave.giver_shift.owner.email }}', '{{ user_firstname|add:user_lastname}}', '{{ firstname|add:lastname }}', 'leave', '{{ leave.request.user_shift.shift_name }}', 'none', this)" value="{% translate 'Valider' %}" name="status" type="submit"></input>
+              <input onclick="validate('{{ request.user.depot.all.0.short_term_planning }}', '{{ request.user.depot.all.0.long_term_planning }}', '{{ leave.giver_shift.owner.email }}', '{{ user_firstname|add:user_lastname}}', '{{ firstname|add:lastname }}', 'leave', '{{ leave.request.user_shift.shift_name }}', 'none', this)" value="{% translate 'Valider' %}" name="status" type="submit"></input>
             {% endif %}
           </form>
         </div>
@@ -73,7 +73,7 @@
           {{ shift.giver_shift.end_hour|time:"H:i" }}
         </div>
         <div>
-          <form onclick="validate('{{ shift.giver_shift.owner.email }}', '{{ user_firstname|add:user_lastname}}', '{{ firstname|add:lastname }}', 'shift', '{{ shift.request.user_shift.shift_name }}', '{{ shift.giver_shift.shift_name }}', this)" action="confirm_shift/" method="post">
+          <form onclick="validate('{{ shift.request.user.depot.all.0.short_term_planning }}', '{{ shift.request.user.depot.all.0.long_term_planning }}', '{{ shift.giver_shift.owner.email }}', '{{ user_firstname|add:user_lastname}}', '{{ firstname|add:lastname }}', 'shift', '{{ shift.request.user_shift.shift_name }}', '{{ shift.giver_shift.shift_name }}', this)" action="confirm_shift/" method="post">
             {% csrf_token %}
             {{ shift_forms|get_item:shift.request.id }}
             <input value="{% translate 'Valider' %}" name="status" type="submit"></input>
