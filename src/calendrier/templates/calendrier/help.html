@@ -25,12 +25,22 @@
             <li>Mettre le congé en concours : Je veux travailler ce jour</li>
             <li>Modifier l'horaire : Je veux changer d'horaire de travail</li>
             <ol>
-                <li>Choisir les heures limites d'entrée en service et / ou fin de service (Plus c'est large, plus les chances augmentent)</li>
+                <li>Choisir les heures limites d'entrée en service et / ou fin de service. Plus c'est large, plus les chances augmentent.</li>
+                <li>Le système rajoute automatiquement 30 minutes à votre demande.</li>
+                <ol>
+                    <li>Par exemple, pour une entrée de service à 06h30 il cherchera tous les tours débutant à 06h00</li>
+                    <li>Pour une entrée de service entre 08h00 et 10h00, il cherchera les tours débutant entre 07h30 et 10h30</li>
+                    <li>Pour une fin de service à 16h30 il cherchera tous les tours terminant jusqu'à 17h:00</li>
+                </ol>
             </ol>
             <li>Basculer la tendance : Je veux changer ma série du soir contre une série du matin ou inversement (choisir le 1er jour de la série)</li>
             <ol>
                 <li>Sélectioner la date de fin de la tendance à modifier</li>
                 <li>Indiquer si l’on veut une tendance matin ou soir</li>
+                <ol>
+                    <li>Pour une tendance matin, le système cherchera tous les tours terrminant à 17h00</li>
+                    <li>Pour une tendance soir, le système cherchera tous les tours débutant à 09h00</li>
+                </ol>
             </ol>
         </ol>
         <li>Choisir si le souhait doit être rendu public ou non (si oui, il sera visible sur la page "Souhaits")</li>
