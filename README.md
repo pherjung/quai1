@@ -26,3 +26,7 @@ To connect to the `django` container and execute the shell, execute following co
 ```
 docker container exec -it django python manage.py shell
 ```
+
+## How-To access dev website from another machine
+If you need to test the website from on another machine, disable all stuff related to caddy in the docker-compose.yml file.
+Set the IP Adress to `ALLOWED_HOSTS` in the file `.env.dev` and in the `settings.py` file comment everything related to SSL and Cookies.
