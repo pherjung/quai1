@@ -487,7 +487,8 @@ function validate(short_term_to, long_term_to, bcc, asker, donor, subject, asker
         var subj = `${subj_raw} ${date1_str}`;
         var swap2 = `${donor} ne souhaite aucun congé en échange.`
       } else {
-        var donor_shift = obj.closest('div').querySelector('select').textContent.split(', ')[2].replaceAll('\n', '');
+        var donor_shift_idx = obj.closest('div').querySelector('select').selectedIndex;
+        var donor_shift = obj.closest('div').querySelector('select').options[donor_shift_idx].text.split(' ')[2];
         var subj = `${subj_raw} ${date1_str} - ${date2_str}`;
         var swap2 = `${date2_str} : ${asker} ${swap} ${donor_shift}.`
       }
