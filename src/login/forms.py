@@ -20,6 +20,7 @@ class CustomUserCreationForm(UserCreationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['username'].widget.attrs.update({'placeholder': _('username')})
+        self.fields['username'].help_text=_("150 caractères maximum et uniquement des lettres, nombres et les caractères « @ », « . », « + », « - » et « \_ »")
         self.fields['username'].validators=[ASCIIUsernameValidator()]
         self.fields['first_name'].required = True
         self.fields['last_name'].required = True
@@ -28,6 +29,7 @@ class CustomUserCreationForm(UserCreationForm):
     depot = forms.ModelMultipleChoiceField(
         queryset=Depot.objects.all(),
         widget=forms.CheckboxSelectMultiple,
+        label=_('Dépôt'),
     )
 
     class Meta:
