@@ -10,7 +10,7 @@ class PublicWishes(forms.Form):
     if 'login_depot' not in table_names:
         choices = [None, None]
     else:
-        choices = [*Depot.objects.all().values_list('id', 'name')]
+        choices = [*Depot.objects.all().exclude(name='Misc').values_list('id', 'name')]
 
     depot = forms.ChoiceField(
         label="Souhaits du dépôt",
