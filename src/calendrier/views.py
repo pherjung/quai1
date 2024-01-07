@@ -259,3 +259,4 @@ def values(request):
 @login_required
 def help(request):
     return render(request, 'calendrier/help.html')
+
