@@ -685,7 +685,7 @@ def to_accept_tendency(date, user):
         values_raw = list(query.values_list('date', 'owner__first_name', 'owner__last_name'))
         values = json.dumps(
             list(map(
-                lambda x: {'date': [x[0].strftime('%d.%m.%Y'), f'{x[1]} {x[2]}']},
+                lambda x: {'date': [x[0].strftime('%Y-%m-%d'), f'{x[1]} {x[2]}']},
                 values_raw)),
             default=str)
         users[switch.id] = values
