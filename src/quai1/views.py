@@ -23,9 +23,9 @@ def public_wishes(request):
             if depot != '6':
                 today = datetime.today()
                 shifts = Request_shift_log.objects.filter(
+                    (Q(user__depot=depot) & Q(user_shift__shift_name__in=RES)) | Q (user_shift__depot=depot),
                     date__gte=today,
                     public=True,
-                    user_shift__depot=depot,
                     active=True,
                 )
                 leaves = Request_leave_log.objects.filter(
