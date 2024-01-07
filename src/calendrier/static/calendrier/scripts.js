@@ -98,9 +98,10 @@ function one_month(month) {
 function changeMonth(obj) {
   var pos = obj.querySelector('#calendar_change_month');
   const span = obj.querySelector('.datepicker');
+  const lang = navigator.language.split('-')[0];
   flatpickr.l10ns.default.firstDayOfWeek = 1;
   span.flatpickr({
-    'locale': navigator.language,
+    'locale': lang,
     'disableMobile': "true",
     plugins: [
       new monthSelectPlugin({
@@ -209,12 +210,13 @@ function exchanges(date, url) {
       new_div.className = 'info';
       new_div.innerHTML = data;
       info.after(new_div);
+      const lang = navigator.language.split('-')[0];
       flatpickr.l10ns.default.firstDayOfWeek = 1;
       if (url === '/calendar/exchanges_leave') {
         const cal_forms = document.querySelectorAll('.form-control');
         for (let a = 0; a < cal_forms.length; a++) {
           cal_forms[a].flatpickr({
-            'locale': navigator.language,
+            'locale': lang,
             // minDate: "today",
             mode: "multiple",
             dateFormat: 'Y-m-d',
