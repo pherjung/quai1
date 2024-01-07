@@ -14,35 +14,35 @@
       {% if shift.end_hour1 or shift.end_hour2 %}
         <p>Fin souhaitée : {{shift.end_hour1 }} {{ shift.end_hour2 }}</p>
       {% endif %}
-      <hr>
+      <p>--</p>
     {% endfor %}
   {% endif %}
-
+  <hr>
   {% if gifts %}
     <h3>Congé mis en concours</h3>
     {% for gift in gifts %}
-      <p>Date donnée : {{ gift.shift__date }} | Actif : {{ gift.given|yesno:"Vrai,Faux" }}</p>
+      <p>Date donnée : {{ gift.shift__date }} | Actif : {{ gift.given|yesno:"Actif,Supprimé" }}</p>
       {% if gift.who__first_name %}
         <p>Bénéficiaire : {{ gift.who__first_name }} {{ gift.who__last_name }}</p>
       {% endif %}
     {% endfor %}
-    <hr>
+    <p>--</p>
   {% endif %}
-
+  <hr>
   {% if leaves|length %}
     <h3>Congés souhaités</h3>
     {% for leave in leaves %}
       <p>Date souhaitée : {{ leave.date }} | {{ leave.active|yesno:"Actif,Supprimé" }} </p>
-      <hr>
+      <p>--</p>
     {% endfor %}
   {% endif %}
-
+  <hr>
   {% if tendencies %}
     <h3>Tendances souhaités</h3>
     {% for tendency in tendencies %}
       <p>Date souhaitée : {{ tendency.start_date }} - {{ tendency.end_date }} | {{ tendency.active|yesno:"Actif,Supprimé" }}</p>
       <p>Tendance souhaitée : {{ tendency.tendency|yesno:"Soir,Matin" }}</p>
-      <hr>
+      <p>--</p>
     {% endfor %}
   {% endif %}
 {% endblock %}
