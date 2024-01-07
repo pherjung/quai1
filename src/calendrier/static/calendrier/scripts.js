@@ -97,9 +97,11 @@ function one_month(month) {
 
 function changeMonth(obj) {
   var pos = obj.querySelector('#calendar_change_month');
+  const span = obj.querySelector('.datepicker');
   flatpickr.l10ns.default.firstDayOfWeek = 1;
-  flatpickr(pos, {
+  span.flatpickr({
     'locale': navigator.language,
+    'disableMobile': "true",
     plugins: [
       new monthSelectPlugin({
         shorthand: true,
