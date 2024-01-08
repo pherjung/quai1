@@ -18,9 +18,6 @@
                 <p>
                     {{ shift.date }} : Tour {{ shift.user_shift.shift_name }}, {{ shift.user_shift.start_hour|date:'H:m' }} - {{ shift.user_shift.end_hour|date:'H:m' }}</br>
                     {{ shift.user.first_name }} {{ shift.user.last_name }}</br>
-                    {% if shift.note %}
-                        {{ shift.note }}</br>
-                    {% endif %}
                     Souhait:
                     <ul>
                     {% if shift.start_hour1 or shift.start_hour2 %}
@@ -40,6 +37,7 @@
                         {{ shift.end_hour2|default_if_none:'' }}</li>
                     {% endif %}
                     </ul>
+                    {{ shift.note }}
                 </p>
                 <p>--</p>
             {% endfor %}
@@ -52,7 +50,7 @@
             {% for leave in leaves %}
                 <p>
                     {{ leave.date }}, tour {{ leave.user_shift.shift_name }} : {{ leave.user_shift.start_hour|date:'H:m' }} - {{ leave.user_shift.end_hour|date:'H:m' }}</br>
-                    {{ leave.user.first_name }} {{ leave.user.last_name }}
+                    {{ leave.user.first_name }} {{ leave.user.last_name }}<br>
                     {{ leave.note }}</br>
                 </p>
                 <p>--</p>
@@ -75,12 +73,15 @@
         <details>
             <summary>Souhaite échange de tendance</summary>
             {% for tendency in tendencies %}
-                <p>du {{ tendency.start_date }} au {{ tendency.end_date }}</p>
-                <p>{{ tendency.user.first_name }} {{tendency.user.last_name }}</p>
-                {{ tendency.note }}</br>
+                <p>du {{ tendency.start_date }} au {{ tendency.end_date }}</br>
+                {{ tendency.user.first_name }} {{tendency.user.last_name }}<br>
+                <ul>
                 {% for shift_td in tendency.user_shifts.all %}
-                    <p> {{ shift_td.date }} Tour {{ shift_td.shift_name }} de {{ shift_td.start_hour|date:'H:m' }} - {{ shift_td.end_hour|date:'H:m' }}</p>
+                    <li>{{ shift_td.date }} Tour {{ shift_td.shift_name }} de {{ shift_td.start_hour|date:'H:m' }} - {{ shift_td.end_hour|date:'H:m' }}</li>
                 {% endfor %}
+                </ul>
+                {{ tendency.note }}</br>
+                </p>
                 <p>--</p>
             {% endfor %}
         </details>

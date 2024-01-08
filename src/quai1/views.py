@@ -22,7 +22,7 @@ def public_wishes(request):
             depot = request.GET['depot']
             today = datetime.today()
             shifts = Request_shift_log.objects.filter(
-                (Q(user__depot=depot) & Q(user_shift__shift_name__in=RES)) |
+                (Q(user__depot__in=(depot)) & Q(user_shift__shift_name__in=RES)) |
                 Q(user_shift__depot=depot),
                 date__gte=today,
                 public=True,
