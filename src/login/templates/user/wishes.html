@@ -35,7 +35,7 @@
   {% if gifts %}
     <h3>Congé mis en concours</h3>
     {% for gift in gifts %}
-      <p>Date donnée : {{ gift.shift__date }} | Actif : {{ gift.given|yesno:"Actif,Supprimé" }}</p>
+      <p>Date donnée : {{ gift.shift__date }} | Donné : {{ gift.given|yesno:"Oui,Non" }}</p>
       {% if gift.who__first_name %}
         <p>Bénéficiaire : {{ gift.who__first_name }} {{ gift.who__last_name }}</p>
       {% endif %}
