@@ -448,15 +448,17 @@ function validate_tendency(short_term_to, long_term_to, data, mails, obj) {
   const to = today.getTime() <= compare_date <= thirty_days.getTime() ? short_term_to : long_term_to;
   var msg = gettext("Bonjour,%0D%0A%0D%0Aj'échange les dates suivantes :%0D%0A%0D%0A");
   for (let i = 0; i < users.length; i++) {
-    var date_user = string_to_date(users[i]['date'][0]);
+    var values = users[i]['date'];
+    var date_user = string_to_date(values[0]);
     var date_user_str = date_user.toLocaleDateString(undefined, options);
-    msg = msg.concat(`${date_user_str} : ${users[i]['date'][1]}%0D%0A`);
+    msg = msg.concat(`${date_user_str} : ${values[1]} assure le tour ${values[3]}%0D%0A`);
+    msg = msg.concat(`J'assure le tour ${values[2]}%0D%0A%0D%0A`);
   }
 
   var subj_txt = gettext('Échange ma tendance du');
   var subj = `${subj_txt} ${date1.toLocaleDateString(undefined, options)} au ${date2.toLocaleDateString(undefined, options)}`;
   const end = gettext('Cordialement');
-  msg = `${msg}%0D%0A${end}`
+  msg = `${msg}${end}`
   send_mail(to, mails, subj, msg, date1);
 
 }

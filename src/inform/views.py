@@ -661,7 +661,9 @@ def to_accept_tendency(date, user):
     # Show legal possibilities
     possibilities = Request_tendency_possibility.objects.filter(
         request__user=user,
-        request__start_date=date)
+        request__start_date=date
+    )
+    user_shifts = possibilities.first().request.user_shifts.values_list('shift_name', flat=True)
     # Show accepted tendencies
     accepted_tendencies = Request_tendency.objects.filter(
         request__user=user,
@@ -682,11 +684,19 @@ def to_accept_tendency(date, user):
         }
         tendency_forms[switch.id] = ValidateForm(initial=data)
         query = switch.given_shifts.order_by()
-        values_raw = list(query.values_list('date', 'owner__first_name', 'owner__last_name'))
+        values_raw = list(
+            query.values_list('date', 'owner__first_name', 'owner__last_name', 'shift_name')
+        )
         values = json.dumps(
             list(map(
-                lambda x: {'date': [x[0].strftime('%Y-%m-%d'), f'{x[1]} {x[2]}']},
-                values_raw)),
+                # date, donor's first and last name, donor's shift_name, asker's shift_name
+                lambda x, y: {'date': [
+                    x[0].strftime('%Y-%m-%d'),
+                    f'{x[1]} {x[2]}',
+                    f'{x[3]}',
+                    f'{y}'
+                ]},
+                values_raw, user_shifts)),
             default=str)
         users[switch.id] = values
         address = str()
