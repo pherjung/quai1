@@ -8,7 +8,7 @@
 <div class="month" id="{{ next_month.0 }}-{{ next_month.1 }}">
   {% for week in events %}
   <div class="week">
-    {% for shifts, accepted, validated, swaped, gifted, top_div, bottom_div in week %}
+    {% for shifts, accepted, validated, swaped, gifted, top_div, top_div_bottom, bottom_div in week %}
       <div id="{{ shifts.date|date:"Y-m-d" }}" class="day {{ shifts.date|date:"l_d_F_Y" }}" onclick="displayBlock(this, 'calendar')">
         <div class="container {{ shifts|yesno:'date,None' }}">
           <div>{{ shifts.date|date:"j" }}</div>
@@ -28,7 +28,7 @@
             </div>
           {% endif %}
         </div>
-        <div id="main" class="{{ top_div }}">
+        <div class="middle {{ top_div }}">
           <strong>
             <span id='shift' class="{{ shifts.shift_name }}">{{ shifts.shift_name|truncatechars:5 }}</span>
           </strong>
@@ -36,6 +36,7 @@
             {{ shifts.start_hour.time|default_if_none:"" }}</br>
             {{ shifts.end_hour.time|default_if_none:"" }}
           </p>
+          <div class="{{ top_div_bottom }}"></div>
         </div>
         <div id="exchange" class="{{ bottom_div }}"></div>
       </div>

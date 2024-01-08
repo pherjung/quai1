@@ -139,16 +139,30 @@ body {
 #red {background-color: red}
 #green {background-color: green}
 
+.middle {
+  display: grid;
+  grid-template-rows: repeat(1, auto);
+}
+
+.middle > p {
+  margin: 0%;
+  height: 50px;
+}
+
 .default, .holiday, .wish, .received, .give, .helping, .gift {
-  grid-row: 2;
   height: 90px;
-  align-self: center;
   text-align: center;
   border-left: 0.1px solid grey;
   border-right: 0.1px solid grey;
 }
 .helping, .wish, .gift {background-color: #FFFF58;}
 .give, .received {background-color: lightgreen;}
+
+.wish-bottom, .helping-bottom {
+  height: 100%;
+  background-color: #FFFF58;
+}
+.wish-bottom-confirmed, .helping-bottom-confirmed {background-color: lightgreen;}
 
 .default-swap, .shift, .leave, .tendency {
   grid-row: 3;

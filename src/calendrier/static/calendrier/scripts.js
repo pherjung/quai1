@@ -135,7 +135,7 @@ function printForms(obj) {
   info.append(xmark);
   const row_forms = document.createElement('div');
   // Hide forms if necessary
-  if (['give', 'received', 'wish', 'gift'].includes(class_div)) {
+  if (['middle give', 'middle received', 'middle wish', 'middle gift'].includes(class_div)) {
     row_forms.className = "info hidden";
   } else {
     row_forms.className = 'info';
@@ -263,13 +263,13 @@ function displayBlock(obj, id) {
   if (['F', 'K', ''].includes(shift_name)) return;
   var connect = switchDisplay(obj);
   if (connect) {
-    if (class_div === 'wish') {
+    if (class_div === 'middle wish') {
       exchanges(full_date, '/calendar/wishes/');
     }
-    if (class_div === 'give' || class_div === 'helping') {
+    if (class_div === 'middle give' || class_div === 'middle helping') {
       exchanges(full_date, '/calendar/helping/');
     }
-    if (class_div === 'received') {
+    if (class_div === 'middle received') {
       exchanges(full_date, '/calendar/summary_received/');
     }
     gifted = shift.closest('.day').querySelector('i');

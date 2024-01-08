@@ -62,7 +62,7 @@ def monthly_calendar(request):
     for week in month_days:
         week_events = []
         for day in week:
-            validated = gifted = swaped = top_div = bottom = None
+            validated = gifted = swaped = top_div = top_div_bottom = bottom = None
             accepted = swaped_leave = swaped_shift = swaped_tendency = validated_tendency = validated_gift = validated_shift = validated_leave = False
             try:
                 shift = shifts.get(date=day)
@@ -172,22 +172,16 @@ def monthly_calendar(request):
 
                     # Accepted swap offer - tendency
                     ok_tendency_asker = tendencies.filter(
-                        request__start_date=day,
+                        #request__start_date=day,
+                        user_shifts__date=day,
                         request__user=request.user,
                         accepted=True
-                    ).distinct()
+                    ).order_by().distinct()
                     ok_tendency_giver = tendencies.filter(
-                        start_date=day,
+                        giver_shifts__date=day,
                         donor=request.user,
-                        accepted=True).distinct().values_list('confirmed')
-                    ok_tendency_giver_choosen = False
-                    if ok_tendency_giver:
-                        requests = ok_tendency_giver.values('request')
-                        poss = wish.Request_tendency_possibility.objects.filter(choosen=True, request__in=requests).distinct()
-                        if poss.filter(given_shifts__owner=request.user, given_shifts__date=day):
-                            ok_tendency_giver_choosen = True
-
-                    if ok_tendency_asker or ok_tendency_giver_choosen:
+                        accepted=True).order_by().distinct()
+                    if ok_tendency_asker.filter(start_date=day) or ok_tendency_giver.filter(confirmed=True, start_date=day):
                         accepted = 'fa-envelope'
                         validated_tendency = tendencies.filter(
                             start_date=day,
@@ -205,6 +199,12 @@ def monthly_calendar(request):
 
                             swaped_tendency = shift['start_hour'] == swap1
 
+                    if ok_tendency_asker.filter(user_shifts__date=day).exclude(start_date=day):
+                        if ok_tendency_asker.filter(confirmed=True):
+                            top_div_bottom = 'wish-bottom-confirmed'
+                        else:
+                            top_div_bottom = 'wish-bottom'
+
                     validated = validated_shift or validated_leave or validated_tendency or validated_gift
                     swaped = 'green' if swaped_shift or swaped_leave or swaped_tendency else 'red'
                     if len(ok_shift_giver) > 0:
@@ -217,16 +217,26 @@ def monthly_calendar(request):
                             top_div = 'helping'
                             accepted = 'fa-clock'
 
-                    if len(ok_tendency_giver) > 0:
-                        if not ok_tendency_giver.first()[0]:
+                    if len(ok_tendency_giver.filter(start_date=day)) > 0:
+                        if not ok_tendency_giver.values_list('confirmed', flat=True).first():
                             top_div = 'helping'
                             accepted = 'fa-clock'
+
+                    if ok_tendency_giver.filter(confirmed=None, giver_shifts__date=day).exclude(start_date=day):
+                        top_div_bottom = 'helping-bottom'
+
+                    if ok_tendency_giver.filter(confirmed=True, giver_shifts__date=day).exclude(start_date=day):
+                        req = ok_tendency_giver.values('request')
+                        poss = wish.Request_tendency_possibility.objects.filter(choosen=True, request__in=req).distinct()
+                        if poss.filter(given_shifts__owner=request.user, given_shifts__date=day):
+                            top_div_bottom = 'helping-bottom-confirmed'
+
                 else:
                     shift = None
             except Shift.DoesNotExist:
                 shift = None
             week_events += [[shift, accepted, validated, swaped,
-                             gifted, top_div, bottom]]
+                             gifted, top_div, top_div_bottom, bottom]]
 
         events.append(week_events)
     context = {'events': events,
