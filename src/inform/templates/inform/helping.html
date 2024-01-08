@@ -127,53 +127,48 @@
 {% endif %}
 
 {% if accepted_tendencies %}
-  {% for shifts in accepted_tendencies %}
-    <div id="info" class="info accepted-tendency-parent">
-      <div id="info" class="info accepted-tendency">
+  <div id="info" class="info accepted-tendency-parent">
+    <div id="info" class="info accepted-tendency">
+      <div>
+        <strong>{% translate 'Tour' %}</strong><br>
+        {{ accepted_tendencies.0.shift_name }}</br>
+        {{ accepted_tendencies.0.depot|default_if_none:'' }}
+      </div>
+      <div>
+        <strong>{% translate 'Date' %}</strong><br>
+        {{ accepted_tendencies.0.date|date:"d.m.Y" }}
+      </div>
+      <div>
+        <strong>{% translate 'Horaire' %}</strong><br>
+        {{ accepted_tendencies.0.start_hour|time:"H:i" }}<br>
+        {{ accepted_tendencies.0.end_hour|time:"H:i" }}
+      </div>
+      <div>
+        <strong>
+          {% translate 'Collègue' %}
+        </strong><br>
+        {{ accepted_tendencies.all.0.owner.first_name }}<br>
+        {{ accepted_tendencies.all.0.owner.last_name }}<br>
+        <span>{{ accepted_tendencies.all.0.owner.phone_nb }}</span>
+        <a href="tel:{{ accepted_tendencies.user_shifts.all.0.owner.phone_nb }}">
+          <i class="fa-solid fa-square-phone"></i>
+        </a>
+      </div>
+    </div>
+    {% for shift in accepted_tendencies.all|slice:"1:" %}
+      <div id="info" class="info accepted-tendency-shifts">
         <div>
-          <strong>{% translate 'Tour' %}</strong><br>
-          {{ shifts.user_shifts.all.0.shift_name }}</br>
-          {{ shifts.user_shifts.all.0.depot|default_if_none:'' }}
+          {{ shift.shift_name }}<br>
+          {{ shift.depot|default_if_none:'' }}
         </div>
         <div>
-          <strong>{% translate 'Date' %}</strong><br>
-          {{ shifts.user_shifts.all.0.date|date:"d.m.Y" }}
+          {{ shift.date|date:"d.m.Y" }}
         </div>
         <div>
-          <strong>{% translate 'Horaire' %}</strong><br>
-          {{ shifts.user_shifts.all.0.start_hour|time:"H:i" }}<br>
-          {{ shifts.user_shifts.all.0.end_hour|time:"H:i" }}
-        </div>
-        <div>
-          <strong>
-            {% translate 'Collègue' %}
-          </strong><br>
-          {{ shifts.user_shifts.all.0.owner.first_name }}<br>
-          {{ shifts.user_shifts.all.0.owner.last_name }}<br>
-          <span>{{ shifts.user_shifts.all.0.owner.phone_nb }}</span>
-          <a href="tel:{{ shifts.user_shifts.all.0.owner.phone_nb }}">
-            <i class="fa-solid fa-square-phone"></i>
-          </a>
-        </div>
-        <div>
-          <strong>{% translate 'Notes' %}</strong><br>
-          {{ shifts.request.note|default_if_none:'-' }}
+          {{ shift.start_hour|time:"H:i" }}<br>
+          {{ shift.end_hour|time:"H:i" }}
         </div>
       </div>
-      {% for shift in shifts.user_shifts.all|slice:"1:" %}
-        <div id="info" class="info accepted-tendency-shifts">
-          <div>
-            {{ shift.shift_name }} {{ shift.depot|default_if_none:'' }}
-          </div>
-          <div>
-            {{ shift.date|date:"d.m.Y" }}
-          </div>
-          <div>
-            {{ shift.start_hour|time:"H:i" }}<br>
-            {{ shift.end_hour|time:"H:i" }}
-          </div>
-        </div>
-      {% endfor %}
-    </div>
-  {% endfor %}
+    {% endfor %}
+  </div>
 {% endif %}

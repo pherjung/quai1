@@ -180,7 +180,14 @@ def monthly_calendar(request):
                         start_date=day,
                         donor=request.user,
                         accepted=True).distinct().values_list('confirmed')
-                    if ok_tendency_asker.exists() or ok_tendency_giver.exists():
+                    ok_tendency_giver_choosen = False
+                    if ok_tendency_giver.exists():
+                        requests = ok_tendency_giver.values('request')
+                        poss = wish.Request_tendency_possibility.objects.filter(choosen=True, request__in=requests).distinct()
+                        if poss.filter(given_shifts__owner=request.user):
+                            ok_tendency_giver_choosen = True
+
+                    if ok_tendency_asker.exists() or ok_tendency_giver_choosen:
                         accepted = 'fa-envelope'
                         validated_tendency = tendencies.filter(
                             start_date=day,

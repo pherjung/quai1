@@ -377,7 +377,7 @@ def accept(request):
                     logger.info("%s agrees to swap his tendency from %s to %s", request.user,
                                                                                 log.start_date,
                                                                                 log.end_date)
-                    req = Request_tendency.objects.filter(request=request_id)
+                    req = Request_tendency.objects.filter(request=request_id.id)
                     if date == log.end_date:
                         value = _("le %(day1)s") % {"day1": date.strftime('%d.%m.%Y')}
                     else:
@@ -663,48 +663,49 @@ def to_accept_tendency(date, user):
         request__user=user,
         request__start_date=date
     )
-    user_shifts = possibilities.first().request.user_shifts.values_list('shift_name', flat=True)
-    # Show accepted tendencies
+    tendency_forms = {}
+    users = {}
+    mails = {}
+    if possibilities.exists():
+        user_shifts = possibilities.first().request.user_shifts.values_list('shift_name', flat=True)
+        # Show accepted tendencies
+        for switch in possibilities.filter(legal=True):
+            date_range = f'{switch.request.start_date} - {switch.request.end_date}'
+            data = {
+                'form_id': switch.request.id,
+                'date': switch.request.start_date,
+                'request_leave': date_range,
+                'exchange': switch.id,
+            }
+            tendency_forms[switch.id] = ValidateForm(initial=data)
+            query = switch.given_shifts.order_by()
+            values_raw = list(
+                query.values_list('date', 'owner__first_name', 'owner__last_name', 'shift_name')
+            )
+            values = json.dumps(
+                list(map(
+                    # date, donor's first and last name, donor's shift_name, asker's shift_name
+                    lambda x, y: {'date': [
+                        x[0].strftime('%Y-%m-%d'),
+                        f'{x[1]} {x[2]}',
+                        f'{x[3]}',
+                        f'{y}'
+                    ]},
+                    values_raw, user_shifts)),
+                default=str)
+            users[switch.id] = values
+            address = str()
+            for mail in query.distinct('owner').values_list('owner__email', flat=True):
+                address += f'{mail};'
+
+            mails[switch.id] = address[:-1]
+
     accepted_tendencies = Request_tendency.objects.filter(
         request__user=user,
         request__start_date=date,
         accepted=True,
         confirmed__isnull=True,
     ).distinct()
-    tendency_forms = {}
-    users = {}
-    mails = {}
-    for switch in possibilities.filter(legal=True):
-        date_range = f'{switch.request.start_date} - {switch.request.end_date}'
-        data = {
-            'form_id': switch.request.id,
-            'date': switch.request.start_date,
-            'request_leave': date_range,
-            'exchange': switch.id,
-        }
-        tendency_forms[switch.id] = ValidateForm(initial=data)
-        query = switch.given_shifts.order_by()
-        values_raw = list(
-            query.values_list('date', 'owner__first_name', 'owner__last_name', 'shift_name')
-        )
-        values = json.dumps(
-            list(map(
-                # date, donor's first and last name, donor's shift_name, asker's shift_name
-                lambda x, y: {'date': [
-                    x[0].strftime('%Y-%m-%d'),
-                    f'{x[1]} {x[2]}',
-                    f'{x[3]}',
-                    f'{y}'
-                ]},
-                values_raw, user_shifts)),
-            default=str)
-        users[switch.id] = values
-        address = str()
-        for mail in query.distinct('owner').values_list('owner__email', flat=True):
-            address += f'{mail};'
-
-        mails[switch.id] = address[:-1]
-
     context = {'possibilities': possibilities.filter(legal=True),
                'illegal_possibilities': possibilities.filter(legal=False),
                'accepted_tendencies': accepted_tendencies,
@@ -777,12 +778,21 @@ def helping(request):
         giver_shifts__owner=request.user,
         start_date=date,
         accepted=True
+    )
+    final = Request_tendency_possibility.objects.filter(
+        request__in=accepted_tendencies.order_by('request').distinct().values('request'),
+        choosen=True,
     ).distinct()
+    if final.exists():
+        my_shifts = final.first().given_shifts.filter(owner=request.user).values('date')
+        swaped_days = final.first().request.user_shifts.filter(date__in=my_shifts)
+    else:
+        swaped_days = accepted_tendencies.first().user_shifts.all()
 
     context = {'accepted_leaves': accepted_leaves.filter(giver_shift__date=date),
                'return_leave': return_leave,
                'accepted_shifts': accepted_shifts,
-               'accepted_tendencies': accepted_tendencies}
+               'accepted_tendencies': swaped_days}
     return render(request, 'inform/helping.html', context)
 
 
@@ -833,17 +843,10 @@ def summary_received(request):
         request__start_date=date,
         choosen=True
     )
-    # Given tendencies
-    accepted_tendencies = Request_tendency.objects.filter(
-        request__user=request.user,
-        request__start_date=date,
-        accepted=True
-    ).distinct()
 
     context = {'accepted_leaves': accepted_leaves.filter(giver_shift__date=date),
                'return_leave': return_leave,
                'return_shift': return_shift.first(),
                'accepted_shifts': accepted_shifts,
-               'possibility': possibility.first(),
-               'accepted_tendencies': accepted_tendencies}
+               'possibility': possibility.first()}
     return render(request, 'inform/summary.html', context)
