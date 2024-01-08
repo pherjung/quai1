@@ -125,6 +125,7 @@ def monthly_calendar(request):
                     if swap_tendency.exists():
                         bottom_div.append('tendency')
 
+                    # Set default class if there are now swap
                     if not any([swap_shift.exists(), swap_leave.exists(), swap_tendency.exists()]):
                         bottom_div = ['default-swap']
 
