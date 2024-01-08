@@ -75,27 +75,27 @@ def monthly_calendar(request):
                     given_gift = gifted_leaves.filter(shift__owner=request.user,
                                                       shift__date=day,
                                                       given=True)
-                    if gifted.exists():
+                    if gifted:
                         top_div = 'gift'
                         gifted = 'fa-gift'
 
                     # User can get a leave
                     holiday = gifted_work.filter(request__shift__date=day)
-                    if holiday.exists():
+                    if holiday:
                         gifted = 'fa-umbrella-beach'
 
                     # User receive a gifted leave
                     return_leave = gifted_leaves.filter(who=request.user,
                                                         shift__date=day,
                                                         given=True)
-                    if given_gift.exists() or return_leave.exists():
+                    if given_gift or return_leave:
                         accepted = 'fa-arrow-right-arrow-left'
 
-                    if given_gift.exists():
+                    if given_gift:
                         top_div = 'received'
                         validated_gift = True
 
-                    if return_leave.exists():
+                    if return_leave:
                         top_div = 'give'
                         validated_gift = True
 
@@ -103,7 +103,7 @@ def monthly_calendar(request):
                     div_leave = asked_leaves.filter(date=day)
                     div_shift = asked_shifts.filter(date=day)
                     div_tendency = asked_tendencies.filter(start_date=day)
-                    if div_leave.exists() or div_shift.exists() or div_tendency.exists():
+                    if div_leave or div_shift or div_tendency:
                         top_div = 'wish'
                     # User can help
                     swap_shift = work.filter(request__date=day,
@@ -116,17 +116,17 @@ def monthly_calendar(request):
                                                       giver_shifts__owner=request.user,
                                                       accepted=None).distinct()
                     bottom_div = []
-                    if swap_shift.exists():
+                    if swap_shift:
                         bottom_div.append('shift')
 
-                    if swap_leave.exists():
+                    if swap_leave:
                         bottom_div.append('leave')
 
-                    if swap_tendency.exists():
+                    if swap_tendency:
                         bottom_div.append('tendency')
 
                     # Set default class if there are now swap
-                    if not any([swap_shift.exists(), swap_leave.exists(), swap_tendency.exists()]):
+                    if not any([swap_shift, swap_leave, swap_tendency]):
                         bottom_div = ['default-swap']
 
                     bottom = ' '.join(bottom_div)
@@ -138,17 +138,17 @@ def monthly_calendar(request):
                                                  giver_shift__owner=request.user,
                                                  accepted=True).values_list('confirmed')
                     # Mandatory because filter is used instead of get
-                    if ok_shift_asker.exists() or ok_shift_giver.exists():
+                    if ok_shift_asker or ok_shift_giver:
                         accepted = 'fa-envelope'
                         validated_shift = work.filter(request__date=day,
                                                       confirmed=True)
                         # Check if swap is applied
-                        if validated_shift.exists():
+                        if validated_shift:
                             top_div = 'give' if ok_shift_giver else 'received'
                             accepted = 'fa-arrow-right-arrow-left'
                             hours = work.filter(request__date=day,
                                                 confirmed=True)
-                            if hours.exists():
+                            if hours:
                                 # Set a boolean value if hour are the same
                                 swaped_shift = hours.first()[2:4] == hours.first()[4:]
 
@@ -160,12 +160,12 @@ def monthly_calendar(request):
                                                    giver_shift__owner=request.user,
                                                    accepted=True)
                     # Mandatory because filter is used instead of get
-                    if ok_leave_asker.exists() or ok_leave_giver.exists():
+                    if ok_leave_asker or ok_leave_giver:
                         accepted = 'fa-envelope'
                         validated_leave = leaves.filter(request__date=day,
                                                         validated=True)
                         # Check if swap is applied
-                        if validated_leave.exists():
+                        if validated_leave:
                             accepted = 'fa-arrow-right-arrow-left'
                             swaped_leave = validated_leave.first()[1] in LEAVES
                             top_div = 'give' if ok_leave_giver else 'received'
@@ -181,13 +181,13 @@ def monthly_calendar(request):
                         donor=request.user,
                         accepted=True).distinct().values_list('confirmed')
                     ok_tendency_giver_choosen = False
-                    if ok_tendency_giver.exists():
+                    if ok_tendency_giver:
                         requests = ok_tendency_giver.values('request')
                         poss = wish.Request_tendency_possibility.objects.filter(choosen=True, request__in=requests).distinct()
                         if poss.filter(given_shifts__owner=request.user, given_shifts__date=day):
                             ok_tendency_giver_choosen = True
 
-                    if ok_tendency_asker.exists() or ok_tendency_giver_choosen:
+                    if ok_tendency_asker or ok_tendency_giver_choosen:
                         accepted = 'fa-envelope'
                         validated_tendency = tendencies.filter(
                             start_date=day,
