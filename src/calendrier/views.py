@@ -184,7 +184,7 @@ def monthly_calendar(request):
                     if ok_tendency_giver.exists():
                         requests = ok_tendency_giver.values('request')
                         poss = wish.Request_tendency_possibility.objects.filter(choosen=True, request__in=requests).distinct()
-                        if poss.filter(given_shifts__owner=request.user):
+                        if poss.filter(given_shifts__owner=request.user, given_shifts__date=day):
                             ok_tendency_giver_choosen = True
 
                     if ok_tendency_asker.exists() or ok_tendency_giver_choosen:
