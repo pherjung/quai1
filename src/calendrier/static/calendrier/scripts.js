@@ -438,6 +438,11 @@ function validate_tendency(short_term_to, long_term_to, data, mails, obj) {
   var users = JSON.parse(data);
   const date1 = string_to_date(users[0]['date'][0]);
   const date2 = string_to_date(users[users.length-1]['date'][0]);
+  const options_subj = {
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  };
   const options = {
     weekday: 'long',
     year: 'numeric',
@@ -456,7 +461,7 @@ function validate_tendency(short_term_to, long_term_to, data, mails, obj) {
   }
 
   var subj_txt = gettext('Échange ma tendance du');
-  var subj = `${subj_txt} ${date1.toLocaleDateString(undefined, options)} au ${date2.toLocaleDateString(undefined, options)}`;
+  var subj = `${subj_txt} ${date1.toLocaleDateString(undefined, options_subj)} au ${date2.toLocaleDateString(undefined, options_subj)}`;
   const end = gettext('Cordialement');
   msg = `${msg}${end}`
   send_mail(to, mails, subj, msg, date1);
@@ -467,12 +472,18 @@ function validate(short_term_to, long_term_to, bcc, asker, donor, subject, asker
   const today = new Date();
   const thirty_days  = new Date(today.getTime() + 30 * 86400000);
   const date1 = string_to_date(obj.closest('form').querySelector('#id_date').value);
+  const options_subj = {
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  };
   const options = {
     weekday: 'long',
     year: 'numeric',
     month: 'numeric',
     day: 'numeric',
   };
+  const date1_subj_str = date1.toLocaleDateString(undefined, options_subj);
   const date1_str = date1.toLocaleDateString(undefined, options);
   var msg1 = gettext("Bonjour,%0D%0AAprès concertation nous échangeons nos");
   const swap = gettext("assure le tour")
@@ -481,17 +492,18 @@ function validate(short_term_to, long_term_to, bcc, asker, donor, subject, asker
       var subj_raw = gettext('Échange congé');
       const date2_str_raw = obj.closest('div').querySelector('select').value;
       const date2 = string_to_date(obj.closest('div').querySelector('select').value);
+      const date2_subj_str = date2.toLocaleDateString(undefined, options_subj);
       const date2_str = date2.toLocaleDateString(undefined, options)
       var msg2 = gettext("congés comme suit :");
       var swap1 = `${date1_str} : ${donor} ${swap} ${asker_shift}.`
       // Hacky way to define that a user doesn't want a leave back
       if (date2_str_raw === '0001-01-01') {
-        var subj = `${subj_raw} ${date1_str}`;
+        var subj = `${subj_raw} ${date1_subj_str}`;
         var swap2 = `${donor} ne souhaite aucun congé en échange.`
       } else {
         var donor_shift_idx = obj.closest('div').querySelector('select').selectedIndex;
         var donor_shift = obj.closest('div').querySelector('select').options[donor_shift_idx].text.split(' ')[2];
-        var subj = `${subj_raw} ${date1_str} - ${date2_str}`;
+        var subj = `${subj_raw} ${date1_subj_str} - ${date2_subj_str}`;
         var swap2 = `${date2_str} : ${asker} ${swap} ${donor_shift}.`
       }
       // Find smallest date
@@ -500,7 +512,7 @@ function validate(short_term_to, long_term_to, bcc, asker, donor, subject, asker
     case 'shift':
       var compare_date = date1.getTime();
       var subj_raw = gettext('Échange le tour du');
-      var subj = `${subj_raw} ${date1_str}`;
+      var subj = `${subj_raw} ${date1_subj_str}`;
       var msg2 = gettext("tour comme suit :");
       var swap1 = `${date1_str} : ${asker} ${swap} ${donor_shift}.`
       var swap2 = `${date1_str} : ${donor} ${swap} ${asker_shift}.`
