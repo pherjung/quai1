@@ -783,11 +783,13 @@ def helping(request):
         request__in=accepted_tendencies.order_by('request').distinct().values('request'),
         choosen=True,
     ).distinct()
-    if final.exists():
-        my_shifts = final.first().given_shifts.filter(owner=request.user).values('date')
-        swaped_days = final.first().request.user_shifts.filter(date__in=my_shifts)
-    else:
-        swaped_days = accepted_tendencies.first().user_shifts.all()
+    swaped_days = None
+    if accepted_tendencies:
+        if final.exists():
+            my_shifts = final.first().given_shifts.filter(owner=request.user).values('date')
+            swaped_days = final.first().request.user_shifts.filter(date__in=my_shifts)
+        else:
+            swaped_days = accepted_tendencies.first().user_shifts.all()
 
     context = {'accepted_leaves': accepted_leaves.filter(giver_shift__date=date),
                'return_leave': return_leave,

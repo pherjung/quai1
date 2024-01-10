@@ -25,7 +25,6 @@
           <form id="tendency" action="exchanges/accept/" method="post">
             {% csrf_token %}
             {{ request_tendencies_forms|get_item:shifts.id }}
-            <input value="{{ shifts.id }}" name="id" type="hidden">
             <button value="Accept" name="status" type="submit">{% translate 'Accepter' %}</button>
             <button value="Decline" name="status" type="submit">{% translate 'Décliner' %}</button>
           </form>
