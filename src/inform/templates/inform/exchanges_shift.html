@@ -1,6 +1,7 @@
 {%load i18n %}
 
 {% if request_shifts %}
+  <h3>{% translate "Propositions d'échange" %}</h3>
   {% for shift in request_shifts %}
     <div id="info" class="info helping-schedule">
       <div>
