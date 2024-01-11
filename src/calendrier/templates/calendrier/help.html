@@ -9,6 +9,8 @@
     <ul class="picture_explanation">
         <li><img src={% static 'calendrier/help/wish.png' %} alt="fond jaune" width="5%">J'ai fait un souhait, il est en attente</li>
         <li><img src={% static 'calendrier/help/confirmed.png' %} alt="fond vert" width="5%">Un souhait est réalisé, Sopre n'est pas encore adapté</li>
+        <li><img src={% static 'calendrier/help/tendency_wish.png' %} alt="fond vert" width="5%">Une demande d'échange de tendance à été faite</li>
+        <li><img src={% static 'calendrier/help/tendency_confirmed.png' %} alt="fond vert" width="5%">Un échange de tendance à été fait</li>
         <li><img src={% static 'calendrier/help/gifted.png' %} alt="paquet cadeau" width="5%">J'ai mis mon congé au concours</li>
         <li><img src={% static 'calendrier/help/take_leave.png' %} alt="palmier" width="5%">Un congé est disponible, je dois faire une demande de congé pour pouvoir en profiter</li>
         <li><img src={% static 'calendrier/help/wait.png' %} alt="horloge" width="5%">J'ai répondu à un souhait, une confirmation d'échange est en attente</li>
@@ -27,20 +29,20 @@
             <ol>
                 <li>Choisir les heures limites d'entrée en service et / ou fin de service. Plus c'est large, plus les chances augmentent.</li>
                 <li>Le système rajoute automatiquement 30 minutes à votre demande.</li>
-                <ol>
-                    <li>Par exemple, pour une entrée de service à 06h30 il cherchera tous les tours débutant à 06h00</li>
+                <ul>
+                    <li>Par exemple, pour une entrée de service à 06h30 il cherchera tous les tours débutant dès 06h00</li>
                     <li>Pour une entrée de service entre 08h00 et 10h00, il cherchera les tours débutant entre 07h30 et 10h30</li>
-                    <li>Pour une fin de service à 16h30 il cherchera tous les tours terminant jusqu'à 17h:00</li>
-                </ol>
+                    <li>Pour une fin de service à 16h30 il cherchera tous les tours terminant jusqu'à 17h00</li>
+                </ul>
             </ol>
             <li>Basculer la tendance : Je veux changer ma série du soir contre une série du matin ou inversement (choisir le 1er jour de la série)</li>
             <ol>
                 <li>Sélectioner la date de fin de la tendance à modifier</li>
                 <li>Indiquer si l’on veut une tendance matin ou soir</li>
-                <ol>
-                    <li>Pour une tendance matin, le système cherchera tous les tours terrminant à 17h00</li>
-                    <li>Pour une tendance soir, le système cherchera tous les tours débutant à 09h00</li>
-                </ol>
+                <ul>
+                    <li>Pour une tendance matin, le système cherchera tous les tours terrminant avant 17h00</li>
+                    <li>Pour une tendance soir, le système cherchera tous les tours débutant dès 09h00</li>
+                </ul>
             </ol>
         </ol>
         <li>Choisir si le souhait doit être rendu public ou non (si oui, il sera visible sur la page "Souhaits")</li>
@@ -63,9 +65,11 @@
 
     <h3>Comment puis-je répondre à un souhait ?</h3>
     Dès qu’un rectangle vert apparaît au bas d’une date, j’ai la possibilité de répondre à une demande d’échange.<br>
-    En cliquant sur cette date, je verrai ce qui est demandé (échange de tours, congé ou tendance) et la possibilité d’accepter ou non.<br>
-    Pour un échange de congé, sélectionner dans le menu une ou plusieurs dates auxquelles je voudrais récupérer mon congé en échange.<br>
-    Pour un échange de tendances, choisir si on souhaite échanger la série complète ou seulement certains jours.<br>
+    En cliquant sur cette date, je verrai ce qui est demandé (échange de tours, congé ou tendance) et la possibilité d’accepter ou non.
+        <ul>
+            <li>Pour un échange de congé, sélectionner dans le menu une ou plusieurs dates auxquelles je voudrais récupérer mon congé en échange.</li>
+            <li>Pour un échange de tendances, choisir la plage de jours que je suis prêt à échanger. Cocher "tout ou rien" si besoin.</li>
+        </ul>
     En cas d’acceptation, le demandeur est notifié par courriel et invité à se connecter afin de finaliser l’échange. Dès ce moment, une petite horloge est affichée sur le jour concerné.
     Si le demandeur valide l’échange, le jour concerné passe en vert et je reçois la copie du mail envoyé au planificateur.<br>
     <br>
