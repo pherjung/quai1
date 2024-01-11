@@ -64,6 +64,7 @@ class AcceptDeclineShiftForm(forms.Form):
 class AcceptDeclineTendencyForm(forms.Form):
     def __init__(self, *args, **kwargs):
         self.data = kwargs.pop('initial')
+        self.request = self.data['request']
         self.date = self.data['date']
         self.flexibility = self.data['flexibility']
         self.variant = self.data['variant']
@@ -75,17 +76,19 @@ class AcceptDeclineTendencyForm(forms.Form):
             self.variants.append((a, ''))
 
         super().__init__(*args, **kwargs)
+        self.fields['request'].initial = self.request
         self.fields['date'].initial = self.date
         self.fields['flexibility'].initial = self.flexibility
         self.fields['variant'].choices = self.variants
 
+    request = forms.IntegerField(label="", widget=forms.HiddenInput())
     date = forms.DateField(label="", widget=forms.HiddenInput())
     flexibility = forms.BooleanField(label="Échanger tous les jours ou rien",
                                      help_text="Échanger uniquement du début à la fin. Réduit considérablement les chances d'échange",
                                      required=False)
     variant = forms.ChoiceField(
         label="",
-        required=True,
+        required=False,
         widget=forms.RadioSelect()
     )
 

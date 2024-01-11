@@ -310,9 +310,10 @@ def recover_ungiven_tendencies(request):
     for item in askers:
         variants = req.filter(request=item).values_list('id', flat=True)
         data = {
-            'date':date.date(),
-            'variant':variants,
-            'flexibility':False,
+            'request': item,
+            'date': date.date(),
+            'variant': variants,
+            'flexibility': False,
         }
         form = AcceptDeclineTendencyForm(initial=data)
         tendencies_forms[item] = form

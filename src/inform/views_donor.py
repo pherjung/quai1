@@ -155,20 +155,22 @@ def accept_tendency(request):
             accepted = request.POST.get('status') == 'Accept'
             variant = form.cleaned_data['variant']
             not_flexible = form.cleaned_data['flexibility']
+            # User decline the tendency
+            if not accepted:
+                request_id = form.cleaned_data['request']
+                req = Request_tendency.objects.filter(
+                    request=request_id,
+                    donor=request.user
+                )
+                req.update(accepted=False, confirmed=False)
+                logger.info("%s declines to swap his tendency from %s to %s", request.user,
+                                                                              req.first().start_date,
+                                                                              req.first().end_date)
+                return HttpResponseRedirect(url)
+
             logs = Request_tendency.objects.filter(id=variant, donor=request.user)
             log = logs.first()
             request_id = log.request
-            # User decline the tendency
-            if not accepted:
-                Request_tendency.objects.filter(
-                    request=log.request,
-                    donor=request.user
-                ).update(accepted=False, confirmed=False)
-                logger.info("%s declines to swap his tendency from %s to %s", request.user,
-                                                                              log.start_date,
-                                                                              log.end_date)
-                return HttpResponseRedirect(url)
-
             logs.update(accepted=True, not_flexible=not_flexible)
             user = request_id.user
             logger.info("%s agrees to swap his tendency from %s to %s", request.user,

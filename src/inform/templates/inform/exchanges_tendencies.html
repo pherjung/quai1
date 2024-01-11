@@ -9,6 +9,9 @@
         {% for shifts in request_tendencies %}
           {% if shifts.request.id == asker %}
             {% if forloop.counter0 == 0 %}
+              {{ form.request }}
+              <input value="" name="variant" type="hidden">
+              {{ form.request }}
               {{ form.date }}
             {% endif %}
             <div id="info" class="info help-tendency">
@@ -80,7 +83,7 @@
         </div>
       {% endwith %}
       <button value="Accept" name="status" type="submit">{% translate 'Accepter' %}</button>
-      <button value="Decline" name="status" type="submit">{% translate 'Décliner' %}</button>
+      <button value="Decline" name="status" type="submit" formnovalidate>{% translate 'Décliner' %}</button>
     </form>
   {% endfor %}
 {% endif %}
