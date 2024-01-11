@@ -1,6 +1,5 @@
 import json
 from datetime import datetime
-import re
 import logging
 
 from django.contrib.auth.decorators import login_required
@@ -306,6 +305,7 @@ def recover_ungiven_tendencies(request):
         accepted=None).distinct('id')
     askers = req.values_list('request', flat=True).distinct()
     tendencies_forms = {}
+    tendencies = {}
     skills = {}
     for item in askers:
         variants = req.filter(request=item).values_list('id', flat=True)
@@ -319,10 +319,11 @@ def recover_ungiven_tendencies(request):
         tendencies_forms[item] = form
         asker = req.filter(request=item).first().request.user
         skills[item] = compare(request.user, asker)
+        tendencies[item] = req.filter(request=item)
 
     context = {
         'askers': askers,
-        'request_tendencies': req,
+        'request_tendencies': tendencies,
         'request_tendencies_forms': tendencies_forms,
         'skills': skills
     }
