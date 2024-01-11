@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views
+from . import views, views_donor
 
 
 urlpatterns = [
@@ -7,7 +7,7 @@ urlpatterns = [
     path('exchanges_leave', views.retrieve_ungiven_leaves),
     path('exchanges_shift', views.recover_ungiven_shifts),
     path('exchanges_tendency', views.recover_ungiven_tendencies),
-    path('exchanges/accept/', views.accept),
+    path('exchanges/accept/', views_donor.accept),
     path('confirm_leave/', views.confirm_leave),
     path('confirm_shift/', views.confirm_shift),
     path('confirm_tendency/', views.confirm_tendency),
