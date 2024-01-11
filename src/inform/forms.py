@@ -81,6 +81,14 @@ class AcceptDeclineTendencyForm(forms.Form):
         self.fields['flexibility'].initial = self.flexibility
         self.fields['variant'].choices = self.variants
 
+
+    def clean(self):
+        cleaned_data = super().clean()
+        variant = cleaned_data.get('variant')
+        if not variant:
+            raise ValidationError("Please select a variant")
+
+
     request = forms.IntegerField(label="", widget=forms.HiddenInput())
     date = forms.DateField(label="", widget=forms.HiddenInput())
     flexibility = forms.BooleanField(label="Échanger tous les jours ou rien",

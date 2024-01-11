@@ -148,26 +148,28 @@ def accept(request):
 def accept_tendency(request):
     "Donor accept or decline a tendency"
     if request.method == 'POST':
+        accepted = request.POST.get('status') == 'Accept'
+        date = request.POST.get('date')
+        date = datetime.strptime(date, '%Y-%m-%d')
+        url = f"{reverse('calendar')}?month={date.year}-{date.month}"
+        # User decline the tendency
+        if not accepted:
+            request_id = form.cleaned_data['request']
+            req = Request_tendency.objects.filter(
+                request=request_id,
+                donor=request.user
+            )
+            req.update(accepted=False, confirmed=False)
+            logger.info("%s declines to swap his tendency from %s to %s", request.user,
+                                                                          req.first().start_date,
+                                                                          req.first().end_date)
+            return HttpResponseRedirect(url)
+
         form = AcceptDeclineTendencyForm(request.POST, initial=request.POST)
         if form.is_valid():
             date = form.cleaned_data['date']
-            url = f"{reverse('calendar')}?month={date.year}-{date.month}"
-            accepted = request.POST.get('status') == 'Accept'
             variant = form.cleaned_data['variant']
             not_flexible = form.cleaned_data['flexibility']
-            # User decline the tendency
-            if not accepted:
-                request_id = form.cleaned_data['request']
-                req = Request_tendency.objects.filter(
-                    request=request_id,
-                    donor=request.user
-                )
-                req.update(accepted=False, confirmed=False)
-                logger.info("%s declines to swap his tendency from %s to %s", request.user,
-                                                                              req.first().start_date,
-                                                                              req.first().end_date)
-                return HttpResponseRedirect(url)
-
             logs = Request_tendency.objects.filter(id=variant, donor=request.user)
             log = logs.first()
             request_id = log.request
@@ -210,6 +212,9 @@ def accept_tendency(request):
                     recipient_list=[user.email],
                 )
                 notify(date, channel_layer, user.id, 'gift')
+        # Form is invalid
+        else:
+            return render(request, "inform/no_tendency.html")
     else:
         url = reverse('calendar')
         AcceptDeclineTendencyForm()
