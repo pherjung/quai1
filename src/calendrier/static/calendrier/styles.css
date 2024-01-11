@@ -209,6 +209,11 @@ input[type='checkbox'] {
   grid-template-columns: repeat(3, auto);
 }
 
+.help-tendency {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
 .leave-wish, .schedule-wish, .helping-leave, .confirm-leave, .summary-leave, .accepted-leave-back, .helping-schedule {
   display: grid;
   grid-template-columns: repeat(4, auto);
@@ -234,7 +239,9 @@ input[type='checkbox'] {
   grid-template-columns: repeat(6, auto);
 }
 
-.help-tendency, .help-tendency-shifts {
+
+
+.help-tendency-shifts {
   display: grid;
   grid-template-columns: repeat(6, 160px);
 }

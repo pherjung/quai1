@@ -8,6 +8,7 @@ urlpatterns = [
     path('exchanges_shift', views.recover_ungiven_shifts),
     path('exchanges_tendency', views.recover_ungiven_tendencies),
     path('exchanges/accept/', views_donor.accept),
+    path('exchanges/accept-tendency/', views_donor.accept_tendency),
     path('confirm_leave/', views.confirm_leave),
     path('confirm_shift/', views.confirm_shift),
     path('confirm_tendency/', views.confirm_tendency),

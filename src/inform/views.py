@@ -18,7 +18,6 @@ from exchange.models import Request_leave, Request_leave_log, Give_leave, TakeLe
 from exchange.update_shift import exclude_illegal
 from calendrier.models import Shift
 from skills.views import compare
-import inform.possibility as poss
 from .forms import AcceptDeclineDateForm, AcceptDeclineShiftForm, AcceptDeclineTendencyForm, DeleteForm, ValidateForm, ValidateLeaveForm
 
 
@@ -27,6 +26,11 @@ logger = logging.getLogger('quai1')
 @register.filter
 def get_item(dictionary, key):
     return dictionary.get(key)
+
+
+@register.filter
+def get_bound_item(bound, position):
+    return bound[position]
 
 
 @login_required
@@ -300,23 +304,27 @@ def recover_ungiven_tendencies(request):
         start_date=date,
         donor=request.user,
         accepted=None).distinct('id')
+    askers = req.values_list('request', flat=True).distinct()
     tendencies_forms = {}
     skills = {}
-    for item in req:
+    for item in askers:
+        variants = req.filter(request=item).values_list('id', flat=True)
         data = {
-            'date': date.date(),
-            'shift': item.id,
-            'kind': 'tendency',
-            'flexibility': False,
+            'date':date.date(),
+            'variant':variants,
+            'flexibility':False,
         }
-        tendencies_forms[item.id] = AcceptDeclineTendencyForm(initial=data).as_p()
-        giver = item.giver_shifts.first().owner
-        asker = item.request.user
-        skills[item.request.id] = compare(giver, asker)
+        form = AcceptDeclineTendencyForm(initial=data)
+        tendencies_forms[item] = form
+        asker = req.filter(request=item).first().request.user
+        skills[item] = compare(request.user, asker)
 
-    context = {'request_tendencies': req,
-               'request_tendencies_forms': tendencies_forms,
-               'skills': skills}
+    context = {
+        'askers': askers,
+        'request_tendencies': req,
+        'request_tendencies_forms': tendencies_forms,
+        'skills': skills
+    }
     return render(request, 'inform/exchanges_tendencies.html', context)
 
 

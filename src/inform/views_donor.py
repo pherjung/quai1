@@ -21,7 +21,6 @@ from .forms import AcceptDeclineDateForm, AcceptDeclineShiftForm, AcceptDeclineT
 logger = logging.getLogger('quai1')
 
 
-# Leaves and Shifts should be seperated
 @login_required
 def accept(request):
     """
@@ -36,9 +35,6 @@ def accept(request):
             case 'shift':
                 dates = None
                 form = AcceptDeclineShiftForm(request.POST)
-            case 'tendency':
-                dates = None
-                form = AcceptDeclineTendencyForm(request.POST)
             case _:
                 wished_back = request.POST['accept_decline_date']
                 form = AcceptDeclineDateForm(request.POST)
@@ -61,44 +57,6 @@ def accept(request):
                     logger.info("%s agrees to swap his shift the %s with %s", request.user,
                                                                               shift_1.request.date,
                                                                               shift_1.request.user)
-                case 'tendency':
-                    logs = Request_tendency.objects.filter(id=shift, donor=request.user)
-                    log = logs.first()
-                    request_id = log.request
-                    if not accepted:
-                        logs.update(accepted=accepted, confirmed=False)
-                        logger.info("%s declines to swap his tendency from %s to %s", request.user,
-                                                                                      log.start_date,
-                                                                                      log.end_date)
-                        return HttpResponseRedirect(url)
-
-                    not_flexible = form.cleaned_data['flexibility']
-                    logs.update(accepted=accepted, not_flexible=not_flexible)
-                    user = request_id.user
-                    logger.info("%s agrees to swap his tendency from %s to %s", request.user,
-                                                                                log.start_date,
-                                                                                log.end_date)
-                    req = Request_tendency.objects.filter(request=request_id.id)
-                    if date == log.end_date:
-                        value = _("le %(day1)s") % {"day1": date.strftime('%d.%m.%Y')}
-                    else:
-                        value = _("du %(day1)s au %(day2)s.") % {"day1": date.strftime('%d.%m.%Y'), "day2": log.end_date.strftime('%d.%m.%Y')}
-                    days = log.giver_shifts.all().values_list('date', flat=True)
-                    req.filter(donor=request.user, giver_shifts__date__in=days).exclude(id=shift).update(accepted=False)
-                    df, users_more_days = poss.return_accepted_df(request_id.start_date,
-                                                                  request_id.end_date,
-                                                                  req.filter(accepted=True))
-                    possibilities = poss.construct_possibilities(df)
-                    logger.info("All possibilities are: %s", possibilities)
-                    if not possibilities.empty:
-                        illegal = poss.remove_illegal_first_last(request_id.tendency, users_more_days, possibilities)
-                        logger.info("For %s, lines are illegal: %s", request.user, illegal)
-                        if not_flexible:
-                            illegal = poss.remove_illegal_first_last(not request_id.tendency, users_more_days, possibilities)
-                            logger.info("%s is not flexible, remove lines %s", request.user, illegal)
-
-                        illegal = poss.remove_illegal_not_following(illegal, users_more_days, possibilities)
-                        poss.save_all_possibilities(request_id, req, possibilities, set(illegal))
                 # Decline leave
                 case _ as art if not art and not accepted:
                     leave_user = Request_leave.objects.filter(
@@ -179,9 +137,79 @@ def accept(request):
         url = reverse('calendar')
         if 'accept_decline_date' in request.POST:
             AcceptDeclineDateForm()
-        elif 'flexibility' in request.POST:
-            AcceptDeclineTendencyForm()
         else:
             AcceptDeclineShiftForm()
+
+    return HttpResponseRedirect(url)
+
+
+
+@login_required
+def accept_tendency(request):
+    "Donor accept or decline a tendency"
+    if request.method == 'POST':
+        form = AcceptDeclineTendencyForm(request.POST, initial=request.POST)
+        if form.is_valid():
+            date = form.cleaned_data['date']
+            url = f"{reverse('calendar')}?month={date.year}-{date.month}"
+            accepted = request.POST.get('status') == 'Accept'
+            variant = form.cleaned_data['variant']
+            not_flexible = form.cleaned_data['flexibility']
+            logs = Request_tendency.objects.filter(id=variant, donor=request.user)
+            log = logs.first()
+            request_id = log.request
+            # User decline the tendency
+            if not accepted:
+                Request_tendency.objects.filter(
+                    request=log.request,
+                    donor=request.user
+                ).update(accepted=False, confirmed=False)
+                logger.info("%s declines to swap his tendency from %s to %s", request.user,
+                                                                              log.start_date,
+                                                                              log.end_date)
+                return HttpResponseRedirect(url)
+
+            logs.update(accepted=True, not_flexible=not_flexible)
+            user = request_id.user
+            logger.info("%s agrees to swap his tendency from %s to %s", request.user,
+                                                                        log.start_date,
+                                                                        log.end_date)
+            req = Request_tendency.objects.filter(request=request_id.id)
+            if date == log.end_date:
+                value = _("le %(day1)s") % {"day1": date.strftime('%d.%m.%Y')}
+            else:
+                value = _("du %(day1)s au %(day2)s.") % {"day1": date.strftime('%d.%m.%Y'), "day2": log.end_date.strftime('%d.%m.%Y')}
+            days = log.giver_shifts.all().values_list('date', flat=True)
+            req.filter(donor=request.user, giver_shifts__date__in=days).exclude(id=variant).update(accepted=False)
+            df, users_more_days = poss.return_accepted_df(request_id.start_date,
+                                                          request_id.end_date,
+                                                          req.filter(accepted=True))
+            possibilities = poss.construct_possibilities(df)
+            logger.info("All possibilities are: %s", possibilities)
+            if not possibilities.empty:
+                illegal = poss.remove_illegal_first_last(request_id.tendency, users_more_days, possibilities)
+                logger.info("For %s, lines are illegal: %s", request.user, illegal)
+                if not_flexible:
+                    illegal = poss.remove_illegal_first_last(not request_id.tendency, users_more_days, possibilities)
+                    logger.info("%s is not flexible, remove lines %s", request.user, illegal)
+
+                illegal = poss.remove_illegal_not_following(illegal, users_more_days, possibilities)
+                poss.save_all_possibilities(request_id, req, possibilities, set(illegal))
+            if accepted:
+                logger.info("Inform %s that he can confirm his wish the %s", request.user, date)
+                channel_layer = get_channel_layer()
+                msg = _("Bonjour,\r\n\r\nUn collègue a accepté de vous dépanner")
+                msg2 = _("Veuillez accéder à quai1.pherjung.ch pour clore l'échange.")
+                msg_end = _("L'équipe quai1++")
+                send_mail(
+                    _("Confirmez votre souhait"),
+                    f"{msg} {value}\r\n{msg2}\r\n\r\n{msg_end}",
+                    None,
+                    recipient_list=[user.email],
+                )
+                notify(date, channel_layer, user.id, 'gift')
+    else:
+        url = reverse('calendar')
+        AcceptDeclineTendencyForm()
 
     return HttpResponseRedirect(url)

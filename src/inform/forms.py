@@ -62,12 +62,32 @@ class AcceptDeclineShiftForm(forms.Form):
 
 
 class AcceptDeclineTendencyForm(forms.Form):
+    def __init__(self, *args, **kwargs):
+        self.data = kwargs.pop('initial')
+        self.date = self.data['date']
+        self.flexibility = self.data['flexibility']
+        self.variant = self.data['variant']
+        self.variants = []
+        if isinstance(self.variant, str):
+            self.variant = [self.data['variant']]
+
+        for a in self.variant:
+            self.variants.append((a, ''))
+
+        super().__init__(*args, **kwargs)
+        self.fields['date'].initial = self.date
+        self.fields['flexibility'].initial = self.flexibility
+        self.fields['variant'].choices = self.variants
+
     date = forms.DateField(label="", widget=forms.HiddenInput())
-    flexibility = forms.BooleanField(label="Échange en un seul bloc",
+    flexibility = forms.BooleanField(label="Échanger tous les jours ou rien",
                                      help_text="Échanger uniquement du début à la fin. Réduit considérablement les chances d'échange",
                                      required=False)
-    shift = forms.CharField(label="", widget=forms.HiddenInput())
-    kind = forms.CharField(label="", widget=forms.HiddenInput())
+    variant = forms.ChoiceField(
+        label="",
+        required=True,
+        widget=forms.RadioSelect()
+    )
 
 
 class ValidateForm(forms.Form):
