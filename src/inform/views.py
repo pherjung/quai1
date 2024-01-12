@@ -582,8 +582,9 @@ def confirm_tendency(request):
             )
             users = choosen.first().given_shifts.all().order_by().distinct('owner').values_list('owner')
             logger.info("%s confirmed to swap his tendency with %s", request.user, users)
-            request_tendency.update(accepted=False)
-            request_tendency.filter(giver_shifts__in=choosen.values('given_shifts')).update(accepted=True, confirmed=True)
+            accepted = request_tendency.filter(accepted=True, giver_shifts__in=choosen.values('given_shifts'))
+            accepted.update(confirmed=True)
+            request_tendency.filter(request=request_log).exclude(id__in=accepted).update(accepted=False)
             Request_tendency_log.objects.filter(id=request_log).update(active=False)
         else:
             url = reverse('calendar')

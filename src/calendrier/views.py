@@ -180,13 +180,15 @@ def monthly_calendar(request):
                     ok_tendency_giver = tendencies.filter(
                         giver_shifts__date=day,
                         donor=request.user,
-                        accepted=True).order_by().distinct()
-                    if ok_tendency_asker.filter(start_date=day) or ok_tendency_giver.filter(confirmed=True, start_date=day):
+                        accepted=True
+                    ).order_by().distinct()
+                    if ok_tendency_asker.filter(request__start_date=day) or ok_tendency_giver.filter(confirmed=True, start_date=day):
                         accepted = 'fa-envelope'
                         validated_tendency = tendencies.filter(
                             start_date=day,
-                            confirmed=True).distinct()
-                        asker = request.user == tendencies.first().user_shifts.all().first().owner
+                            confirmed=True
+                        ).order_by().distinct()
+                        asker = request.user != tendencies.first().donor
                         # Check if tendency is applied
                         if validated_tendency:
                             accepted = 'fa-arrow-right-arrow-left'
