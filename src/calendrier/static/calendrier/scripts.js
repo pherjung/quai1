@@ -14,13 +14,15 @@ socket.addEventListener("message", (event) => {
   if (cell) {
     if (data['message']['value'] === 'gift') {
       const inform = cell.querySelector('.container.date')
-      const div = document.createElement('div');
-      div.classList.add('swapped');
-      const i = document.createElement('i');
-      i.classList.add('fa-solid', 'fa-envelope');
-      i.id = 'accepted';
-      div.appendChild(i);
-      inform.appendChild(div);
+      if (inform.querySelector('.swapped') === null) {
+        const div = document.createElement('div');
+        div.classList.add('swapped');
+        const i = document.createElement('i');
+        i.classList.add('fa-solid', 'fa-envelope');
+        i.id = 'accepted';
+        div.appendChild(i);
+        inform.appendChild(div);
+      }
     } else if (data['message']['value'] === 'holiday') {
       const inform = cell.querySelector('.container.date')
       const div = document.createElement('div');
