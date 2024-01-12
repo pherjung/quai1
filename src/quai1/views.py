@@ -16,7 +16,7 @@ def info(request):
 
 def public_wishes(request):
     form = PublicWishes()
-    context = {'depot': form.as_p}
+    context = {'depot': form}
     if request.method == 'GET':
         if 'depot' in request.GET:
             depot = request.GET['depot']

@@ -4,10 +4,12 @@
 {% block title %}{% translate 'Souhaits publics' %}{% endblock %}
 
 {% block content %}
-    <form id="public_wishes" method="get">
-        {{ depot }}
-        <button type="submit">{% translate 'Afficher' %}</button>
-    </form>
+    <p>
+        <form id="public_wishes" method="get">
+            {{ depot }}
+            <button type="submit">{% translate 'Afficher' %}</button>
+        </form>
+    </p>
     {% if depot_name %}
         {% translate 'Souhaits publics pour ' %}{{ depot_name }}
     {% endif %}
