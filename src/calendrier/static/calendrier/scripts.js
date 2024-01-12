@@ -71,8 +71,9 @@ function getCookie(name) {
 function next_month() {
   const button = document.querySelector('#button');
   button.setAttribute('disabled', 'disabled');
-  const next = document.querySelector('.calendar:last-child .month').id;
-  one_month(next).then(month=>one_month(month))
+  const next = document.getElementsByClassName('calendar');
+  const last_calendar = next[next.length-1].querySelector('.month').id
+  one_month(last_calendar).then(month=>one_month(month))
   setTimeout(function () { button.removeAttribute('disabled'); }, 2000);
 }
 
