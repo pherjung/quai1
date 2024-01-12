@@ -209,9 +209,29 @@ input[type='checkbox'] {
   grid-template-columns: repeat(3, auto);
 }
 
+.info-parent {
+  display: grid;
+  grid-template-columns: 2.5fr 1fr;
+}
+
 .help-tendency {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  padding-bottom: 20px;
+}
+
+.tendency-form {
+  border-top: solid;
+}
+
+.info-skill {
+  height: 200px;
+  overflow: scroll;
+  border-top: solid;
+}
+
+.tendency-detail {
+  margin-bottom: 10px;
 }
 
 .leave-wish, .schedule-wish, .helping-leave, .confirm-leave, .summary-leave, .accepted-leave-back, .helping-schedule {
@@ -238,8 +258,6 @@ input[type='checkbox'] {
   display: grid;
   grid-template-columns: repeat(6, auto);
 }
-
-
 
 .help-tendency-shifts {
   display: grid;
