@@ -18,7 +18,7 @@
             <summary>Echanges de tours</summary>
             {% for shift in shifts %}
                 <p>
-                    {{ shift.date }} : Tour {{ shift.user_shift.shift_name }}, {{ shift.user_shift.start_hour|date:'H:m' }} - {{ shift.user_shift.end_hour|date:'H:m' }}</br>
+                    {{ shift.date }} : Tour {{ shift.user_shift.shift_name }}, {{ shift.user_shift.start_hour|date:'H:i' }} - {{ shift.user_shift.end_hour|date:'H:i' }}</br>
                     {{ shift.user.first_name }} {{ shift.user.last_name }}</br>
                     Souhait:
                     <ul>
@@ -51,7 +51,7 @@
             <summary>Demandes de congé</summary>
             {% for leave in leaves %}
                 <p>
-                    {{ leave.date }}, tour {{ leave.user_shift.shift_name }} : {{ leave.user_shift.start_hour|date:'H:m' }} - {{ leave.user_shift.end_hour|date:'H:m' }}</br>
+                    {{ leave.date }}, tour {{ leave.user_shift.shift_name }} : {{ leave.user_shift.start_hour|date:'H:i' }} - {{ leave.user_shift.end_hour|date:'H:i' }}</br>
                     {{ leave.user.first_name }} {{ leave.user.last_name }}<br>
                     {{ leave.note }}</br>
                 </p>
@@ -79,7 +79,7 @@
                 {{ tendency.user.first_name }} {{tendency.user.last_name }}<br>
                 <ul>
                 {% for shift_td in tendency.user_shifts.all %}
-                    <li>{{ shift_td.date }} Tour {{ shift_td.shift_name }} de {{ shift_td.start_hour|date:'H:m' }} - {{ shift_td.end_hour|date:'H:m' }}</li>
+                    <li>{{ shift_td.date }} Tour {{ shift_td.shift_name }} de {{ shift_td.start_hour|date:'H:i' }} - {{ shift_td.end_hour|date:'H:i' }}</li>
                 {% endfor %}
                 </ul>
                 {{ tendency.note }}</br>
