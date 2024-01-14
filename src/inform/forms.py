@@ -66,7 +66,6 @@ class AcceptDeclineTendencyForm(forms.Form):
         self.data = kwargs.pop('initial')
         self.request = self.data['request']
         self.date = self.data['date']
-        self.flexibility = self.data['flexibility']
         self.variant = self.data['variant']
         self.variants = []
         if isinstance(self.variant, str):
@@ -78,7 +77,6 @@ class AcceptDeclineTendencyForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.fields['request'].initial = self.request
         self.fields['date'].initial = self.date
-        self.fields['flexibility'].initial = self.flexibility
         self.fields['variant'].choices = self.variants
 
 

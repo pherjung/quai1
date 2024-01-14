@@ -313,7 +313,6 @@ def recover_ungiven_tendencies(request):
             'request': item,
             'date': date.date(),
             'variant': variants,
-            'flexibility': False,
         }
         form = AcceptDeclineTendencyForm(initial=data)
         tendencies_forms[item] = form

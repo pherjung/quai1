@@ -9,7 +9,6 @@
         {% with form=request_tendencies_forms|get_item:asker %}
           {% for shifts in request_tendencies|get_item:asker %}
             {% if forloop.counter0 == 0 %}
-              {{ form.request }}
               <input value="" name="variant" type="hidden">
               {{ form.request }}
               {{ form.date }}
