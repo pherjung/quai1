@@ -262,7 +262,7 @@ def update_tendency(user, request_tendency_logs):
     :type request_tendency_logs: QuerySet
     """
     raw_msg = _("Votre souhait du {date1} au {date2} vient d'être supprimé.")
-    reason  = _("En effet, votre série est mainteant interrompu par un congé.")
+    reason  = _("En effet, votre série est mainteant interrompue par un congé.")
     end = _("L'équipe LF-help")
     construct_possibilities = False
     logs = request_tendency_logs.values('id')
@@ -392,7 +392,7 @@ def update_gift(user, log):
             _("Le congé mis en concours a été supprimé par le système"),
             f"Bonjour,\r\n\r\n{msg}\r\n\r\n{end}",
             None,
-            recipient_list=[log.user.email],
+            recipient_list=[log.shift.owner.email],
         )
         log.delete()
         return
