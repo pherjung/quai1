@@ -1,4 +1,3 @@
-from datetime import datetime
 import logging
 from django.db.models import Q
 
@@ -10,72 +9,8 @@ from exchange.rest_time import start_end_hour
 
 logger = logging.getLogger('quai1')
 
-def start_or_end(log, shift):
-    """
-    Determine if wish is to change start or end hour
-    and if it start/end from or between
-    log->exchange.models.Request_shift_log
-    shift->calendrier.models.Shift
-    return tuple. 1st item is start/end. 2nd From/Between
-    """
-    condition = 0
-    condition += bool(log.start_hour1)
-    condition += bool(log.start_hour2)
-    condition += 3 if log.end_hour1 else 0
-    condition += 3 if log.end_hour2 else 0
-    tolerance_start = log.tolerance_start
-    tolerance_end = log.tolerance_end
-    start = log.start_hour1 if log.start_hour1 else log.start_hour2
-    end = log.end_hour1 if log.end_hour1 else log.end_hour2
-    match condition:
-        case 1:
-            # Check service entry. From
-            start1 = datetime.combine(shift.date, start)-tolerance_start
-            if shift.start_hour and shift.start_hour < start1:
-                Request_shift.objects.filter(
-                    giver_shift_id=shift.id,
-                    request_id=log.id
-                ).delete()
-        case 2:
-            # Check service entry. Between
-            start1 = datetime.combine(shift.date, log.start_hour1)-tolerance_start
-            start2 = datetime.combine(shift.date, log.start_hour2)+tolerance_start
-            if shift.start_hour:
-                if not start1 < shift.start_hour < start2:
-                    Request_shift.objects.filter(
-                        giver_shift_id=shift.id,
-                        request_id=log.id
-                    ).delete()
-        case 3:
-            # Check end of service. From
-            end1 = datetime.combine(shift.date, end)-tolerance_end
-            if shift.end_hour and shift.end_hour > end1:
-                Request_shift.objects.filter(
-                    giver_shift_id=shift.id,
-                    request_id=log.id
-                ).delete()
-        case 6:
-            # Check end of service. Between
-            end1 = datetime.combine(shift.date, log.end_hour1)-tolerance_start
-            end2 = datetime.combine(shift.date, log.end_hour2)+tolerance_start
-            if shift.end_hour and not end1 < shift.end_hour < end2:
-                Request_shift.objects.filter(
-                    giver_shift_id=shift.id,
-                    request_id=log.id
-                ).delete()
-        case 4:
-            # Check start and end of service. Between
-            start1 = datetime.combine(shift.date, start)-tolerance_start
-            end1 = datetime.combine(shift.date, end)-tolerance_end
-            if shift.start_hour and shift.end_hour:
-                if shift.start_hour < start1 and shift.end_hour < end1:
-                    Request_shift.objects.filter(
-                        giver_shift_id=shift.id,
-                        request_id=log.id
-                    ).delete()
 
-
-def all_shifts(date, query, excluded, user):
+def all_shifts(date, query, user):
     """Find all shifts from a choosen user
     date->datetime.date
     query->dict
@@ -89,24 +24,7 @@ def all_shifts(date, query, excluded, user):
         | Q(date=date,
             shift_name__in=RES,
             owner__depot__in=query['depot__in'])
-    ).exclude(Q(id__in=excluded) | Q(owner=user)
+    ).exclude(Q(owner=user)
               | Q(start_hour__lt=hour_range['start_hour'])
               | Q(end_hour__gt=hour_range['end_hour'])).distinct()
     return shifts
-
-
-def update_shift(log, giver_shift):
-    """
-    Retrieve user's shift and check if it's still corresponding
-    log->exchange.models.Request_shift_log
-    shift->exchange.models.Request_shift
-    """
-    # Remove if timetable no longer corresponds to wish
-    start_or_end(log, giver_shift)
-    # Remove if it's not a shift anymore
-    if giver_shift.shift_name in LEAVES:
-        logger.info("requestShift is not a shift anymore %s. Delete it", giver_shift.shift_name)
-        Request_shift.objects.filter(
-            giver_shift=giver_shift,
-            request_id=log.id
-        ).delete()

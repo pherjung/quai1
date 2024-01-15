@@ -22,7 +22,7 @@ from quai1.const import LEAVES, RES
 from login.models import CustomUser, Depot
 from calendrier.models import Shift
 from exchange.models import Give_leave, TakeLeave, Request_shift, Request_shift_log, Request_leave, Request_leave_log, Request_tendency, Request_tendency_log
-from calendarManager.update import all_shifts, update_shift
+from calendarManager.update import all_shifts
 from exchange.update_shift import search_work, search_shifts, write_legal_shifts, write_legal_leaves
 from exchange.tendency import tendency_query, exclude, filter_users, keep_legal_donors, check_depot, save_tendencies
 from exchange.rest_time import horary
@@ -166,7 +166,7 @@ def update_shifts(user, request_shift_logs):
     end = _("L'équipe LF-help")
     for log in request_shift_logs:
         # Remove wish if user's shift become a leave
-        exchange = Request_shift.objects.filter(request_id=log.id)
+        exchanges = Request_shift.objects.filter(request_id=log.id)
         msg = format_lazy(raw_msg, date=log.date.strftime('%d.%m.%Y'))
         if log.user_shift.shift_name in LEAVES:
             send_mail(
@@ -178,16 +178,12 @@ def update_shifts(user, request_shift_logs):
             log.delete()
             continue
 
-        excluded = []
+        # Search all eligible shifts
         query = search_shifts(user, log, log.date, False)
-        for req in exchange:
-            excluded.append(req.giver_shift.id)
-            update_shift(log, req.giver_shift)
-        # Submit new shifts as exchange
-        new_shifts = all_shifts(log.date, query, excluded, user)
+        shifts = all_shifts(log.date, query, user)
         # Delete existing illegal help
-        exchange.exclude(giver_shift__in=new_shifts).delete()
-        write_legal_shifts(log.user_shift, new_shifts, log)
+        exchanges.exclude(giver_shift__in=shifts).delete()
+        write_legal_shifts(log.user_shift, shifts, log)
 
 
 def update_leave(user, request_leave_logs):

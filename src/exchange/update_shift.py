@@ -4,7 +4,7 @@ from channels.layers import get_channel_layer
 
 from django.db.models import Q
 from calendrier.models import Shift
-from quai1.const import LEAVES, RES
+from quai1.const import LEAVES
 from quai1.notification import notify
 from calendarManager.send_mail import notify_mail
 from .models import Give_leave, Request_leave, Request_shift
@@ -262,12 +262,14 @@ def write_legal_shifts(user_shift, shifts, log):
     givers_shifts = shifts.exclude(id__in=to_remove)
     channel_layer = get_channel_layer()
     for shift in givers_shifts:
-        Request_shift.objects.create(
+        ask = Request_shift.objects.get_or_create(
             giver_shift=shift,
             request=log,
         )
-        notify(log.date, channel_layer, shift.owner.id, 'shift')
-        notify_mail(log.date, shift.owner, 'shift')
-        logger.info("Ask %s if he can swap his shift the %s with %s", shift.owner,
-                                                                      log.date,
-                                                                      log.user)
+        # Notify only if it has been created
+        if ask[1]:
+            notify(log.date, channel_layer, shift.owner.id, 'shift')
+            notify_mail(log.date, shift.owner, 'shift')
+            logger.info("Ask %s if he can swap his shift the %s with %s", shift.owner,
+                                                                          log.date,
+                                                                          log.user)
