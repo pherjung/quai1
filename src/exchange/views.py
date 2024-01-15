@@ -23,6 +23,7 @@ logger = logging.getLogger('quai1')
 @login_required
 def gift_leave(request):
     "Gift a leave"
+    url = reverse('calendar')
     if request.method == 'POST':
         form = LeaveForms(request.POST)
         try:
@@ -53,11 +54,13 @@ def gift_leave(request):
 @login_required
 def modify_shift(request):
     "Ask for a leave, to change the shift or to change the tendency"
+    url = reverse('calendar')
     if request.method == 'POST':
         form = RequestForms(request.POST)
         if form.is_valid():
             requested_date = form.cleaned_data['date']
             form_date = datetime.strptime(requested_date, "%Y-%m-%d")
+            url = f"{reverse('calendar')}?month={form_date.year}-{form_date.month}"
             hour_range = start_end_hour(form_date, request.user)
             user_shift = Shift.objects.get(date=form_date,
                                            owner=request.user)
@@ -151,6 +154,4 @@ def modify_shift(request):
                            'wish': wish_txt}
                 return render(request, "exchange/duplicate.html", context)
 
-
-    url = f"{reverse('calendar')}?month={form_date.year}-{form_date.month}"
     return HttpResponseRedirect(url)

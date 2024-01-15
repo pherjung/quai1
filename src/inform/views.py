@@ -128,11 +128,13 @@ def wishes(request):
 @login_required
 def delete_wish(request):
     "Delete schedule or requested leave"
+    url = reverse('calendar')
     if request.method == 'POST':
         channel_layer = get_channel_layer()
         form = DeleteForm(request.POST)
         if form.is_valid():
             date = form.cleaned_data['date']
+            url = f"{reverse('calendar')}?month={date.year}-{date.month}"
             match request.POST['shift']:
                 case 'gift':
                     gifted = Give_leave.objects.filter(
@@ -203,7 +205,6 @@ def delete_wish(request):
     else:
         DeleteForm()
 
-    url = f"{reverse('calendar')}?month={date.year}-{date.month}"
     return HttpResponseRedirect(url)
 
 
@@ -384,6 +385,7 @@ def to_accept_leave(date, user):
 
 def confirm_leave(request):
     "Asker confirm leave"
+    url = reverse('calendar')
     if request.method == 'POST':
         form_id = request.POST['form_id']
         selected_date = request.POST['date']
@@ -440,9 +442,7 @@ def confirm_leave(request):
                 user=request.user,
                 id=request_leave.request.id,
             ).update(active=False)
-        else:
-            url = reverse('calendar')
-            print("You have to give back a leave")
+
     return HttpResponseRedirect(url)
 
 
@@ -471,6 +471,7 @@ def to_accept_shift(date, user):
 
 @login_required
 def confirm_shift(request):
+    url = reverse('calendar')
     if request.method == 'POST':
         form = ValidateForm(request.POST)
         if form.is_valid():
@@ -493,8 +494,6 @@ def confirm_shift(request):
             Request_shift_log.objects.filter(
                 id=request_1.id,
             ).update(active=False)
-        else:
-            url = reverse('calendar')
 
     return HttpResponseRedirect(url)
 
@@ -560,6 +559,7 @@ def to_accept_tendency(date, user):
 
 @login_required
 def confirm_tendency(request):
+    url = reverse('calendar')
     if request.method == 'POST':
         form = ValidateForm(request.POST)
         if form.is_valid():
@@ -585,8 +585,6 @@ def confirm_tendency(request):
             accepted.update(confirmed=True)
             request_tendency.filter(request=request_log).exclude(id__in=accepted).update(accepted=False)
             Request_tendency_log.objects.filter(id=request_log).update(active=False)
-        else:
-            url = reverse('calendar')
 
     return HttpResponseRedirect(url)
 
