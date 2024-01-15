@@ -4,6 +4,7 @@
 {% block content %}
     <p>Un souhait à déjà été posé pour le {{ date|date:'d.m.Y' }}.</p>
     <p>Vous ne pouvez pas supprimer et souhaiter à nouveau {{ wish }}.</p>
+    <p>Pour toute question, envoyez un courriel à <a href="mailto:info@lf-help.ch?subject={{ wish }} le {{ date|date:'d.m.Y'}}">info@lf-help.ch</a>.</p>
 
     {% with year_month=date|date:'Y-m' %}
         <form action="{% url 'calendar' %}" method="get" id="duplicate"></form>
