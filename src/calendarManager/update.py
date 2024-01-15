@@ -1,9 +1,8 @@
 from datetime import datetime
-import re
 import logging
 from django.db.models import Q
 
-from quai1.const import RES
+from quai1.const import RES, LEAVES
 from calendrier.models import Shift
 from exchange.models import Request_shift
 from exchange.rest_time import start_end_hour
@@ -96,21 +95,18 @@ def all_shifts(date, query, excluded, user):
     return shifts
 
 
-def update_shift(log, shift):
+def update_shift(log, giver_shift):
     """
     Retrieve user's shift and check if it's still corresponding
     log->exchange.models.Request_shift_log
     shift->exchange.models.Request_shift
     """
-    # Retrieve user's shift
-    giver_shift = Shift.objects.get(id=shift.giver_shift.id)
     # Remove if timetable no longer corresponds to wish
     start_or_end(log, giver_shift)
     # Remove if it's not a shift anymore
-    if not re.search("^[0-9]", giver_shift.shift_name):
-        # To be tested
+    if giver_shift.shift_name in LEAVES:
         logger.info("requestShift is not a shift anymore %s. Delete it", giver_shift.shift_name)
         Request_shift.objects.filter(
-            giver_shift=shift.giver_shift,
+            giver_shift=giver_shift,
             request_id=log.id
         ).delete()

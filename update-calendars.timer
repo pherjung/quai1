@@ -1,11 +1,13 @@
 [Unit]
-Description=Run update_calendars.service every 45'
+Description=Run update_calendars.service 3 time a day
 Requires=update-calendars.service
 
 [Timer]
 Unit=update-calendars.service
-OnActiveSec=45min
-OnUnitInactiveSec=45min
+OnCalendar=09:00:00
+OnCalendar=13:00:00
+OnCalendar=17:00:00
+Persistant=true
 
 [Install]
 WantedBy=timers.target
