@@ -121,7 +121,7 @@ def accept(request):
                 channel_layer = get_channel_layer()
                 msg = _("Bonjour,\r\n\r\nUn collègue a accepté de vous dépanner")
                 msg2 = _("Veuillez accéder à quai1.pherjung.ch pour clore l'échange.")
-                msg_end = _("L'équipe quai1++")
+                msg_end = _("L'équipe LF-help")
                 send_mail(
                     _("Confirmez votre souhait"),
                     f"{msg} {value}\r\n{msg2}\r\n\r\n{msg_end}",
@@ -204,7 +204,7 @@ def accept_tendency(request):
                 channel_layer = get_channel_layer()
                 msg = _("Bonjour,\r\n\r\nUn collègue a accepté de vous dépanner")
                 msg2 = _("Veuillez accéder à quai1.pherjung.ch pour clore l'échange.")
-                msg_end = _("L'équipe quai1++")
+                msg_end = _("L'équipe LF-help")
                 send_mail(
                     _("Confirmez votre souhait"),
                     f"{msg} {value}\r\n{msg2}\r\n\r\n{msg_end}",
