@@ -110,6 +110,9 @@ a {
   text-decoration: none;
 }
 
+#id_depot {margin-left: 15px;}
+
+.helptext, li {font-size: 20px}
 .errorlist {
   list-style: none;
   color: red;
