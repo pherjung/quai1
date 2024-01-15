@@ -276,7 +276,6 @@ def values(request):
     return render(request, 'calendrier/cal.html', context)
 
 
-@login_required
 def help(request):
     return render(request, 'calendrier/help.html')
 
