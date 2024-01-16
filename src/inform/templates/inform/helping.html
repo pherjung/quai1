@@ -93,18 +93,18 @@
     <div id="info" class="info accepted-shift">
       <div>
         <strong>{% translate 'Tour' %}</strong><br>
-        {{ accept_shift.0 }}</br>
-        {{ accept_shift.9|default_if_none:'' }}
+        {{ accept_shift.request.user_shift.shift_name }}</br>
+        {{ accept_shift.request.user_shift.depot|default_if_none:'' }}
       </div>
       <div>
         <strong>{% translate 'Date' %}</strong><br>
-        {{ accept_shift.1|date:"l, d.m.Y" }}
+        {{ accept_shift.request.user_shift.date|date:"l, d.m.Y" }}
       </div>
       <div>
         <strong>{% translate 'Horaire' %}</strong><br>
-        {% if accept_shift.2 %}
-          {{ accept_shift.2|date:"H:i" }}<br>
-          {{ accept_shift.3|date:"H:i" }}
+        {% if accept_shift.request.user_shift.start_hour %}
+          {{ accept_shift.request.user_shift.start_hour|date:"H:i" }}<br>
+          {{ accept_shift.request.user_shift.end_hour|date:"H:i" }}
         {% else %}
           -
         {% endif %}
@@ -113,16 +113,16 @@
         <strong>
           {% translate 'Collègue' %}
         </strong><br>
-        {{ accept_shift.4 }}<br>
-        {{ accept_shift.5 }}<br>
-        <span>{{ accept_shift.8 }}</span>
-        <a href="tel:{{ accept_shift.8 }}">
+        {{ accept_shift.request.user_shift.owner.first_name }}<br>
+        {{ accept_shift.request.user_shift.owner.last_name }}<br>
+        <span>{{ accept_shift.request.user_shift.owner.phone_nb }}</span>
+        <a href="tel:{{ accept_shift.request.user_shift.owner.phone_nb }}">
           <i class="fa-solid fa-square-phone"></i>
         </a>
       </div>
       <div>
         <strong>{% translate 'Notes' %}</strong><br>
-        {{ accept_shift.6|default_if_none:'-' }}
+        {{ accept_shift.request.note|default_if_none:'-' }}
       </div>
     </div>
   {% endfor %}

@@ -605,16 +605,7 @@ def helping(request):
         giver_shift_id__owner=request.user,
         request__date=date,
         accepted=True,
-    ).values_list(
-        'request__user_shift__shift_name',
-        'request__user_shift__date',
-        'request__user_shift__start_hour',
-        'request__user_shift__end_hour',
-        'request__user_shift__owner__first_name',
-        'request__user_shift__owner__last_name',
-        'request__note',
-        'request__user_shift__owner__phone_nb',
-        'request__user_shift__depot')
+    )
     # Given tendencies
     accepted_tendencies = Request_tendency.objects.filter(
         giver_shifts__owner=request.user,
