@@ -126,7 +126,6 @@ function printForms(obj) {
   var shift = obj.querySelector("#shift");
   var class_div = shift.closest('div').className;
   const day = shift.closest('.day').className;
-  var table = shift.closest('.month');
   var index = shift.closest('.week');
   // Insert a row with a cross
   index.insertAdjacentHTML("afterend", "<div class='info'></div>");
@@ -138,7 +137,7 @@ function printForms(obj) {
   info.append(xmark);
   const row_forms = document.createElement('div');
   // Hide forms if necessary
-  if (['middle give', 'middle received', 'middle wish', 'middle gift'].includes(class_div)) {
+  if (['middle give', 'middle received', 'middle gift'].includes(class_div)) {
     row_forms.className = "info hidden";
   } else {
     row_forms.className = 'info';
@@ -146,6 +145,9 @@ function printForms(obj) {
     box.className += " responsive";
     info.append(box);
     displayRelevantForm(obj);
+    if (class_div !== 'middle wish') {
+      info.querySelector('details').setAttribute("open", "");
+    }
   }
 }
 

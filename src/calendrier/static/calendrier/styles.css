@@ -205,8 +205,13 @@ input, select, button {
 input:hover, select:hover, button:hover {background-color: #DDD;}
 
 input[type='checkbox'] {
-	width: 20px;
-	height: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+.info > summary {
+  font-size: 1.3 em;
+  font-weight: bold;
 }
 
 .info.gifted, .tendency-wish {
