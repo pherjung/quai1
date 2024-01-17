@@ -175,6 +175,8 @@ body {
 
 #info {margin-top: 10px;}
 
+#info > h3 {text-decoration: underline;}
+
 #leave_form, #shift_form {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
