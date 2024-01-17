@@ -174,11 +174,11 @@ body {
 .shift, .leave, .tendency {background-color: green;}
 
 #info {
-	margin-top: 10px;
-	margin-left: 10px;
+  margin-top: 10px;
+  margin-left: 10px;
 }
 
-#info > h3 {text-decoration: underline;}
+.info > h3 {text-decoration: underline;}
 
 #leave_form, #shift_form {
   display: grid;
@@ -222,22 +222,18 @@ input[type='checkbox'] {
 .info-parent {
   display: grid;
   grid-template-columns: 2.5fr 1fr;
+  margin-left: 10px;
 }
 
 .help-tendency {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 2.5fr 1fr;
   padding-bottom: 20px;
-}
-
-.tendency-form {
-  border-top: solid;
 }
 
 .info-skill {
   height: 200px;
   overflow: scroll;
-  border-top: solid;
 }
 
 .tendency-detail {
