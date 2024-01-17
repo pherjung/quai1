@@ -173,7 +173,10 @@ body {
 .default-swap {background-color: lightgrey;}
 .shift, .leave, .tendency {background-color: green;}
 
-#info {margin-top: 10px;}
+#info {
+	margin-top: 10px;
+	margin-left: 10px;
+}
 
 #info > h3 {text-decoration: underline;}
 
