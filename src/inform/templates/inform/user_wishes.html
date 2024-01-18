@@ -1,23 +1,27 @@
 {% load i18n %}
 
 {% if tendency or wishes or schedules %}
-  <h3>{% translate 'Mon souhait'%}</h3>
+  <h3>{% translate 'Souhait enregistré'%}</h3>
 {% endif %}
 
 {% if tendency %}
   <div id="info" class="info tendency-wish">
     <div>
       <strong>{% translate 'Date' %}</strong></br>
-      {% translate 'du' %} {{ tendency.0.1|date:"l, d.m.Y" }}</br>
-      {% translate 'au' %} {{ tendency.0.2|date:"l, d.m.Y" }}
+      {% translate 'du' %} {{ tendency.0.start_date|date:"l, d.m.Y" }}</br>
+      {% translate 'au' %} {{ tendency.0.end_date|date:"l, d.m.Y" }}
     </div>
     <div>
       <strong>{% translate 'Tendance souhaitée' %}</strong></br>
-      {% if tendency.0.3 %}
+      {% if tendency.0.tendency %}
         {% translate 'Soir' %}
       {% else %}
         {% translate 'Matin' %}
       {% endif %}
+    </div>
+    <div>
+      <strong>{% translate 'Note' %}</strong></br>
+      {{ tendency.0.note|default_if_none:'' }}
     </div>
     <div>
       </br>
@@ -34,16 +38,12 @@
 {% if wishes %}
   <div id="info" class="info leave-wish">
     <div>
-      <strong>{% translate 'Date' %}</strong><br>
-      {{ wishes.0.1 }}
-    </div>
-    <div>
       <strong>{% translate 'Souhait' %}</strong></br>
       {% translate 'Congé' %}
     </div>
     <div>
       <strong>{% translate 'Note' %}</strong></br>
-      {{ wishes.0.2|default_if_none:'' }}
+      {{ wishes.0.note|default_if_none:'' }}
     </div>
     <div>
       <form action="wish/delete/" method="post">
@@ -59,36 +59,32 @@
 {% if schedules %}
   <div id="info" class="info schedule-wish">
     <div>
-      <strong>{% translate 'Date' %}</strong><br>
-      {{ schedules.0.0 }}
-    </div>
-    <div>
       <strong>{% translate 'Souhait' %}</strong></br>
-      {% if schedules.0.2 or schedules.0.3 %}
+      {% if schedules.0.start_hour1 or schedules.0.start_hour2%}
         {% translate 'Entrée en service' %}</br>
-        {{ schedules.0.2|default_if_none:'' }}
-        {% if schedules.0.2 and schedules.0.3 %}
+        {{ schedules.0.start_hour1|default_if_none:'' }}
+        {% if schedules.0.start_hour1 and schedules.0.start_hour2 %}
             <span>-</span>
         {% endif %}
-        {{ schedules.0.3|default_if_none:'' }}
+        {{ schedules.0.start_hour2|default_if_none:'' }}
       {% endif %}
 
-      {% if schedules.0.2 or schedules.0.3 and schedules.0.4 or day.5 %}
+      {% if schedules.0.start_hour1 or schedules.0.start_hour2 and schedules.0.end_hour1 or schedules.0.end_hour2 %}
         <br>
       {% endif %}
 
-      {% if schedules.0.4 or day.5 %}
+      {% if schedules.0.end_hour1 or schedules.0.end_hour2 %}
         {% translate 'Fin de service' %}</br>
-        {{ schedules.0.4|default_if_none:'' }}
-        {% if schedules.0.4 and day.5 %}
+        {{ schedules.0.end_hour1|default_if_none:'' }}
+        {% if schedules.0.end_hour1 and schedules.0.end_hour2 %}
             <span>-</span>
         {% endif %}
-        {{ schedules.0.5|default_if_none:'' }}
+        {{ schedules.0.end_hour2|default_if_none:'' }}
       {% endif %}
     </div>
     <div>
       <strong>{% translate 'Note' %}</strong></br>
-      {{ schedules.0.1|default_if_none:'' }}
+      {{ schedules.0.note|default_if_none:'' }}
     </div>
     <div>
       <form action="wish/delete/" method="post">

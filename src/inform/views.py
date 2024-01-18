@@ -63,12 +63,12 @@ def wishes(request):
         user=request.user,
         start_date=date,
         active=True
-    ).values_list('id', 'start_date', 'end_date', 'tendency', 'note')
+    ).values('id', 'start_date', 'end_date', 'tendency', 'note')
     tendency_form = None
     if tendency.exists():
         initial_data = {
             'date': date.date(),
-            'leave': tendency.first()[0],
+            'leave': tendency.first()['id'],
         }
         tendency_form = DeleteForm(initial=initial_data).as_p()
 
@@ -76,12 +76,12 @@ def wishes(request):
         user=request.user,
         active=True,
         date=date,
-    ).values_list('id', 'date', 'note')
+    ).values('id', 'note')
     wish = None
     if user_wishes.exists():
         initial_data = {
             'date': date.date(),
-            'leave': user_wishes.first()[0],
+            'leave': user_wishes.first()['id'],
         }
         wish = DeleteForm(initial=initial_data).as_p()
 
@@ -89,8 +89,7 @@ def wishes(request):
         user=request.user,
         active=True,
         date=date,
-    ).values_list(
-        'date',
+    ).values(
         'note',
         'start_hour1',
         'start_hour2',
@@ -101,7 +100,7 @@ def wishes(request):
     if schedules.exists():
         initial_data = {
             'date': date.date(),
-            'leave': schedules.first()[6],
+            'leave': schedules.first()['id'],
         }
         schedules_form = DeleteForm(initial=initial_data)
 
@@ -639,7 +638,7 @@ def summary_received(request):
         Q(giver_shift__date=date) | Q(given_shift__date=date),
         request__user=request.user,
         accepted=True,
-    ).values_list(
+    ).values(
         'request__date',
         'giver_shift__owner__first_name',
         'giver_shift__owner__last_name',
@@ -651,7 +650,7 @@ def summary_received(request):
     # return_leave
     return_leave = accepted_leaves.filter(given_shift__date=date)
     if accepted_leaves:
-        owner = accepted_leaves.first()[5]
+        owner = accepted_leaves.first()['giver_shift__owner']
     else:
         owner = None
 
@@ -661,7 +660,7 @@ def summary_received(request):
         request__user=request.user,
         request__date=date,
         accepted=True,
-    ).values_list(
+    ).values(
         'giver_shift__shift_name',
         'request__date',
         'giver_shift__start_hour',

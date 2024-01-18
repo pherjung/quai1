@@ -9,11 +9,11 @@
       </div>
       <div id="info" class="info final-possibility-shits">
         {% for shift in possibility.given_shifts.all %}
-        {% with firstname=shift.owner.first_name|add:' ' lastname=shift.owner.last_name %}
-          <div>
-            {{ shift.date|date:'d.m.Y' }} {{ firstname }} {{ lastname }}
-          </div>
-        {% endwith %}
+          {% with firstname=shift.owner.first_name|add:' ' lastname=shift.owner.last_name %}
+            <div>
+              {{ shift.date|date:'d.m.Y' }} {{ firstname }} {{ lastname }}
+            </div>
+          {% endwith %}
         {% endfor %}
         <div>
           <form onclick="validate_tendency('{{ possibility.request.user.depot.all.0.short_term_planning }}', '{{ possibility.request.user.depot.all.0.long_term_planning }}', '{{ users|get_item:possibility.id }}', '{{ mails|get_item:possibility.id }}', this)" action="confirm_tendency/" method="post">
@@ -32,16 +32,16 @@
   {% for illegal in illegal_possibilities %}
       <div id="info" class="info final-illegal-tendency">
         <div>
-      <strong>Possibilité illégale</strong>
+          <strong>Possibilité illégale</strong>
         </div>
       </div>
       <div id="info" class="info final-illegal-tendency-shifts">
         {% for shift in illegal.given_shifts.all %}
-        {% with firstname=shift.owner.first_name|add:' ' lastname=shift.owner.last_name %}
-          <div>
-            {{ shift.date|date:'d.m.Y' }} {{ firstname }} {{ lastname }}
-          </div>
-        {% endwith %}
+          {% with firstname=shift.owner.first_name|add:' ' lastname=shift.owner.last_name %}
+            <div>
+              {{ shift.date|date:'d.m.Y' }} {{ firstname }} {{ lastname }}
+            </div>
+          {% endwith %}
         {% endfor %}
       </div>
   {% endfor %}

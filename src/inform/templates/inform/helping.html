@@ -11,10 +11,6 @@
         {{ accept.request.user_shift.depot|default_if_none:'' }}
       </div>
       <div>
-        <strong>{% translate 'Date' %}</strong><br>
-        {{ accept.request.user_shift.date|date:"l, d.m.Y" }}
-      </div>
-      <div>
         <strong>{% translate 'Horaire' %}</strong><br>
         {% if accept.request.user_shift.start_hour %}
           {{ accept.request.user_shift.start_hour|date:"H:i" }}<br>
@@ -62,10 +58,6 @@
   {% for return in return_leave %}
     <div id="info" class="info accepted-leave-back">
       <div>
-        <strong>{% translate 'Date' %}</strong><br>
-        {{ return.given_shift.date|date:"l, d.m.Y" }}
-      </div>
-      <div>
         <strong>
           {% translate 'Collègue' %}
         </strong><br>
@@ -95,10 +87,6 @@
         <strong>{% translate 'Tour' %}</strong><br>
         {{ accept_shift.request.user_shift.shift_name }}</br>
         {{ accept_shift.request.user_shift.depot|default_if_none:'' }}
-      </div>
-      <div>
-        <strong>{% translate 'Date' %}</strong><br>
-        {{ accept_shift.request.user_shift.date|date:"l, d.m.Y" }}
       </div>
       <div>
         <strong>{% translate 'Horaire' %}</strong><br>

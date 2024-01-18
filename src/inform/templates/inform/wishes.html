@@ -8,10 +8,6 @@
   {% for leave in accepted_leaves %}
     {% with user_firstname=request.user.first_name|add:' ' user_lastname=request.user.last_name firstname=leave.giver_shift.owner.first_name|add:' ' lastname=leave.giver_shift.owner.last_name %}
       <div id="info" class="info confirm-leave">
-        <div class="target-date">
-          <strong>{% translate 'Date' %}</strong></br>
-          <span>{{ leave.request.user_shift.date|date:"l, d.m.Y" }}</span>
-        </div>
         <div>
           <strong>
             {% translate 'Collègue' %}
@@ -48,10 +44,6 @@
   {% for shift in accepted_shifts %}
     {% with user_firstname=request.user.first_name|add:' ' user_lastname=request.user.last_name firstname=shift.giver_shift.owner.first_name|add:' '  lastname=shift.giver_shift.owner.last_name %}
       <div id="info" class="info confirm-shift">
-        <div class="target-date">
-          <strong>{% translate 'Date' %}</strong></br>
-          <span>{{ shift.request.date|date:"l, d.m.Y" }}</span>
-        </div>
         <div>
           <strong>
             {% translate 'Collègue' %}

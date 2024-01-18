@@ -4,29 +4,25 @@
   {% for accept in accepted_leaves %}
     <div id="info" class="info summary-leave">
       <div>
-        <strong>{% translate 'Date' %}</strong></br>
-        {{ accept.0|date:"l, d.m.Y" }}
-      </div>
-      <div>
         <strong>
           {% translate 'Collègue' %}
         </strong></br>
-        {{ accept.1 }}</br>
-        {{ accept.2 }}<br>
-        <span>{{ accept.6 }}</span>
-        <a href="tel:{{ accept.6 }}">
+        {{ accept.giver_shift__owner__first_name }}</br>
+        {{ accept.giver_shift__owner__last_name }}<br>
+        <span>{{ accept.giver_shift__owner__phone_nb }}</span>
+        <a href="tel:{{ accept.giver_shift__owner__phone_nb }}">
           <i class="fa-solid fa-square-phone"></i>
         </a>
       </div>
       <div>
         <strong>{% translate 'Notes' %}</strong></br>
-        {{ accept_shift.3|default_if_none:'-' }}
+        {{ accept_shift.request__note|default_if_none:'-' }}
       </div>
       <div>
         <strong>{% translate 'En échange' %}</strong></br>
-        {% if accept.4 %}
-          {{ accept.4|date:"l, d.m.Y" }}</br>
-        {% elif accept.5 %}
+        {% if accept.given_shift__date %}
+          {{ accept.given_shift__date|date:"l, d.m.Y" }}</br>
+        {% elif accept.giver_shift__owner %}
           <span>Aucun congé en échange</span>
         {% else %}
           {% translate 'À discuter' %}
@@ -45,10 +41,6 @@
         {{ return_shift.depot|default_if_none:'' }}
       </div>
       <div>
-        <strong>{% translate 'Date' %}</strong></br>
-        {{ gifted.4|date:"l, d.m.Y" }}
-      </div>
-      <div>
         <strong>{% translate 'Horaire' %}</strong></br>
         {% if return_shift.start_hour %}
           {{ return_shift.start_hour|date:"H:i" }}</br>
@@ -61,20 +53,20 @@
         <strong>
           {% translate 'Collègue' %}
         </strong></br>
-        {{ gifted.1 }}</br>
-        {{ gifted.2 }}<br>
-        <span>{{ gifted.6 }}</span>
-        <a href="tel:{{ gifted.6 }}">
+        {{ gifted.giver_shift__owner__first_name }}</br>
+        {{ gifted.giver_shift__owner__last_name }}<br>
+        <span>{{ gifted.giver_shift__owner__phone_nb }}</span>
+        <a href="tel:{{ gifted.giver_shift__owner__phone_nb }}">
           <i class="fa-solid fa-square-phone"></i>
         </a>
       </div>
       <div>
         <strong>{% translate 'Notes' %}</strong></br>
-        {{ gifted.3|default_if_none:'-' }}
+        {{ gifted.request__note|default_if_none:'-' }}
       </div>
       <div>
         <strong>{% translate 'En échange' %}</strong></br>
-        {{ gifted.0|date:"l, d.m.Y" }}
+        {{ gifted.request__date|date:"l, d.m.Y" }}
       </div>
     </div>
   {% endfor %}
@@ -85,18 +77,14 @@
     <div id="info" class="info summary-shift">
       <div>
         <strong>{% translate 'Tour' %}</strong></br>
-        {{ accept_shift.0 }}</br>
-        {{ accept_shift.8|default_if_none:'' }}
-      </div>
-      <div>
-        <strong>{% translate 'Date' %}</strong></br>
-        {{ accept_shift.1|date:"l, d.m.Y" }}
+        {{ accept_shift.giver_shift__shift_name }}</br>
+        {{ accept_shift.giver_shift__depot|default_if_none:'' }}
       </div>
       <div>
         <strong>{% translate 'Horaire' %}</strong></br>
-        {% if accept_shift.2 %}
-          {{ accept_shift.2|date:"H:i" }}</br>
-          {{ accept_shift.3|date:"H:i" }}
+        {% if accept_shift.giver_shift__start_hour %}
+          {{ accept_shift.giver_shift__start_hour|date:"H:i" }}</br>
+          {{ accept_shift.giver_shift__end_hour|date:"H:i" }}
         {% else %}
           <span>-</span>
         {% endif %}
@@ -105,16 +93,16 @@
         <strong>
           {% translate 'Collègue' %}
         </strong></br>
-        {{ accept_shift.4 }}</br>
-        {{ accept_shift.5 }}<br>
-        <span>{{ accept_shift.7 }}</span>
-        <a href="tel:{{ accept_shift.7 }}">
+        {{ accept_shift.giver_shift__owner__first_name }}</br>
+        {{ accept_shift.giver_shift__owner__last_name }}<br>
+        <span>{{ accept_shift.giver_shift__owner__phone_nb }}</span>
+        <a href="tel:{{ accept_shift.giver_shift__owner__phone_nb }}">
           <i class="fa-solid fa-square-phone"></i>
         </a>
       </div>
       <div>
         <strong>{% translate 'Notes' %}</strong></br>
-        {{ accept_shift.6|default_if_none:'-' }}
+        {{ accept_shift.request__note|default_if_none:'-' }}
       </div>
     </div>
   {% endfor %}
