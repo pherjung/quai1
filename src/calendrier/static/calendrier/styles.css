@@ -176,6 +176,8 @@ body {
 #info {
   margin-top: 10px;
   margin-left: 10px;
+  border-left-style: double;
+  border-bottom-style: double;
 }
 
 .info > h3 {text-decoration: underline;}
@@ -185,6 +187,8 @@ body {
   grid-template-columns: repeat(3, 1fr);
   align-items: center;
   row-gap: 10px;
+  border-left-style: double;
+  border-bottom-style: double;
 }
 
 #shift_form > input,
@@ -212,6 +216,7 @@ input[type='checkbox'] {
 .detail-form > summary {
   font-size: 1.3em;
   font-weight: bold;
+  text-decoration: underline;
 }
 
 .info.gifted, .tendency-wish {
@@ -242,7 +247,9 @@ input[type='checkbox'] {
 
 .leave-wish, .schedule-wish, .helping-leave, .confirm-leave, .summary-leave, .accepted-leave-back, .helping-schedule {
   display: grid;
-  grid-template-columns: repeat(4, auto);
+  grid-template-columns: repeat(4, 25%);
+  border-bottom-style: dotted;
+  border-bottom-width: 1px;
 }
 
 .final-tendency, .final-tendency-shifts {
