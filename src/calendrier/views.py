@@ -201,7 +201,7 @@ def monthly_calendar(request):
 
                             swaped_tendency = shift['start_hour'] == swap1
 
-                    if ok_tendency_asker.filter(user_shifts__date=day).exclude(start_date=day):
+                    if ok_tendency_asker.filter(user_shifts__date=day):
                         if ok_tendency_asker.filter(confirmed=True):
                             top_div_bottom = 'wish-bottom-confirmed'
                         else:
