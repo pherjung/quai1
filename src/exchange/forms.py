@@ -106,7 +106,7 @@ class RequestForms(forms.Form):
                                  choices=[(False, _('Matin')),
                                           (True, _('Soir'))],
                                  required=False)
-    note = forms.CharField(label=_('Remarque'),
+    note = forms.CharField(label=_('Note'),
                            required=False,
                            widget=forms.Textarea(attrs={
                                'cols': 20,

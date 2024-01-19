@@ -32,7 +32,7 @@
               </div>
               <div>
                 {% if shifts.user_shifts.count == 1 %}
-                  <strong>{% translate 'Remarque' %}</strong></br>
+                  <strong>{% translate 'Note' %}</strong></br>
                   {{ shifts.request.note|default_if_none:'' }}
                 {% endif %}
               </div>

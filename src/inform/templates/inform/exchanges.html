@@ -15,7 +15,7 @@
         {{ data.request.user_shift.end_hour|time:"H:i" }}
       </div>
       <div>
-      <strong>{% translate 'Remarque' %}</strong><br>
+      <strong>{% translate 'Note' %}</strong><br>
         {{ data.request.note|default_if_none:'' }}
       </div>
       <div>
