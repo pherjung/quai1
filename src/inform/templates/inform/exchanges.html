@@ -3,7 +3,7 @@
 {% if request_leaves %}
   <h3>{% translate "Propositions d'échange" %}</h3>
   {% for data in request_leaves %}
-    <div id="info" class="info helping-leave">
+    <div class="helping-leave">
       <div>
         <strong>{% translate 'Tour' %}</strong></br>
         {{ data.request.user_shift.shift_name }}<br>

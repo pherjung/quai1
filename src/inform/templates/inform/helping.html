@@ -4,7 +4,7 @@
 
 {% if accepted_leaves %}
   {% for accept in accepted_leaves %}
-    <div id="info" class="info accepted-leave">
+    <div class="accepted-leave">
       <div>
         <strong>{% translate 'Tour' %}</strong><br>
         {{ accept.request.user_shift.shift_name }}</br>
@@ -56,7 +56,7 @@
 
 {% if return_leave %}
   {% for return in return_leave %}
-    <div id="info" class="info accepted-leave-back">
+    <div class="accepted-leave-back">
       <div>
         <strong>
           {% translate 'Collègue' %}
@@ -82,7 +82,7 @@
 
 {% if accepted_shifts %}
   {% for accept_shift in accepted_shifts %}
-    <div id="info" class="info accepted-shift">
+    <div class="accepted-shift">
       <div>
         <strong>{% translate 'Tour' %}</strong><br>
         {{ accept_shift.request.user_shift.shift_name }}</br>
@@ -117,8 +117,8 @@
 {% endif %}
 
 {% if accepted_tendencies %}
-  <div id="info" class="info accepted-tendency-parent">
-    <div id="info" class="info accepted-tendency">
+  <div class="accepted-tendency-parent">
+    <div class="accepted-tendency">
       <div>
         <strong>{% translate 'Tour' %}</strong><br>
         {{ accepted_tendencies.0.shift_name }}</br>
@@ -146,7 +146,7 @@
       </div>
     </div>
     {% for shift in accepted_tendencies.all|slice:"1:" %}
-      <div id="info" class="info accepted-tendency-shifts">
+      <div class="accepted-tendency-shifts">
         <div>
           {{ shift.shift_name }}<br>
           {{ shift.depot|default_if_none:'' }}

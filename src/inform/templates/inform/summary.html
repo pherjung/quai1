@@ -2,7 +2,7 @@
 
 {% if accepted_leaves %}
   {% for accept in accepted_leaves %}
-    <div id="info" class="info summary-leave">
+    <div class="summary-leave">
       <div>
         <strong>
           {% translate 'Collègue' %}
@@ -34,7 +34,7 @@
 
 {% if return_leave %}
   {% for gifted in return_leave %}
-    <div id="info" class="info summary-return-leave">
+    <div class="summary-return-leave">
       <div>
         <strong>{% translate 'Tour' %}</strong></br>
         {{ return_shift.shift_name }}</br>
@@ -74,7 +74,7 @@
 
 {% if accepted_shifts %}
   {% for accept_shift in accepted_shifts %}
-    <div id="info" class="info summary-shift">
+    <div class="summary-shift">
       <div>
         <strong>{% translate 'Tour' %}</strong></br>
         {{ accept_shift.giver_shift__shift_name }}</br>
@@ -109,12 +109,12 @@
 {% endif %}
 
 {% if possibility %}
-  <div id="info" class="info summary-possibility">
+  <div class="summary-possibility">
     <div>
       <strong>Possibilité sélectionnée</strong>
     </div>
   </div>
-  <div id="info" class="info summary-possibility-shifts">
+  <div class="summary-possibility-shifts">
     {% for shift in possibility.given_shifts.all %}
     {% with firstname=shift.owner.first_name|add:' ' lastname=shift.owner.last_name %}
       <div>
@@ -123,7 +123,7 @@
     {% endwith %}
     {% endfor %}
   </div>
-  <div id="info" class="info summary-tendency">
+  <div class="summary-tendency">
     <div>
       <strong>{% translate 'Tour' %}</strong><br>
       {{ possibility.given_shifts.all.0.shift_name }}<br>
@@ -153,7 +153,7 @@
     </div>
   </div>
     {% for shift in possibility.given_shifts.all|slice:"1:" %}
-      <div id="info" class="info summary-tendency-shifts">
+      <div class="summary-tendency-shifts">
         <div>
           {{ shift.shift_name }}<br>
           {{ shift.depot|default_if_none:'' }}

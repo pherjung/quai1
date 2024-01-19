@@ -13,7 +13,7 @@
               {{ form.request }}
               {{ form.date }}
             {% endif %}
-            <div id="info" class="info help-tendency">
+            <div class="help-tendency">
               <div>
                 <strong>{% translate 'Plage à échanger' %}</strong><br>
                 {{ form.variant|get_bound_item:forloop.counter0 }}
@@ -39,7 +39,7 @@
             </div>
             <details class="tendency-detail">
               <summary>{% translate 'Details' %}</summary>
-              <div id="info" class="info help-tendency">
+              <div class="help-tendency">
                 <div>
                   <strong>{% translate 'Date' %}</strong></br>
                   {{ shifts.user_shifts.all.0.date|date:"d.m.Y" }}
@@ -57,7 +57,7 @@
               </div>
               <hr>
               {% for shift in shifts.user_shifts.all|slice:"1:" %}
-                <div id="info" class="info help-tendency">
+                <div class="help-tendency">
                   <div>
                     {{ shift.date|date:"d.m.Y" }}
                   </div>

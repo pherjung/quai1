@@ -2,12 +2,12 @@
 
 {% if possibilities %}
   {% for possibility in possibilities %}
-      <div id="info" class="info final-possibility">
+      <div class="final-possibility">
         <div>
           <strong>Possibilité</strong>
         </div>
       </div>
-      <div id="info" class="info final-possibility-shits">
+      <div class="final-possibility-shits">
         {% for shift in possibility.given_shifts.all %}
           {% with firstname=shift.owner.first_name|add:' ' lastname=shift.owner.last_name %}
             <div>
@@ -30,12 +30,12 @@
   <details>
     <summary><strong>Afficher les possibilités potentiellement illégales</strong></summary>
   {% for illegal in illegal_possibilities %}
-      <div id="info" class="info final-illegal-tendency">
+      <div class="final-illegal-tendency">
         <div>
           <strong>Possibilité illégale</strong>
         </div>
       </div>
-      <div id="info" class="info final-illegal-tendency-shifts">
+      <div class="final-illegal-tendency-shifts">
         {% for shift in illegal.given_shifts.all %}
           {% with firstname=shift.owner.first_name|add:' ' lastname=shift.owner.last_name %}
             <div>
@@ -51,7 +51,7 @@
 {% if accepted_tendencies %}
   {% for shifts in accepted_tendencies %}
     {% with firstname=shifts.giver_shifts.all.0.owner.first_name|add:' ' lastname=shifts.giver_shifts.all.0.owner.last_name %}
-      <div id="info" class="info final-tendency">
+      <div class="final-tendency">
         <div>
           <strong>{% translate 'Tour' %}</strong><br>
           {{ shifts.giver_shifts.all.0.shift_name }}<br>
@@ -80,7 +80,7 @@
       </div>
     {% endwith %}
     {% for shift in shifts.giver_shifts.all|slice:"1:" %}
-      <div id="info" class="info final-tendency-shifts">
+      <div class="final-tendency-shifts">
         <div>
           {{ shift.shift_name }} {{ shift.depot|default_if_none:'' }}
         </div>

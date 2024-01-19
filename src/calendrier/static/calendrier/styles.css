@@ -169,7 +169,7 @@ body {
 .default-swap {background-color: lightgrey;}
 .shift, .leave, .tendency {background-color: green;}
 
-#info {
+.info {
   margin-top: 10px;
   margin-left: 10px;
 }
@@ -210,7 +210,7 @@ input[type='checkbox'] {
   font-weight: bold;
 }
 
-.info.gifted {
+.gifted {
   display: grid;
   grid-template-columns: repeat(3, auto);
 }

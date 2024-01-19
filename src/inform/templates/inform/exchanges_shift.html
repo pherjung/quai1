@@ -3,7 +3,7 @@
 {% if request_shifts %}
   <h3>{% translate "Propositions d'échange" %}</h3>
   {% for shift in request_shifts %}
-    <div id="info" class="info helping-schedule">
+    <div class="helping-schedule">
       <div>
         <strong>{% translate 'Tour' %}</strong></br>
         {{ shift.request.user_shift.shift_name }}</br>
@@ -28,7 +28,7 @@
         </form>
       </div>
     </div>
-    <div class="info">
+    <div>
       {% with know=skills|get_item:shift.id %}
         {% include 'inform/skills.html' %}
       {% endwith %}

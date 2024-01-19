@@ -5,7 +5,7 @@
 {% endif %}
 
 {% if tendency %}
-  <div id="info" class="info tendency-wish">
+  <div class="tendency-wish">
     <div>
       <strong>{% translate 'Date' %}</strong></br>
       {% translate 'du' %} {{ tendency.0.start_date|date:"l, d.m.Y" }}</br>
@@ -36,7 +36,7 @@
 {% endif %}
 
 {% if wishes %}
-  <div id="info" class="info leave-wish">
+  <div class="leave-wish">
     <div>
       <strong>{% translate 'Souhait' %}</strong></br>
       {% translate 'Congé' %}
@@ -57,7 +57,7 @@
 {% endif %}
 
 {% if schedules %}
-  <div id="info" class="info schedule-wish">
+  <div class="schedule-wish">
     <div>
       <strong>{% translate 'Souhait' %}</strong></br>
       {% if schedules.0.start_hour1 or schedules.0.start_hour2%}
