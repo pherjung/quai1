@@ -227,6 +227,10 @@ input[type='checkbox'] {
   padding-bottom: 20px;
 }
 
+.skill {
+  color: red;
+}
+
 .info-skill {
   height: 200px;
   overflow: scroll;
