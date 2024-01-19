@@ -59,10 +59,6 @@ body {
   .box.responsive {
     display: block;
   }
-
-  #full_date {
-    display: inline-block;
-  }
 }
 
 .week_day {

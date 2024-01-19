@@ -154,7 +154,6 @@ function printForms(obj) {
   } else {
     details.removeAttribute("open");
   }
-  // }
 }
 
 function toggleSelected(obj) {
@@ -191,7 +190,6 @@ function switchDisplay(obj) {
       element.remove();
     });
 
-    document.querySelectorAll('.info')
     if (obj.localName === 'div' && date_cal != date_form?.id) {
       printForms(obj);
       connection = true;
