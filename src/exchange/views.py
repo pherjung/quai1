@@ -251,7 +251,12 @@ def save_update_shift(request):
                 log = logs.first()
                 query = search_shifts(request.user, log, date, False)
                 shifts = all_shifts(date, query, request.user)
-                helps.exclude(giver_shift__in=shifts).delete()
+                to_delete = helps.exclude(giver_shift__in=shifts)
+                channel_layer = get_channel_layer()
+                for user in to_delete:
+                    notify(date, channel_layer, user.giver_shift.owner.id, 'delete')
+
+                to_delete.delete()
                 write_legal_shifts(log.user_shift, shifts, log)
 
     return HttpResponseRedirect(url)
