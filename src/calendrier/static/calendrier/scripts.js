@@ -438,17 +438,18 @@ function from_between(name) {
   text = document.getElementById('info_' + name);
   if (field1 && field2) {
     text.innerHTML = gettext('Entre :');
-  } else {
-      switch(name) {
-        case 'start':
-        case 'start_modify':
-          text.innerHTML = gettext('Dès :');
-          break;
-        case 'end':
-        case 'end_modify':
-          text.innerHTML = gettext("Jusqu'à :");
-          break;
-      }
+  }
+  else if (field1 || field2) {
+    switch(name) {
+      case 'start':
+      case 'start_modify':
+        text.innerHTML = gettext('Dès :');
+        break;
+      case 'end':
+      case 'end_modify':
+        text.innerHTML = gettext("Jusqu'à :");
+        break;
+    }
   }
 
 }
