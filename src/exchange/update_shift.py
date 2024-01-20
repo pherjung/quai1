@@ -111,16 +111,17 @@ def write_legal_leaves(user, log_id, user_shift):
     # Save shifts
     for give_it in available_leaves:
         # Check if available leave is not already a gift
-        Request_leave.objects.get_or_create(  # Here create again
+        ask = Request_leave.objects.get_or_create(  # Here create again
             giver_shift=give_it,
             validated=False,
             request=log_id,
         )
-        notify(log_id.date, channel_layer, give_it.owner.id, 'leave')
-        notify_mail(log_id.date, give_it.owner, 'leave')
-        logger.info("Ask %s if he can swap his leave the %s with %s", give_it.owner,
-                                                                      log_id.date,
-                                                                      log_id.user)
+        if ask[1]:
+            notify(log_id.date, channel_layer, give_it.owner.id, 'leave')
+            notify_mail(log_id.date, give_it.owner, 'leave')
+            logger.info("Ask %s if he can swap his leave the %s with %s", give_it.owner,
+                                                                          log_id.date,
+                                                                          log_id.user)
 
 
 def search_shifts(user, form, form_date, switch):
