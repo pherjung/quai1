@@ -15,11 +15,12 @@ class AcceptDeclineDateForm(forms.Form):
         cleaned_data = super().clean()
         accept_decline_date = cleaned_data.get('accept_decline_date')
         datepicker = cleaned_data.get('datepicker')
+        accept = self.data.get('status') == 'Accept'
 
         if accept_decline_date != 'default' and datepicker:
             raise ValidationError("Both fields are filled")
 
-        if accept_decline_date == 'default' and not datepicker:
+        if accept_decline_date == 'default' and not datepicker and accept:
             raise ValidationError("One of the fields should be filled.")
 
         if datepicker:
