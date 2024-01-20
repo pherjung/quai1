@@ -140,20 +140,21 @@ function printForms(obj) {
   row_forms.className = 'info';
   var box = document.getElementById('box');
   box.className += " responsive";
-  info.append(box);
-  displayRelevantForm(obj);
-  const details = info.querySelector('details');
+  const details = box.querySelector('details');
+  if ( !(['middle helping', 'middle wish'].includes(class_div))) {
+    details.setAttribute("open", "");
+  } else {
+    details.removeAttribute("open");
+  }
+
   if (['middle give', 'middle received', 'middle gift'].includes(class_div)) {
     details.className = "detail-form hidden";
   } else {
     details.className = "detail-form";
   }
 
-  if ( !(['middle helping', 'middle wish'].includes(class_div))) {
-    details.setAttribute("open", "");
-  } else {
-    details.removeAttribute("open");
-  }
+  info.append(box);
+  displayRelevantForm(obj);
 }
 
 function toggleSelected(obj) {
