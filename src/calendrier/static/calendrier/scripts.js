@@ -261,6 +261,35 @@ function tendency(date, obj) {
 
 }
 
+function modify_wish(event, obj, wish) {
+  event.preventDefault();
+  const csrftoken = getCookie('csrftoken');
+  const formData = new FormData(obj);
+  const data = new URLSearchParams();
+  for (const pair of formData) {
+    data.append(pair[0], pair[1]);
+  }
+  fetch('/calendar/update-' + wish, {
+    headers: {
+      'X-CSRFToken': csrftoken,
+    },
+    method: 'POST',
+    body: data,
+    credentials: 'same-origin',
+  })
+    .then((response) => response.text())
+    .then((data) => {
+      const info = obj.closest('.info');
+      info.innerHTML = data;
+      if (wish == 'shift/') {
+      start_now('start_modify');
+      from_between('start_modify');
+      start_now('end_modify');
+      from_between('end_modify');
+    }
+  })
+  }
+
 function displayBlock(obj, id) {
   var full_date = obj.id
   var shift = obj.querySelector("#shift");
@@ -337,7 +366,6 @@ function displayRelevantForm(obj) {
     case 'request_leave':
       document.getElementById("schedule1").style.display = "none";
       document.getElementById("schedule2").style.display = "none";
-      document.getElementById("schedule3").style.display = "none";
       document.getElementById("start").style.display = "none";
       document.getElementById("end").style.display = "none";
       document.querySelector('#id_start').checked = false;
@@ -354,7 +382,6 @@ function displayRelevantForm(obj) {
     case 'schedule':
       document.getElementById("schedule1").style.display = "";
       document.getElementById("schedule2").style.display = "";
-      document.getElementById("schedule3").style.display = "";
       document.getElementById("start").style.display = "";
       document.getElementById("end").style.display = "";
       document.getElementById("tendency1").style.display = "none";
@@ -365,7 +392,6 @@ function displayRelevantForm(obj) {
       document.getElementById("tendency2").style.display = "";
       document.getElementById("schedule1").style.display = "none";
       document.getElementById("schedule2").style.display = "none";
-      document.getElementById("schedule3").style.display = "none";
       document.getElementById("start").style.display = "none";
       document.getElementById("end").style.display = "none";
       document.querySelector('#id_start').checked = false;
@@ -399,10 +425,6 @@ function start_now(name) {
     document.getElementById(name).style.display = "none";
 
   }
-
-  start = document.getElementById('id_start').checked;
-  end = document.getElementById('id_end').checked;
-
 }
 
 function from_between(name) {
@@ -414,9 +436,11 @@ function from_between(name) {
   } else {
       switch(name) {
         case 'start':
+        case 'start_modify':
           text.innerHTML = gettext('Dès :');
           break;
         case 'end':
+        case 'end_modify':
           text.innerHTML = gettext("Jusqu'à :");
           break;
       }

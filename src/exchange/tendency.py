@@ -19,13 +19,11 @@ from operator import itemgetter
 
 logger = logging.getLogger('quai1')
 
-@login_required
-def dates(request):
+def return_end_tendency(date, user):
     "Return dates to toggle tendency"
-    date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
-    first_day_serie = find_2serie(True, date, request.user, False)
+    first_day_serie = find_2serie(True, date, user, False)
     first_day_serie += timedelta(days=1)
-    day_before_weekend = find_2serie(False, date, request.user, False)
+    day_before_weekend = find_2serie(False, date, user, False)
     day_before_weekend -= timedelta(days=1)
     serie_start = True
     list_dates = []
@@ -43,6 +41,13 @@ def dates(request):
             list_dates.append(date.date())
 
     list_dates.sort(reverse=True)
+    return serie_start, list_dates, tendencies
+
+
+@login_required
+def dates(request):
+    date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
+    serie_start, list_dates, tendencies = return_end_tendency(date, request.user)
     context = {'serie_start': serie_start,
                'dates': list_dates,
                'tendencies': tendencies}

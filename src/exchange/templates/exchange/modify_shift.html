@@ -1,0 +1,46 @@
+{% load i18n %}
+
+{% block content %}
+  <h3>{% translate "Modifier votre tour" %}</h3>
+  <div>
+    <form class="form-update-shift" action="update-shift/save/" method="post">
+      {% csrf_token %}
+      {{ form.leave }}
+      {{ form.date }}
+      <div class="column1">
+        {{ form.request_leave }}
+      </div>
+      <div id="schedule1_modify" class="column1"> 
+        {{ form.start_modify.label }}
+        {{ form.start_modify }}
+      </div>
+      <div id="start_modify" class="column2">
+        <span id="info_start_modify"></span>
+        {{ form.start_modify_hour_1 }} - {{ form.start_modify_hour_2 }}
+        {{ form.tolerance_start }}
+      </div>
+      <p id="schedule2_modify" class="column1">
+        {{ form.end_modify.label }}
+        {{ form.end_modify }}
+      </p>
+      <p id="end_modify" class="column2">
+        <span id="info_end_modify"></span>
+        {{ form.end_modify_hour_1 }} - {{ form.end_modify_hour_2 }}
+        {{ form.tolerance_end }}
+      </p>
+      <div id="public-modify" class="column1">
+        {{ form.public.label}}
+        {{ form.public}}
+      </div>
+      <p class="column1">
+        {{ form.note.label }} :
+      </p>
+      <div class="column1">
+        {{ form.note }}
+      </div>
+      <p class="column1">
+        <input value="{% translate 'Annuler' %}" name="cancel" type="submit"></input>
+        <input value="{% translate 'Sauvegarder' %}" name="save-shift" type="submit"></input>
+      </p>
+    </form>
+{% endblock %}

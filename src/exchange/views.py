@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, time
 import logging
 from channels.layers import get_channel_layer
 from django.contrib.auth.decorators import login_required
@@ -10,12 +10,14 @@ from django.db.models import Q
 
 from quai1.const import RES
 from quai1.notification import notify
+from calendarManager.update import all_shifts
+from calendarManager.main import update_tendency as up_tendency
 from calendrier.models import Shift
-from .forms import LeaveForms, RequestForms
-from .models import Give_leave, TakeLeave, Request_shift_log, Request_leave_log, Request_tendency_log
+from .forms import LeaveForms, RequestForms, ModifyLeaveForm, RequestLeaveForm, RequestShiftForm, RequestTendencyForm
+from .models import Give_leave, TakeLeave, Request_shift_log, Request_shift, Request_leave_log, Request_tendency_log
 from .update_shift import search_shifts, search_work, write_legal_leaves, write_legal_shifts
 from .rest_time import start_end_hour, horary
-from .tendency import check_depot, exclude, tendency_query, filter_users, keep_legal_donors, save_tendencies
+from .tendency import return_end_tendency, check_depot, exclude, tendency_query, filter_users, keep_legal_donors, save_tendencies
 
 
 logger = logging.getLogger('quai1')
@@ -153,5 +155,156 @@ def modify_shift(request):
                 context = {'date': form_date,
                            'wish': wish_txt}
                 return render(request, "exchange/duplicate.html", context)
+
+    return HttpResponseRedirect(url)
+
+
+@login_required
+def update_leave(request):
+    "Let user update his wish"
+    if request.method == 'POST':
+        form = ModifyLeaveForm(request.POST)
+        if form.is_valid():
+            log = Request_leave_log.objects.get(user=request.user, id=form.cleaned_data['leave'])
+            data = {
+                'date': form.cleaned_data['date'].strftime("%d.%m.%Y"),
+                'leave': form.cleaned_data['leave'],
+                'note': log.note,
+                'public': log.public
+            }
+            new_form = RequestLeaveForm(initial=data)
+            return render(request, 'exchange/modify_leave.html', {'form': new_form})
+
+
+@login_required
+def save_update_leave(request):
+    "Save updated leave"
+    url = reverse('calendar')
+    if request.method == 'POST':
+        form = RequestLeaveForm(request.POST)
+        if form.is_valid():
+            date = form.cleaned_data['date']
+            url = f"{reverse('calendar')}?month={date.year}-{date.month}"
+            log = Request_leave_log.objects.filter(
+                user=request.user,
+                id=form.cleaned_data['leave'],
+                date=date,
+            )
+            if 'save-leave' in request.POST:
+                log.update(
+                    note=form.cleaned_data['note'],
+                    public=form.cleaned_data['public'],
+                )
+
+    return HttpResponseRedirect(url)
+
+
+@login_required
+def update_shift(request):
+    "Let user update his wish"
+    if request.method == 'POST':
+        form = ModifyLeaveForm(request.POST)
+        if form.is_valid():
+            log = Request_shift_log.objects.get(user=request.user, id=form.cleaned_data['leave'])
+            start = any([log.start_hour1, log.start_hour2])
+            end = any([log.end_hour1, log.end_hour2])
+            data = {
+                'date': form.cleaned_data['date'].strftime("%d.%m.%Y"),
+                'leave': form.cleaned_data['leave'],
+                'start_modify': start,
+                'start_modify_hour_1': log.start_hour1,
+                'start_modify_hour_2': log.start_hour2,
+                'end_modify': end,
+                'end_modify_hour_1': log.end_hour1,
+                'end_modify_hour_2': log.end_hour2,
+                'note': log.note,
+                'public': log.public
+            }
+            new_form = RequestShiftForm(initial=data)
+            return render(request, 'exchange/modify_shift.html', {'form': new_form})
+
+
+@login_required
+def save_update_shift(request):
+    "Save updated shift"
+    url = reverse('calendar')
+    if request.method == 'POST':
+        form = RequestShiftForm(request.POST)
+        if form.is_valid():
+            date = form.cleaned_data['date']
+            url = f"{reverse('calendar')}?month={date.year}-{date.month}"
+            logs = Request_shift_log.objects.filter(
+                user=request.user,
+                id=form.cleaned_data['leave'],
+                date=date,
+            )
+            if 'save-shift' in request.POST:
+                helps = Request_shift.objects.filter(request=logs.first())
+                logs.update(
+                    start_hour1=form.cleaned_data['start_modify_hour_1'],
+                    start_hour2=form.cleaned_data['start_modify_hour_2'],
+                    end_hour1=form.cleaned_data['end_modify_hour_1'],
+                    end_hour2=form.cleaned_data['end_modify_hour_2'],
+                    note=form.cleaned_data['note'],
+                    public=form.cleaned_data['public'],
+                )
+                log = logs.first()
+                query = search_shifts(request.user, log, date, False)
+                shifts = all_shifts(date, query, request.user)
+                helps.exclude(giver_shift__in=shifts).delete()
+                write_legal_shifts(log.user_shift, shifts, log)
+
+    return HttpResponseRedirect(url)
+
+
+@login_required
+def update_tendency(request):
+    "Let user update his wish"
+    if request.method == 'POST':
+        form = ModifyLeaveForm(request.POST)
+        if form.is_valid():
+            log = Request_tendency_log.objects.get(user=request.user, id=form.cleaned_data['leave'])
+            date = datetime.combine(form.cleaned_data['date'], time(0, 0))
+            data = return_end_tendency(date, request.user)
+            choices = []
+            for i in data[1]:
+                choices.append((i, i.strftime('%d.%m.%Y')))
+
+            data = {
+                'date': date.strftime("%d.%m.%Y"),
+                'tendency': log.tendency,
+                'leave': form.cleaned_data['leave'],
+                'note': log.note,
+                'public': log.public
+            }
+            new_form = RequestTendencyForm(initial=data)
+            new_form.fields['date_tendency'].choices = choices
+            return render(request, 'exchange/modify_tendency.html', {'form': new_form})
+
+
+@login_required
+def save_update_tendency(request):
+    "Save updated tendency"
+    url = reverse('calendar')
+    if request.method == 'POST':
+        form = RequestTendencyForm(request.POST)
+        form.fields['date_tendency'].choices = [(request.POST.get('date_tendency'), '')]
+        if form.is_valid():
+            date = form.cleaned_data['date']
+            url = f"{reverse('calendar')}?month={date.year}-{date.month}"
+            log = Request_tendency_log.objects.filter(
+                user=request.user,
+                # Rename leave to wish
+                id=form.cleaned_data['leave'],
+                start_date=date,
+            )
+            if 'save-tendency' in request.POST:
+                log.update(
+                    end_date=form.cleaned_data['date_tendency'],
+                    tendency=form.cleaned_data['tendency'],
+                    note=form.cleaned_data['note'],
+                    public=form.cleaned_data['public'],
+                )
+                up_tendency(request.user, log)
 
     return HttpResponseRedirect(url)

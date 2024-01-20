@@ -25,6 +25,12 @@
     </div>
     <div>
       </br>
+      <form id="modify-tendency-form" method="POST" onsubmit="modify_wish(event, this, 'tendency/')">
+        {% csrf_token %}
+        {{ tendency_form }}
+        <input value="tendency" name="shift" type="hidden">
+        <input value="{% translate 'Modifier' %}" name="update" type="submit"></input>
+      </form>
       <form action="wish/delete/" method="post">
         {% csrf_token %}
         {{ tendency_form }}
@@ -46,10 +52,15 @@
       {{ wishes.0.note|default_if_none:'' }}
     </div>
     <div>
-      <form action="wish/delete/" method="post">
+      <form id="modify-leave-form" method="POST" onsubmit="modify_wish(event, this, 'leave/')">
         {% csrf_token %}
         {{ wishes_form }}
-        <input value="leave" name="shift" type="hidden">
+        <input value="{% translate 'Modifier' %}" name="update" type="submit"></input>
+      </form>
+      <form action="wish/delete/" method="POST">
+        {% csrf_token %}
+        {{ wishes_form }}
+        <input value="leave" name="shift" type="hidden" class="delete-leave">
         <input value="{% translate 'Supprimer' %}" name="status" type="submit"></input>
       </form>
     </div>
@@ -87,11 +98,16 @@
       {{ schedules.0.note|default_if_none:'' }}
     </div>
     <div>
-      <form action="wish/delete/" method="post">
+      <form id="modify-shift-form" method="POST" onsubmit="modify_wish(event, this, 'shift/')">
+        {% csrf_token %}
+        {{ schedules_form }}
+        <input value="{% translate 'Modifier' %}" name="update" type="submit"></input>
+      </form>
+      <form action="wish/delete/" method="POST">
         {% csrf_token %}
         {{ schedules_form }}
         <input value="shift" name="shift" type="hidden">
-        <input value="{% translate 'Supprimer' %}" name="status" type="submit"></input>
+        <input value="{% translate 'Supprimer' %}" name="delete-shift" type="submit"></input>
       </form>
     </div>
   </div>
