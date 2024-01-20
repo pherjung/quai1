@@ -424,6 +424,10 @@ function start_now(name) {
 
   } else {
     document.getElementById(name).style.display = "none";
+    const text = document.getElementById('info_' + name);
+    text.innerText = '';
+    const field1 = document.getElementById('id_' + name + '_hour_1').value = '';
+    const field2 = document.getElementById('id_' + name + '_hour_2').value = '';
 
   }
 }
