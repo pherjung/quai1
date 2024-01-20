@@ -172,9 +172,8 @@ body {
 .info {
   margin-top: 10px;
   margin-left: 10px;
+  margin-bottom: 20px;
 }
-
-.info > h3 {text-decoration: underline;}
 
 #leave_form, #shift_form {
   display: grid;
@@ -220,6 +219,7 @@ input[type='checkbox'] {
 .detail-form > summary {
   font-size: 1.3em;
   font-weight: bold;
+  text-decoration: underline;
 }
 
 .gifted, .tendency-wish {
@@ -254,9 +254,11 @@ input[type='checkbox'] {
   margin-bottom: 10px;
 }
 
-.tendency-wish, .leave-wish, .schedule-wish, .helping-leave, .confirm-leave, .summary-leave, .accepted-leave-back, .helping-schedule {
+.leave-wish, .schedule-wish, .helping-leave, .confirm-leave, .summary-leave, .accepted-leave-back, .helping-schedule {
   display: grid;
   grid-template-columns: repeat(4, 25%);
+  border-bottom-style: dotted;
+  border-bottom-width: 1px;
 }
 
 .final-tendency, .final-tendency-shifts {
@@ -267,6 +269,7 @@ input[type='checkbox'] {
 .accepted-shift, .confirm-shift, .summary-shift, .summary-tendency, .summary-tendency-shifts {
   display: grid;
   grid-template-columns: repeat(5, 160px);
+  margin-top: 30px;
   margin-bottom: 30px;
 }
 
