@@ -245,7 +245,7 @@ def check_serie(shifts):
     start = shifts.first().date
     end = shifts.last().date
     range_date = (end-start).days+1
-    user_shifts = shifts.filter(Q(shift_name__in=RES) | Q(start_hour__isnull=False))
+    user_shifts = shifts.exclude(shift_name__in=LEAVES)
     return len(user_shifts) == range_date
 
 
