@@ -402,14 +402,23 @@ def confirm_leave(request):
             leave_log_id = form.cleaned_data['request_leave']
             exchanged_date = form.cleaned_data['return_date']
             request_leave = Request_leave.objects.get(id=leave_log_id)
+            req = request_leave.request
             if exchanged_date != '0001-01-01':
-                shift = Shift.objects.get(date=exchanged_date,
-                                          owner=request.user)
+                giver = request_leave.giver_shift.owner
+                shift = Shift.objects.get(date=exchanged_date, owner=request.user)
+                giver_shift = Shift.objects.get(date=exchanged_date, owner=giver)
+                # Remove given wished date
+                other_helps = Request_leave.objects.filter(
+                    giver_shift__owner=giver,
+                    wished_dates__date=exchanged_date,
+                )
+                for other_wish in other_helps:
+                    other_wish.wished_dates.remove(giver_shift)
+
                 # Asker side
                 Give_leave.objects.update_or_create(
                     shift=shift,
-                    defaults={'given': True,
-                              'who': request_leave.giver_shift.owner},
+                    defaults={'given': True, 'who': giver},
                 )
                 # Donor side
                 Give_leave.objects.filter(shift=request_leave.giver_shift).update(
@@ -430,7 +439,7 @@ def confirm_leave(request):
             ).update(validated=True, given_shift=shift)
             logger.info("Leave on %s confirmed by %s. He'll work for %s the %s", date,
                                                                                  request.user,
-                                                                                 request_leave.giver_shift.owner,
+                                                                                 giver,
                                                                                  exchanged_date)
             Request_leave.objects.filter(
                 Q(request__user=request.user) |
