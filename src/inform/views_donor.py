@@ -154,7 +154,7 @@ def accept_tendency(request):
         url = f"{reverse('calendar')}?month={date.year}-{date.month}"
         # User decline the tendency
         if not accepted:
-            request_id = form.cleaned_data['request']
+            request_id = request.POST.get('request')
             req = Request_tendency.objects.filter(
                 request=request_id,
                 donor=request.user
