@@ -6,7 +6,7 @@
 {% block content %}
   <h2>{%translate 'Inscription' %}</h2>
   <h4>{%translate 'Tous les champs sont obligatoires' %}</h4>
-  <form method="POST" action={% url "save_account" %}>
+  <form method="POST">
     {% csrf_token %}
     {{ form.as_p  }}
     <button type="submit">{%translate 'Inscription' %}</button>

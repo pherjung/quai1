@@ -23,10 +23,6 @@ class LoginView(auth_views.LoginView):
 def sign_up_view(request):
     form = CustomUserCreationForm()
     template_name = 'registration/signup.html'
-    return render(request, template_name, context={'form': form})
-
-
-def save_account(request):
     if request.method == 'POST':
         form = CustomUserCreationForm(request.POST)
         if form.is_valid():
@@ -35,6 +31,8 @@ def save_account(request):
             login(request, user)
             logger.info("%s created", user)
             return HttpResponseRedirect(reverse('update'))
+
+    return render(request, template_name, context={'form': form})
 
 
 def url_file():
