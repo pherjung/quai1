@@ -20,18 +20,21 @@ class LoginView(auth_views.LoginView):
     form_class = User
 
 
-def SignUpView(request):
+def sign_up_view(request):
     form = CustomUserCreationForm()
     template_name = 'registration/signup.html'
+    return render(request, template_name, context={'form': form})
+
+
+def save_account(request):
     if request.method == 'POST':
         form = CustomUserCreationForm(request.POST)
         if form.is_valid():
             user = form.save()
-            [user.depot.add(depot) for depot in form.cleaned_data['depot']]
+            user.depot.set(form.cleaned_data['depot'])
             login(request, user)
             logger.info("%s created", user)
             return HttpResponseRedirect(reverse('update'))
-    return render(request, template_name, context={'form': form})
 
 
 def url_file(request):
