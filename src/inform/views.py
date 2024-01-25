@@ -436,6 +436,9 @@ def confirm_leave(request):
                                                                                  giver,
                                                                                  exchanged_date)
             to_del = Request_leave.objects.filter(request=req).exclude(id=leave_log_id)
+            channel_layer = get_channel_layer()
+            for delete in to_del:
+                notify(req.date, channel_layer, delete.giver_shift.owner.id, 'delete')
             to_del.delete()
             Request_leave_log.objects.filter(user=request.user, id=req.id).update(active=False)
 
