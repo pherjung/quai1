@@ -206,17 +206,9 @@ def update_shift(request):
         form = ModifyLeaveForm(request.POST)
         if form.is_valid():
             log = Request_shift_log.objects.get(user=request.user, id=form.cleaned_data['leave'])
-            start = any([log.start_hour1, log.start_hour2])
-            end = any([log.end_hour1, log.end_hour2])
             data = {
                 'date': form.cleaned_data['date'].strftime("%d.%m.%Y"),
                 'leave': form.cleaned_data['leave'],
-                'start_modify': start,
-                'start_modify_hour_1': log.start_hour1,
-                'start_modify_hour_2': log.start_hour2,
-                'end_modify': end,
-                'end_modify_hour_1': log.end_hour1,
-                'end_modify_hour_2': log.end_hour2,
                 'note': log.note,
                 'public': log.public
             }
