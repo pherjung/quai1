@@ -420,36 +420,24 @@ def confirm_leave(request):
                     shift=shift,
                     defaults={'given': True, 'who': giver},
                 )
-                # Donor side
+                # Donor side case he gives his leave
                 Give_leave.objects.filter(shift=request_leave.giver_shift).update(
                     given=True,
                     who=request.user)
 
-                req = Request_leave_log.objects.filter(
-                    user=request_leave.giver_shift.owner,
-                    date=exchanged_date,
-                )
-                Request_leave.objects.filter(request=req.first()).update(accepted=False)
-                req.update(active=False)
+                req.active = False
+                req.save()
             else:
                 shift = None
 
-            Request_leave.objects.filter(
-                id=leave_log_id
-            ).update(validated=True, given_shift=shift)
+            Request_leave.objects.filter(id=leave_log_id).update(validated=True, given_shift=shift)
             logger.info("Leave on %s confirmed by %s. He'll work for %s the %s", date,
                                                                                  request.user,
                                                                                  giver,
                                                                                  exchanged_date)
-            Request_leave.objects.filter(
-                Q(request__user=request.user) |
-                Q(giver_shift__owner=request_leave.giver_shift.owner),
-                request__date=request_leave.request.user_shift.date,
-            ).exclude(id=leave_log_id).delete()
-            Request_leave_log.objects.filter(
-                user=request.user,
-                id=request_leave.request.id,
-            ).update(active=False)
+            to_del = Request_leave.objects.filter(request=req).exclude(id=leave_log_id)
+            to_del.delete()
+            Request_leave_log.objects.filter(user=request.user, id=req.id).update(active=False)
 
     return HttpResponseRedirect(url)
 
