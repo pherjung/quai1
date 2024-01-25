@@ -70,8 +70,8 @@ def update_skills(request):
             user = request.user
             user.route.clear()
             user.vehicle.clear()
-            [user.route.add(el) for el in user_skills.cleaned_data['route']]
-            [user.vehicle.add(it) for it in user_skills.cleaned_data['vehicle']]
+            user.route.set(user_skills.cleaned_data['route'])
+            user.vehicle.set(user_skills.cleaned_data['vehicle'])
             user.save()
             logger.info("%s updated his skills", user)
             return redirect(to='skills')
