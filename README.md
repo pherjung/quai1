@@ -29,5 +29,10 @@ docker container exec -it django python manage.py shell
 ```
 
 ## How-To access dev website from another machine
-If you need to test the website from on another machine, disable all stuff related to caddy in the docker-compose.yml file.
+If you need to test the website on another machine, disable all stuff related to caddy in the docker-compose.yml file and add after the section `networks` for the container `django`:
+```
+ports
+  - '8000:8000'
+```
+
 Set the IP Adress to `ALLOWED_HOSTS` in the file `.env.dev` and in the `settings.py` file comment everything related to SSL and Cookies.
