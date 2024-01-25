@@ -147,53 +147,38 @@ def search_shifts(user, form, form_date, switch):
         tolerance_end = form.tolerance_end
         tolerance_start = form.tolerance_start
 
-    query = {'date': form_date,
-             'depot__in': user.depot.all(),
-             }
-    condition = 0
-    condition += bool(start_hour1)
-    condition += bool(start_hour2)
-    condition += 3 if end_hour1 else 0
-    condition += 3 if end_hour2 else 0
-    match condition:
-        # Search starting from start_minus
-        case 1:
-            start = start_hour1 if start_hour1 else start_hour2
-            minus = datetime.combine(form_date, start) - tolerance_start
-            query['start_hour__gt'] = minus
-        # Search between start_minus and start_plus
-        case 2:
-            minus = datetime.combine(form_date, start_hour1) - tolerance_start
-            plus = datetime.combine(form_date, start_hour2) + tolerance_start
-            query['start_hour__range'] = [minus, plus]
-        # Search starting from end_minus
-        # Search between requested time
-        case 3:
-            end = end_hour1 if end_hour1 else end_hour2
-            plus = datetime.combine(form_date, end) + tolerance_end
-            if plus.time() <= time(6, 0):
-                plus += timedelta(hours=24)
-            query['end_hour__lt'] = plus
-        # Search between end_minus and end_plus
-        case 6:
-            minus = datetime.combine(form_date, end_hour1) - tolerance_end
-            if minus.time() <= time(6, 0):
-                minus += timedelta(hours=24)
-            plus = datetime.combine(form_date, end_hour2) + tolerance_end
-            if plus.time() <= time(6, 0):
-                plus += timedelta(hours=24)
-            query['end_hour__range'] = [minus, plus]
-        case 4:
-            start = start_hour1 if start_hour1 else start_hour2
-            minus = datetime.combine(form_date, start) - tolerance_start
-            end = end_hour1 if end_hour1 else end_hour2
-            plus = datetime.combine(form_date, end) + tolerance_end
-            if plus.time() <= time(6, 0):
-                plus += timedelta(hours=24)
-            query['start_hour__gt'] = minus
-            query['end_hour__lt'] = plus
-        case _:
-            logger.error("Wrong case when constructing query for searching shifts")
+    query = {
+        'date': form_date,
+        'depot__in': user.depot.all(),
+    }
+    # Search starting from start_minus
+    if start_hour1 or start_hour2:
+        start = start_hour1 if start_hour1 else start_hour2
+        minus = datetime.combine(form_date, start) - tolerance_start
+        query['start_hour__gte'] = minus
+    # Search between start_minus and start_plus
+    if start_hour1 and start_hour2:
+        plus = datetime.combine(form_date, start_hour2) + tolerance_start
+        query['start_hour__lte'] = plus
+    # Search starting from end_minus
+    # Search between requested time
+    if end_hour1 or end_hour2:
+        end = end_hour1 if end_hour1 else end_hour2
+        plus = datetime.combine(form_date, end) + tolerance_end
+        if plus.time() <= time(6, 0):
+            plus += timedelta(hours=24)
+        query['end_hour__lte'] = plus
+    # Search between end_minus and end_plus
+    if end_hour1 and end_hour2:
+        minus = datetime.combine(form_date, end_hour1) - tolerance_end
+        if minus.time() <= time(6, 0):
+            minus += timedelta(hours=24)
+        plus = datetime.combine(form_date, end_hour2) + tolerance_end
+        if plus.time() <= time(6, 0):
+            plus += timedelta(hours=24)
+        query['end_hour__gte'] = minus
+        query['end_hour__lte'] = plus
+
     return query
 
 
