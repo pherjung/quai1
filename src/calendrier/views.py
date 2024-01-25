@@ -88,16 +88,20 @@ def monthly_calendar(request):
                     return_leave = gifted_leaves.filter(who=request.user,
                                                         shift__date=day,
                                                         given=True)
-                    if given_gift or return_leave:
-                        accepted = 'fa-arrow-right-arrow-left'
-
                     if given_gift:
+                        accepted = 'fa-arrow-right-arrow-left'
                         top_div = 'received'
                         validated_gift = True
+                        if given_gift.first().shift.shift_name not in LEAVES:
+                            swaped = 'green'
+
 
                     if return_leave:
+                        accepted = 'fa-arrow-right-arrow-left'
                         top_div = 'give'
                         validated_gift = True
+                        if return_leave.first().shift.shift_name not in LEAVES:
+                            swaped = 'green'
 
                     # User ask for help
                     div_leave = asked_leaves.filter(date=day)
@@ -208,7 +212,9 @@ def monthly_calendar(request):
                             top_div_bottom = 'wish-bottom'
 
                     validated = validated_shift or validated_leave or validated_tendency or validated_gift
-                    swaped = 'green' if swaped_shift or swaped_leave or swaped_tendency else 'red'
+                    if swaped_shift or swaped_leave or swaped_tendency:
+                        swaped = 'green'
+
                     if len(ok_shift_giver) > 0:
                         if not ok_shift_giver.first()[0]:
                             top_div = 'helping'
