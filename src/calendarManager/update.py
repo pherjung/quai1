@@ -1,9 +1,8 @@
 import logging
-from django.db.models import Q
 
-from quai1.const import RES, LEAVES
+from django.db.models import Q
+from quai1.const import RES
 from calendrier.models import Shift
-from exchange.models import Request_shift
 from exchange.rest_time import start_end_hour
 
 

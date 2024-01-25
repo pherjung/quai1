@@ -37,7 +37,7 @@ def save_account(request):
             return HttpResponseRedirect(reverse('update'))
 
 
-def url_file(request):
+def url_file():
     file_lang = f'url_sopre_{get_language()}.pdf'
     file = os.path.join('login', 'static', 'login', file_lang)
     return FileResponse(open(file, 'rb'))
