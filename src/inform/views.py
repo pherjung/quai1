@@ -164,7 +164,7 @@ def delete_wish(request):
                     Request_shift_log.objects.filter(
                         id=form.cleaned_data['leave'],
                         user=request.user,
-                    ).update(active=False)
+                    ).delete()
                 case 'tendency':
                     tendencies = Request_tendency.objects.filter(
                         request__id=form.cleaned_data['leave'],
@@ -182,7 +182,7 @@ def delete_wish(request):
                     Request_tendency_log.objects.filter(
                         id=form.cleaned_data['leave'],
                         user=request.user,
-                    ).update(active=False)
+                    ).delete()
                 case 'leave':
                     leaves = Request_leave.objects.filter(
                         request__id=form.cleaned_data['leave'],
@@ -200,7 +200,7 @@ def delete_wish(request):
                     Request_leave_log.objects.filter(
                         user=request.user,
                         id=form.cleaned_data['leave'],
-                    ).update(active=False)
+                    ).delete()
     else:
         DeleteForm()
 
