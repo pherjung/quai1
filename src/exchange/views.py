@@ -13,11 +13,11 @@ from quai1.notification import notify
 from calendarManager.update import all_shifts
 from calendarManager.main import update_tendency as up_tendency
 from calendrier.models import Shift
-from .forms import LeaveForms, RequestForms, ModifyLeaveForm, RequestLeaveForm, RequestShiftForm, RequestTendencyForm
-from .models import Give_leave, TakeLeave, Request_shift_log, Request_shift, Request_leave_log, Request_tendency_log
+from . import forms
+from . import models as md
+from . import tendency as td
 from .update_shift import search_shifts, search_work, write_legal_leaves, write_legal_shifts
 from .rest_time import start_end_hour, horary
-from .tendency import return_end_tendency, check_depot, exclude, tendency_query, filter_users, keep_legal_donors, save_tendencies
 
 
 logger = logging.getLogger('quai1')
@@ -27,22 +27,22 @@ def gift_leave(request):
     "Gift a leave"
     url = reverse('calendar')
     if request.method == 'POST':
-        form = LeaveForms(request.POST)
+        form = forms.LeaveForms(request.POST)
         try:
             if form.is_valid():
                 cleaned_date = form.cleaned_data['date']
                 form_date = datetime.strptime(cleaned_date, "%Y-%m-%d")
                 give = Shift.objects.get(date=form_date, owner=request.user)
                 public = form.cleaned_data['public']
-                gift = Give_leave.objects.create(shift=give, public=public)
+                gift = md.Give_leave.objects.create(shift=give, public=public)
                 work = search_work(request.user, form_date)
                 objs = []
                 channel_layer = get_channel_layer()
                 for shift in work:
-                    objs.append(TakeLeave(receiver=shift.owner, request=gift, shift=shift))
+                    objs.append(md.TakeLeave(receiver=shift.owner, request=gift, shift=shift))
                     notify(form_date, channel_layer, shift.owner.id, 'holiday')
 
-                TakeLeave.objects.bulk_create(objs)
+                md.TakeLeave.objects.bulk_create(objs)
                 # Notify each connected users
                 logger.info("%s gifted his leave from %s", request.user, cleaned_date)
         except IntegrityError:
@@ -58,7 +58,7 @@ def modify_shift(request):
     "Ask for a leave, to change the shift or to change the tendency"
     url = reverse('calendar')
     if request.method == 'POST':
-        form = RequestForms(request.POST)
+        form = forms.RequestForms(request.POST)
         if form.is_valid():
             requested_date = form.cleaned_data['date']
             form_date = datetime.strptime(requested_date, "%Y-%m-%d")
@@ -72,7 +72,7 @@ def modify_shift(request):
             try:
                 match wish:
                     case 'request_leave':
-                        wishes = Request_leave_log.objects.create(
+                        wishes = md.Request_leave_log.objects.create(
                             user=request.user,
                             date=form_date,
                             user_shift=user_shift,
@@ -93,7 +93,7 @@ def modify_shift(request):
                                   Q(start_hour__lt=hour_range['start_hour']) |
                                   Q(end_hour__gt=hour_range['end_hour'])
                                   ).distinct()
-                        log = Request_shift_log.objects.create(
+                        log = md.Request_shift_log.objects.create(
                             user=request.user,
                             user_shift=user_shift,
                             date=form_date,
@@ -113,15 +113,15 @@ def modify_shift(request):
                         end_hour = horary(False, tendency_end, request.user)
                         asker_shifts = Shift.objects.filter(owner=request.user,
                                                             date__range=[form_date, tendency_end])
-                        query = check_depot(asker_shifts)
+                        query = td.check_depot(asker_shifts)
                         # Not sexy at all. Need to find out how to normalize a ChoiceField to boolean
                         tendency = form.cleaned_data['tendency'] == 'True'
-                        illegal = tendency_query(request.user, hour_range['start_hour'], end_hour)
-                        excluded_horary = exclude(form_date, tendency_end, tendency)
+                        illegal = td.tendency_query(request.user, hour_range['start_hour'], end_hour)
+                        excluded_horary = td.exclude(form_date, tendency_end, tendency)
                         # Search for people working on the same date range
                         shifts = Shift.objects.filter(query)
                         shifts = shifts.exclude(illegal | excluded_horary).order_by('owner', 'date')
-                        log = Request_tendency_log.objects.create(
+                        log = md.Request_tendency_log.objects.create(
                             user=request.user,
                             start_date=form_date,
                             end_date=tendency_end,
@@ -134,15 +134,15 @@ def modify_shift(request):
                                                                                       form_date,
                                                                                       tendency_end)
                         # Keep only legal possibilities and save them
-                        donors = filter_users(shifts.order_by().distinct('id'))
+                        donors = td.filter_users(shifts.order_by().distinct('id'))
                         logger.info("Found %s donors", len(donors))
                         donations = []
                         asker_shifts = asker_shifts.values_list('depot', 'start_hour', 'end_hour')
                         for donor in donors:
-                            donations.extend(keep_legal_donors(list(donor), tendency, asker_shifts))
+                            donations.extend(td.keep_legal_donors(list(donor), tendency, asker_shifts))
 
                         for donation in donations:
-                            save_tendencies(log, donation[0], donation[1], donation[2])
+                            td.save_tendencies(log, donation[0], donation[1], donation[2])
             except IntegrityError:
                 match wish:
                     case 'request_leave':
@@ -163,16 +163,16 @@ def modify_shift(request):
 def update_leave(request):
     "Let user update his wish"
     if request.method == 'POST':
-        form = ModifyLeaveForm(request.POST)
+        form = forms.ModifyLeaveForm(request.POST)
         if form.is_valid():
-            log = Request_leave_log.objects.get(user=request.user, id=form.cleaned_data['leave'])
+            log = md.Request_leave_log.objects.get(user=request.user, id=form.cleaned_data['leave'])
             data = {
                 'date': form.cleaned_data['date'].strftime("%d.%m.%Y"),
                 'leave': form.cleaned_data['leave'],
                 'note': log.note,
                 'public': log.public
             }
-            new_form = RequestLeaveForm(initial=data)
+            new_form = forms.RequestLeaveForm(initial=data)
             return render(request, 'exchange/modify_leave.html', {'form': new_form})
 
 
@@ -181,11 +181,11 @@ def save_update_leave(request):
     "Save updated leave"
     url = reverse('calendar')
     if request.method == 'POST':
-        form = RequestLeaveForm(request.POST)
+        form = forms.RequestLeaveForm(request.POST)
         if form.is_valid():
             date = form.cleaned_data['date']
             url = f"{reverse('calendar')}?month={date.year}-{date.month}"
-            log = Request_leave_log.objects.filter(
+            log = md.Request_leave_log.objects.filter(
                 user=request.user,
                 id=form.cleaned_data['leave'],
                 date=date,
@@ -203,16 +203,16 @@ def save_update_leave(request):
 def update_shift(request):
     "Let user update his wish"
     if request.method == 'POST':
-        form = ModifyLeaveForm(request.POST)
+        form = forms.ModifyLeaveForm(request.POST)
         if form.is_valid():
-            log = Request_shift_log.objects.get(user=request.user, id=form.cleaned_data['leave'])
+            log = md.Request_shift_log.objects.get(user=request.user, id=form.cleaned_data['leave'])
             data = {
                 'date': form.cleaned_data['date'].strftime("%d.%m.%Y"),
                 'leave': form.cleaned_data['leave'],
                 'note': log.note,
                 'public': log.public
             }
-            new_form = RequestShiftForm(initial=data)
+            new_form = forms.RequestShiftForm(initial=data)
             return render(request, 'exchange/modify_shift.html', {'form': new_form})
 
 
@@ -221,17 +221,17 @@ def save_update_shift(request):
     "Save updated shift"
     url = reverse('calendar')
     if request.method == 'POST':
-        form = RequestShiftForm(request.POST)
+        form = forms.RequestShiftForm(request.POST)
         if form.is_valid():
             date = form.cleaned_data['date']
             url = f"{reverse('calendar')}?month={date.year}-{date.month}"
-            logs = Request_shift_log.objects.filter(
+            logs = md.Request_shift_log.objects.filter(
                 user=request.user,
                 id=form.cleaned_data['leave'],
                 date=date,
             )
             if 'save-shift' in request.POST:
-                helps = Request_shift.objects.filter(request=logs.first())
+                helps = md.Request_shift.objects.filter(request=logs.first())
                 logs.update(
                     start_hour1=form.cleaned_data['start_modify_hour_1'],
                     start_hour2=form.cleaned_data['start_modify_hour_2'],
@@ -258,11 +258,11 @@ def save_update_shift(request):
 def update_tendency(request):
     "Let user update his wish"
     if request.method == 'POST':
-        form = ModifyLeaveForm(request.POST)
+        form = forms.ModifyLeaveForm(request.POST)
         if form.is_valid():
-            log = Request_tendency_log.objects.get(user=request.user, id=form.cleaned_data['leave'])
+            log = md.Request_tendency_log.objects.get(user=request.user, id=form.cleaned_data['leave'])
             date = datetime.combine(form.cleaned_data['date'], time(0, 0))
-            data = return_end_tendency(date, request.user)
+            data = td.return_end_tendency(date, request.user)
             choices = []
             for i in data[1]:
                 choices.append((i, i.strftime('%d.%m.%Y')))
@@ -274,7 +274,7 @@ def update_tendency(request):
                 'note': log.note,
                 'public': log.public
             }
-            new_form = RequestTendencyForm(initial=data)
+            new_form = forms.RequestTendencyForm(initial=data)
             new_form.fields['date_tendency'].choices = choices
             return render(request, 'exchange/modify_tendency.html', {'form': new_form})
 
@@ -284,12 +284,12 @@ def save_update_tendency(request):
     "Save updated tendency"
     url = reverse('calendar')
     if request.method == 'POST':
-        form = RequestTendencyForm(request.POST)
+        form = forms.RequestTendencyForm(request.POST)
         form.fields['date_tendency'].choices = [(request.POST.get('date_tendency'), '')]
         if form.is_valid():
             date = form.cleaned_data['date']
             url = f"{reverse('calendar')}?month={date.year}-{date.month}"
-            log = Request_tendency_log.objects.filter(
+            log = md.Request_tendency_log.objects.filter(
                 user=request.user,
                 # Rename leave to wish
                 id=form.cleaned_data['leave'],

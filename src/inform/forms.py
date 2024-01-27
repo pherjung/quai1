@@ -4,8 +4,6 @@ from datetime import datetime
 from django import forms
 from django.utils.translation import gettext_lazy as _
 from django.core.exceptions import ValidationError
-from calendrier.models import Shift
-from exchange.models import Request_leave
 import re
 
 
@@ -31,8 +29,7 @@ class AcceptDeclineDateForm(forms.Form):
 
         return cleaned_data
 
-    date = forms.DateField(label="",
-                           widget=forms.HiddenInput())
+    date = forms.DateField(label="", widget=forms.HiddenInput())
     accept_decline_date = forms.ChoiceField(label="",
                                             required=False,
                                             choices=[],
@@ -141,10 +138,8 @@ class ValidateLeaveForm(forms.Form):
         self.fields['return_date'].choices = self.choices
 
     form_id = forms.IntegerField(label="", widget=forms.HiddenInput())
-    date = forms.DateField(label="",
-                           widget=forms.HiddenInput())
-    request_leave = forms.CharField(label="",
-                                    widget=forms.HiddenInput())
+    date = forms.DateField(label="", widget=forms.HiddenInput())
+    request_leave = forms.CharField(label="", widget=forms.HiddenInput())
     return_date = forms.ChoiceField(label="",
                                     choices=[],
                                     widget=forms.Select())

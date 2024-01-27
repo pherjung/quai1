@@ -283,11 +283,11 @@ function modify_wish(event, obj, wish) {
       const info = obj.closest('.info');
       info.innerHTML = data;
       if (wish == 'shift/') {
-      start_now('start_modify');
-      from_between('start_modify');
-      start_now('end_modify');
-      from_between('end_modify');
-    }
+        start_now('start_modify');
+        from_between('start_modify');
+        start_now('end_modify');
+        from_between('end_modify');
+      }
   })
   }
 

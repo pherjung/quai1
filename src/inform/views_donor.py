@@ -1,20 +1,20 @@
 import logging
 import re
 from datetime import datetime
+from channels.layers import get_channel_layer
 
 from django.contrib.auth.decorators import login_required
 from django.utils.translation import gettext_lazy as _
 from django.shortcuts import render
 from django.http import HttpResponseRedirect
 from django.urls import reverse
-from channels.layers import get_channel_layer
 from django.core.mail import send_mail
 from quai1.const import RES
 from quai1.notification import notify
 from calendrier.models import Shift
 from exchange.models import Request_leave, TakeLeave, Request_shift, Request_tendency
 import inform.possibility as poss
-from .forms import AcceptDeclineDateForm, AcceptDeclineShiftForm, AcceptDeclineTendencyForm
+from . import forms
 
 
 
@@ -34,10 +34,10 @@ def accept(request):
         match kind:
             case 'shift':
                 dates = None
-                form = AcceptDeclineShiftForm(request.POST)
+                form = forms.AcceptDeclineShiftForm(request.POST)
             case _:
                 wished_back = request.POST['accept_decline_date']
-                form = AcceptDeclineDateForm(request.POST)
+                form = forms.AcceptDeclineDateForm(request.POST)
                 form.fields['accept_decline_date'].choices = [(wished_back, (wished_back))]
 
         if form.is_valid():
@@ -136,9 +136,9 @@ def accept(request):
     else:
         url = reverse('calendar')
         if 'accept_decline_date' in request.POST:
-            AcceptDeclineDateForm()
+            forms.AcceptDeclineDateForm()
         else:
-            AcceptDeclineShiftForm()
+            forms.AcceptDeclineShiftForm()
 
     return HttpResponseRedirect(url)
 
@@ -165,7 +165,7 @@ def accept_tendency(request):
                                                                           req.first().end_date)
             return HttpResponseRedirect(url)
 
-        form = AcceptDeclineTendencyForm(request.POST, initial=request.POST)
+        form = forms.AcceptDeclineTendencyForm(request.POST, initial=request.POST)
         if form.is_valid():
             date = form.cleaned_data['date']
             variant = form.cleaned_data['variant']
@@ -217,6 +217,6 @@ def accept_tendency(request):
             return render(request, "inform/no_tendency.html")
     else:
         url = reverse('calendar')
-        AcceptDeclineTendencyForm()
+        forms.AcceptDeclineTendencyForm()
 
     return HttpResponseRedirect(url)

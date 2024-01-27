@@ -1,11 +1,10 @@
 import json
 from datetime import datetime
 import logging
+from channels.layers import get_channel_layer
 
 from django.contrib.auth.decorators import login_required
-from channels.layers import get_channel_layer
 from django.utils.translation import gettext_lazy as _
-from django.core.mail import send_mail
 from django.template.defaulttags import register
 from django.shortcuts import render
 from django.http import HttpResponseRedirect
@@ -13,11 +12,11 @@ from django.urls import reverse
 from django.db.models import Q
 from quai1.const import LEAVES, RES
 from quai1.notification import notify
-from exchange.models import Request_leave, Request_leave_log, Give_leave, TakeLeave, Request_shift, Request_shift_log, Request_tendency, Request_tendency_log, Request_tendency_possibility
+import exchange.models as md
 from exchange.update_shift import exclude_illegal
 from calendrier.models import Shift
 from skills.views import compare
-from .forms import AcceptDeclineDateForm, AcceptDeclineShiftForm, AcceptDeclineTendencyForm, DeleteForm, ValidateForm, ValidateLeaveForm
+from . import forms
 
 
 logger = logging.getLogger('quai1')
@@ -35,7 +34,7 @@ def get_bound_item(bound, position):
 @login_required
 def gifts(request):
     date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
-    gifted_leaves = Give_leave.objects.filter(
+    gifted_leaves = md.Give_leave.objects.filter(
         shift__owner=request.user,
         shift__date=date,
         given=False,
@@ -47,7 +46,7 @@ def gifts(request):
             'date': date.date(),
             'leave': gifted_leaves.first()[0],
         }
-        gifts_form = DeleteForm(initial=data)
+        gifts_form = forms.DeleteForm(initial=data)
     else:
         gifts_form = None
 
@@ -59,7 +58,7 @@ def gifts(request):
 @login_required
 def wishes(request):
     date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
-    tendency = Request_tendency_log.objects.filter(
+    tendency = md.Request_tendency_log.objects.filter(
         user=request.user,
         start_date=date,
         active=True
@@ -70,9 +69,9 @@ def wishes(request):
             'date': date.date(),
             'leave': tendency.first()['id'],
         }
-        tendency_form = DeleteForm(initial=initial_data).as_p()
+        tendency_form = forms.DeleteForm(initial=initial_data).as_p()
 
-    user_wishes = Request_leave_log.objects.filter(
+    user_wishes = md.Request_leave_log.objects.filter(
         user=request.user,
         active=True,
         date=date,
@@ -83,9 +82,9 @@ def wishes(request):
             'date': date.date(),
             'leave': user_wishes.first()['id'],
         }
-        wish = DeleteForm(initial=initial_data).as_p()
+        wish = forms.DeleteForm(initial=initial_data).as_p()
 
-    schedules = Request_shift_log.objects.filter(
+    schedules = md.Request_shift_log.objects.filter(
         user=request.user,
         active=True,
         date=date,
@@ -102,7 +101,7 @@ def wishes(request):
             'date': date.date(),
             'leave': schedules.first()['id'],
         }
-        schedules_form = DeleteForm(initial=initial_data)
+        schedules_form = forms.DeleteForm(initial=initial_data)
 
     context_wish = {
         'tendency': tendency,
@@ -130,17 +129,17 @@ def delete_wish(request):
     url = reverse('calendar')
     if request.method == 'POST':
         channel_layer = get_channel_layer()
-        form = DeleteForm(request.POST)
+        form = forms.DeleteForm(request.POST)
         if form.is_valid():
             date = form.cleaned_data['date']
             url = f"{reverse('calendar')}?month={date.year}-{date.month}"
             match request.POST['shift']:
                 case 'gift':
-                    gifted = Give_leave.objects.filter(
+                    gifted = md.Give_leave.objects.filter(
                         shift=form.cleaned_data['leave'],
                         shift__owner=request.user
                     )
-                    gives = TakeLeave.objects.filter(request=gifted.first())
+                    gives = md.TakeLeave.objects.filter(request=gifted.first())
                     date_notify = gifted.first().shift.date
                     donors = gives.values_list('receiver__id', flat=True)
                     for user in donors:
@@ -149,7 +148,7 @@ def delete_wish(request):
                     gifted.delete()
                     logger.info("%s deletes his gifted leave", request.user)
                 case 'shift':
-                    shifts = Request_shift.objects.filter(
+                    shifts = md.Request_shift.objects.filter(
                         request__id=form.cleaned_data['leave'],
                         request__user=request.user,
                     )
@@ -161,12 +160,12 @@ def delete_wish(request):
                         shifts.delete()
 
                     logger.info("%s doesn't want to modify his shift anymore", request.user)
-                    Request_shift_log.objects.filter(
+                    md.Request_shift_log.objects.filter(
                         id=form.cleaned_data['leave'],
                         user=request.user,
                     ).delete()
                 case 'tendency':
-                    tendencies = Request_tendency.objects.filter(
+                    tendencies = md.Request_tendency.objects.filter(
                         request__id=form.cleaned_data['leave'],
                         user_shifts__owner=request.user,
                     )
@@ -179,12 +178,12 @@ def delete_wish(request):
                         tendencies.delete()
 
                     logger.info("%s doesn't want to modify his tendency anymore", request.user)
-                    Request_tendency_log.objects.filter(
+                    md.Request_tendency_log.objects.filter(
                         id=form.cleaned_data['leave'],
                         user=request.user,
                     ).delete()
                 case 'leave':
-                    leaves = Request_leave.objects.filter(
+                    leaves = md.Request_leave.objects.filter(
                         request__id=form.cleaned_data['leave'],
                         request__user=request.user,
                     )
@@ -197,12 +196,12 @@ def delete_wish(request):
                         leaves.delete()
 
                     logger.info("%s dooesn't want a leave anymore", request.user)
-                    Request_leave_log.objects.filter(
+                    md.Request_leave_log.objects.filter(
                         user=request.user,
                         id=form.cleaned_data['leave'],
                     ).delete()
     else:
-        DeleteForm()
+        forms.DeleteForm()
 
     return HttpResponseRedirect(url)
 
@@ -212,7 +211,7 @@ def retrieve_ungiven_leaves(request):
     "Donator side"
     date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
     # Recover all the leave the connected user can exchange
-    request_leaves = Request_leave.objects.filter(
+    request_leaves = md.Request_leave.objects.filter(
         giver_shift__date=date,
         giver_shift_id__owner=request.user,
         accepted=None)
@@ -222,7 +221,7 @@ def retrieve_ungiven_leaves(request):
     # Do not propose a leave if the donor already has one
     requester_ids_list = request_leaves.order_by().distinct(
         'request__user').values_list('request__user', flat=True)
-    gifted_leave = Give_leave.objects.filter(
+    gifted_leave = md.Give_leave.objects.filter(
         shift__owner__in=requester_ids_list,
         # shift__date__gte=datetime.now(),
         given=False
@@ -251,18 +250,19 @@ def retrieve_ungiven_leaves(request):
         default = [
             # ('0001-01-01', ('Aucun congé en retour')),
             ('default', ('Sélectionner des dates')),
-            ]
+        ]
         if values.exists():
             default = list(values) + default
 
-        form = AcceptDeclineDateForm()
+        form = forms.AcceptDeclineDateForm(initial=data)
         form.fields['date'].initial = date.date()
         form.fields['accept_decline_date'].choices = default
         given_leaves[i[0]] = form.as_p()
 
-    context = {'request_leaves': request_leaves.filter(request__date=date,
-                                                       accepted=None),
-               'given_leaves': given_leaves}
+    context = {
+        'request_leaves': request_leaves.filter(request__date=date, accepted=None),
+        'given_leaves': given_leaves
+    }
     return render(request, 'inform/exchanges.html', context)
 
 
@@ -272,7 +272,7 @@ def recover_ungiven_shifts(request):
     Recover all shifts the connected user can exchange
     """
     date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
-    req = Request_shift.objects.filter(
+    req = md.Request_shift.objects.filter(
         giver_shift_id__owner=request.user,
         request__date=date,
         accepted=None)
@@ -284,7 +284,7 @@ def recover_ungiven_shifts(request):
             'shift': item2.request.user_shift.shift_name,
             'kind': 'shift',
         }
-        shifts_forms[item2.request.user_shift] = AcceptDeclineShiftForm(initial=data).as_p()
+        shifts_forms[item2.request.user_shift] = forms.AcceptDeclineShiftForm(initial=data).as_p()
         skills[item2.id] = compare(item2.giver_shift.owner, item2.request.user)
 
     context = {'request_shifts': req,
@@ -299,7 +299,7 @@ def recover_ungiven_tendencies(request):
     Recover all tendency the connected user can exchange
     """
     date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
-    req = Request_tendency.objects.filter(
+    req = md.Request_tendency.objects.filter(
         start_date=date,
         donor=request.user,
         accepted=None).distinct('id')
@@ -314,7 +314,7 @@ def recover_ungiven_tendencies(request):
             'date': date.date(),
             'variant': variants,
         }
-        form = AcceptDeclineTendencyForm(initial=data)
+        form = forms.AcceptDeclineTendencyForm(initial=data)
         tendencies_forms[item] = form
         asker = req.filter(request=item).first().request.user
         skills[item] = compare(request.user, asker)
@@ -332,7 +332,7 @@ def recover_ungiven_tendencies(request):
 # Should be renamed to_confirm_leave
 def to_accept_leave(date, user):
     """Show accepted leaves"""
-    accepted_leaves = Request_leave.objects.filter(
+    accepted_leaves = md.Request_leave.objects.filter(
         request__user=user,
         request__date=date,
         accepted=True,
@@ -362,7 +362,7 @@ def to_accept_leave(date, user):
         if leave.no_wished_dates:
             legal_donor_wished_dates = [datetime(1, 1, 1)]
 
-        form = ValidateLeaveForm(
+        form = forms.ValidateLeaveForm(
             form_id=leave.id,
             request_leave=leave.id,
             date=date.date(),
@@ -391,7 +391,7 @@ def confirm_leave(request):
         leave_log_id = request.POST['request_leave']  # better key name
         date = datetime.strptime(request.POST['return_date'], '%Y-%m-%d')
         url = f"{reverse('calendar')}?month={date.year}-{date.month}"
-        form = ValidateLeaveForm(
+        form = forms.ValidateLeaveForm(
             request.POST,
             form_id=form_id,
             request_leave=int(leave_log_id),
@@ -401,14 +401,14 @@ def confirm_leave(request):
         if form.is_valid():
             leave_log_id = form.cleaned_data['request_leave']
             exchanged_date = form.cleaned_data['return_date']
-            request_leave = Request_leave.objects.get(id=leave_log_id)
+            request_leave = md.Request_leave.objects.get(id=leave_log_id)
             req = request_leave.request
             if exchanged_date != '0001-01-01':
                 giver = request_leave.giver_shift.owner
                 shift = Shift.objects.get(date=exchanged_date, owner=request.user)
                 giver_shift = Shift.objects.get(date=exchanged_date, owner=giver)
                 # Remove given wished date
-                other_helps = Request_leave.objects.filter(
+                other_helps = md.Request_leave.objects.filter(
                     giver_shift__owner=giver,
                     wished_dates__date=exchanged_date,
                 )
@@ -416,12 +416,12 @@ def confirm_leave(request):
                     other_wish.wished_dates.remove(giver_shift)
 
                 # Asker side
-                Give_leave.objects.update_or_create(
+                md.Give_leave.objects.update_or_create(
                     shift=shift,
                     defaults={'given': True, 'who': giver},
                 )
                 # Donor side case he gives his leave
-                Give_leave.objects.filter(shift=request_leave.giver_shift).update(
+                md.Give_leave.objects.filter(shift=request_leave.giver_shift).update(
                     given=True,
                     who=request.user)
 
@@ -430,17 +430,17 @@ def confirm_leave(request):
             else:
                 shift = None
 
-            Request_leave.objects.filter(id=leave_log_id).update(validated=True, given_shift=shift)
+            md.Request_leave.objects.filter(id=leave_log_id).update(validated=True, given_shift=shift)
             logger.info("Leave on %s confirmed by %s. He'll work for %s the %s", date,
                                                                                  request.user,
                                                                                  giver,
                                                                                  exchanged_date)
-            to_del = Request_leave.objects.filter(Q(request=req) | Q(giver_shift__owner=giver)).exclude(id=leave_log_id)
+            to_del = md.Request_leave.objects.filter(Q(request=req) | Q(giver_shift__owner=giver)).exclude(id=leave_log_id)
             channel_layer = get_channel_layer()
             for delete in to_del:
                 notify(req.date, channel_layer, delete.giver_shift.owner.id, 'delete')
             to_del.delete()
-            Request_leave_log.objects.filter(user=request.user, id=req.id).update(active=False)
+            md.Request_leave_log.objects.filter(user=request.user, id=req.id).update(active=False)
 
     return HttpResponseRedirect(url)
 
@@ -448,7 +448,7 @@ def confirm_leave(request):
 def to_accept_shift(date, user):
     """Show accepted shifts"""
     # Show accepted shifts
-    accepted_shifts = Request_shift.objects.filter(
+    accepted_shifts = md.Request_shift.objects.filter(
         request__user=user,
         request__date=date,
         accepted=True,
@@ -462,7 +462,7 @@ def to_accept_shift(date, user):
             'request_leave': switch.request.user_shift.id,
             'exchange': switch.giver_shift.id,
         }
-        shift_forms[switch.request.id] = ValidateForm(initial=data)
+        shift_forms[switch.request.id] = forms.ValidateForm(initial=data)
     context = {'accepted_shifts': accepted_shifts,
                'shift_forms': shift_forms}
     return context
@@ -472,11 +472,11 @@ def to_accept_shift(date, user):
 def confirm_shift(request):
     url = reverse('calendar')
     if request.method == 'POST':
-        form = ValidateForm(request.POST)
+        form = forms.ValidateForm(request.POST)
         if form.is_valid():
             date = form.cleaned_data['date']
             url = f"{reverse('calendar')}?month={date.year}-{date.month}"
-            request_shift = Request_shift.objects.filter(
+            request_shift = md.Request_shift.objects.filter(
                 request__user_shift=form.cleaned_data['request_leave'],
                 giver_shift=form.cleaned_data['exchange'],
             )
@@ -485,8 +485,8 @@ def confirm_shift(request):
             logger.info("%s confirmed to swap his shift with %s the %s", request.user,
                                                                          request_1.giver_shift.owner,
                                                                          request_1.request.date)
-            Request_shift.objects.filter(request=request_1.request).exclude(id=request_1.id).delete()
-            Request_shift_log.objects.filter(id=request_1.request.id).update(active=False)
+            md.Request_shift.objects.filter(request=request_1.request).exclude(id=request_1.id).delete()
+            md.Request_shift_log.objects.filter(id=request_1.request.id).update(active=False)
 
     return HttpResponseRedirect(url)
 
@@ -494,7 +494,7 @@ def confirm_shift(request):
 def to_accept_tendency(date, user):
     "Show accepted tendency"
     # Show legal possibilities
-    possibilities = Request_tendency_possibility.objects.filter(
+    possibilities = md.Request_tendency_possibility.objects.filter(
         request__user=user,
         request__start_date=date
     )
@@ -512,7 +512,7 @@ def to_accept_tendency(date, user):
                 'request_leave': date_range,
                 'exchange': switch.id,
             }
-            tendency_forms[switch.id] = ValidateForm(initial=data)
+            tendency_forms[switch.id] = forms.ValidateForm(initial=data)
             query = switch.given_shifts.order_by()
             values_raw = list(
                 query.values_list('date', 'owner__first_name', 'owner__last_name', 'shift_name')
@@ -535,7 +535,7 @@ def to_accept_tendency(date, user):
 
             mails[switch.id] = address[:-1]
 
-    accepted_tendencies = Request_tendency.objects.filter(
+    accepted_tendencies = md.Request_tendency.objects.filter(
         request__user=user,
         request__start_date=date,
         accepted=True,
@@ -554,13 +554,13 @@ def to_accept_tendency(date, user):
 def confirm_tendency(request):
     url = reverse('calendar')
     if request.method == 'POST':
-        form = ValidateForm(request.POST)
+        form = forms.ValidateForm(request.POST)
         if form.is_valid():
             date = form.cleaned_data['date']
             request_log = form.cleaned_data['form_id']
             exchange = form.cleaned_data['exchange']
             url = f"{reverse('calendar')}?month={date.year}-{date.month}"
-            possibilities = Request_tendency_possibility.objects.filter(
+            possibilities = md.Request_tendency_possibility.objects.filter(
                 request=request_log,
                 request__user=request.user
             )
@@ -568,7 +568,7 @@ def confirm_tendency(request):
             logger.info("%s choosed the possibility with ID %s", request.user, choosen.first().id)
             choosen.update(choosen=True)
             possibilities.exclude(id=exchange).update(choosen=False)
-            request_tendency = Request_tendency.objects.filter(
+            request_tendency = md.Request_tendency.objects.filter(
                 request=request_log,
                 request__user=request.user
             )
@@ -577,7 +577,7 @@ def confirm_tendency(request):
             accepted = request_tendency.filter(accepted=True, giver_shifts__in=choosen.values('given_shifts'))
             accepted.update(confirmed=True)
             request_tendency.filter(request=request_log).exclude(id__in=accepted).update(accepted=False)
-            Request_tendency_log.objects.filter(id=request_log).update(active=False)
+            md.Request_tendency_log.objects.filter(id=request_log).update(active=False)
 
     return HttpResponseRedirect(url)
 
@@ -586,7 +586,7 @@ def confirm_tendency(request):
 def helping(request):
     date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
     # Given leaves
-    accepted_leaves = Request_leave.objects.filter(
+    accepted_leaves = md.Request_leave.objects.filter(
         Q(giver_shift__date=date) | Q(given_shift__date=date),
         giver_shift_id__owner=request.user,
         accepted=True,
@@ -594,18 +594,18 @@ def helping(request):
     # Return leave
     return_leave = accepted_leaves.filter(given_shift__date=date)
     # Given shifts
-    accepted_shifts = Request_shift.objects.filter(
+    accepted_shifts = md.Request_shift.objects.filter(
         giver_shift_id__owner=request.user,
         request__date=date,
         accepted=True,
     )
     # Given tendencies
-    accepted_tendencies = Request_tendency.objects.filter(
+    accepted_tendencies = md.Request_tendency.objects.filter(
         giver_shifts__owner=request.user,
         start_date=date,
         accepted=True
     )
-    final = Request_tendency_possibility.objects.filter(
+    final = md.Request_tendency_possibility.objects.filter(
         request__in=accepted_tendencies.order_by('request').distinct().values('request'),
         choosen=True,
     ).distinct()
@@ -628,7 +628,7 @@ def helping(request):
 def summary_received(request):
     date = datetime.strptime(json.loads(request.body), '%Y-%m-%d')
     # Given leaves
-    accepted_leaves = Request_leave.objects.filter(
+    accepted_leaves = md.Request_leave.objects.filter(
         Q(giver_shift__date=date) | Q(given_shift__date=date),
         request__user=request.user,
         accepted=True,
@@ -650,7 +650,7 @@ def summary_received(request):
 
     return_shift = Shift.objects.filter(date=date, owner=owner)
     # Given shifts
-    accepted_shifts = Request_shift.objects.filter(
+    accepted_shifts = md.Request_shift.objects.filter(
         request__user=request.user,
         request__date=date,
         accepted=True,
@@ -666,7 +666,7 @@ def summary_received(request):
         'giver_shift__depot',
         )
     # Choosen possibility
-    possibility = Request_tendency_possibility.objects.filter(
+    possibility = md.Request_tendency_possibility.objects.filter(
         request__user=request.user,
         request__start_date=date,
         choosen=True

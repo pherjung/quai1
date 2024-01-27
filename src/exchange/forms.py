@@ -7,9 +7,7 @@ from django.core.exceptions import ValidationError
 
 class LeaveForms(forms.Form):
     # forms related to leave
-    OPTIONS = [
-        ('give_leave', _('Mettre le congé en concours')),
-    ]
+    OPTIONS = [('give_leave', _('Mettre le congé en concours'))]
     give_leave = forms.ChoiceField(label=_('Souhait'),
                                    choices=OPTIONS,
                                    required=True)

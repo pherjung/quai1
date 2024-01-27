@@ -1,4 +1,6 @@
 from datetime import datetime, timedelta
+from itertools import groupby
+from operator import itemgetter
 import json
 import logging
 from channels.layers import get_channel_layer
@@ -6,15 +8,13 @@ from channels.layers import get_channel_layer
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from django.utils.translation import gettext_lazy as _
-from django.db.models import Q, Count
+from django.db.models import Q
 from calendrier.models import Shift
 from exchange.rest_time import find_2serie, horary
-from .models import Request_tendency
 from quai1.const import LEAVES, RES
 from quai1.notification import notify
 from calendarManager.send_mail import notify_mail
-from itertools import groupby
-from operator import itemgetter
+from .models import Request_tendency
 
 
 logger = logging.getLogger('quai1')
