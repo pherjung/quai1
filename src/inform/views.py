@@ -485,14 +485,8 @@ def confirm_shift(request):
             logger.info("%s confirmed to swap his shift with %s the %s", request.user,
                                                                          request_1.giver_shift.owner,
                                                                          request_1.request.date)
-            Request_shift.objects.filter(
-                request__user_shift=form.cleaned_data['request_leave'],
-            ).exclude(
-                giver_shift=form.cleaned_data['exchange'],
-            ).delete()
-            Request_shift_log.objects.filter(
-                id=request_1.id,
-            ).update(active=False)
+            Request_shift.objects.filter(request=request_1.request).exclude(id=request_1.id).delete()
+            Request_shift_log.objects.filter(id=request_1.request.id).update(active=False)
 
     return HttpResponseRedirect(url)
 
