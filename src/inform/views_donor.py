@@ -9,7 +9,7 @@ from django.shortcuts import render
 from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.core.mail import send_mail
-from quai1.const import RES
+from quai1.const import LEAVES
 from quai1.notification import notify
 from calendrier.models import Shift
 from exchange.models import Request_leave, TakeLeave, Request_shift, Request_tendency
@@ -109,12 +109,12 @@ def accept(request):
                         try:
                             wish = Shift.objects.get(date=user_date,
                                                      owner=request.user)
-                            if wish.start_hour or wish.shift_name in RES:
+                            if wish.shift_name not in LEAVES:
                                 req.wished_dates.add(wish)
                         except Shift.DoesNotExist:
                             # User don't wish a leave back
                             if user_date == datetime(1, 1, 1):
-                                req.no_wished_dates =True
+                                req.no_wished_dates = True
                                 req.save()
                             else:
                                 continue
