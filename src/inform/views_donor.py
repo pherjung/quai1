@@ -21,6 +21,11 @@ from . import forms
 logger = logging.getLogger('quai1')
 
 
+def extract_dates(datepicker):
+    regex_match = r'[\d4]{4}-[\d]{2}-[\d]{2}'
+    return re.findall(regex_match, datepicker)
+
+
 @login_required
 def accept(request):
     """
@@ -73,12 +78,8 @@ def accept(request):
                 case _ as art if not art and accepted:
                     # 0001-01-01
                     wished_back = form.cleaned_data['accept_decline_date']
-                    selected_dates = []
                     if wished_back == 'default':
-                        datepicker = form.cleaned_data['datepicker']
-                        regex_match = r'[\d4]{4}-[\d]{2}-[\d]{2}'
-                        dates = re.findall(regex_match, datepicker)
-                        selected_dates.extend(dates)
+                        selected_dates = extract_dates(form.cleaned_data['datepicker'])
                     else:
                         selected_dates = []
 
