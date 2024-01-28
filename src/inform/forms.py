@@ -98,6 +98,11 @@ class AcceptDeclineTendencyForm(forms.Form):
     )
 
 
+class UpdateReturnLeaveForm(forms.Form):
+    "Let user update return leave"
+    request = forms.IntegerField(label="", widget=forms.HiddenInput())
+
+
 class ValidateForm(forms.Form):
     """Validated shift or leave"""
     form_id = forms.IntegerField(label="", widget=forms.HiddenInput())

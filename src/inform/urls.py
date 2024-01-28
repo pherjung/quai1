@@ -9,6 +9,8 @@ urlpatterns = [
     path('exchanges_tendency', views.recover_ungiven_tendencies),
     path('exchanges/accept/', views_donor.accept),
     path('exchanges/accept-tendency/', views_donor.accept_tendency),
+    path('update-accepted-leave/', views_donor.update_accepted_leave),
+    path('update-accepted-leave/save/', views_donor.save_update_accepted_leave),
     path('confirm_leave/', views.confirm_leave),
     path('confirm_shift/', views.confirm_shift),
     path('confirm_tendency/', views.confirm_tendency),

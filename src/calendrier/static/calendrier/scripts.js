@@ -288,6 +288,17 @@ function modify_wish(event, obj, wish) {
         start_now('end_modify');
         from_between('end_modify');
       }
+      if (wish == 'accepted-leave/') {
+        const input_field = document.querySelector('.form-control');
+        const lang = navigator.language.split('-')[0];
+        flatpickr.l10ns.default.firstDayOfWeek = 1;
+        input_field.flatpickr({
+          'locale': lang,
+          // minDate: "today",
+          mode: "multiple",
+          dateFormat: 'Y-m-d',
+        })
+      }
   })
   }
 

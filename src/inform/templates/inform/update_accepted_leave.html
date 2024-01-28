@@ -1,0 +1,12 @@
+{% load i18n %}
+
+<h3>{% translate 'Modifier le congé en retour' %}</h3>
+<div class="update-accepted-leave-form">
+    <form action="update-accepted-leave/save/" method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <input name="status" value="Accept" type="hidden"></input>
+        <input value="{% translate 'Annuler' %}" name="cancel" type="submit"></input>
+        <input value="{% translate 'Sauvegarder' %}" name="save-return-leave" type="submit"></input>
+    </form>
+</div>

@@ -610,6 +610,13 @@ def helping(request):
     )
     # Return leave
     return_leave = accepted_leaves.filter(given_shift__date=date)
+    # Let user update return leave
+    request_leave_log = accepted_leaves.values_list('request', flat=True)
+    if accepted_leaves:
+        form = forms.UpdateReturnLeaveForm(initial={'request': request_leave_log[0]})
+    else:
+        form = forms.UpdateReturnLeaveForm()
+
     # Given shifts
     accepted_shifts = md.Request_shift.objects.filter(
         giver_shift_id__owner=request.user,
@@ -636,6 +643,7 @@ def helping(request):
 
     context = {'accepted_leaves': accepted_leaves.filter(giver_shift__date=date),
                'return_leave': return_leave,
+               'return_leave_form': form,
                'accepted_shifts': accepted_shifts,
                'accepted_tendencies': swaped_days}
     return render(request, 'inform/helping.html', context)

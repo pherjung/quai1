@@ -222,3 +222,47 @@ def accept_tendency(request):
         forms.AcceptDeclineTendencyForm()
 
     return HttpResponseRedirect(url)
+
+
+def update_accepted_leave(request):
+    if request.method == 'POST':
+        form = forms.UpdateReturnLeaveForm(request.POST)
+        if form.is_valid():
+            request_leave = Request_leave.objects.filter(request_id=form.cleaned_data['request'],
+                                                         giver_shift__owner=request.user)
+            # Propagate datas from wished_dates
+            dates_raw = request_leave.values_list('wished_dates__date', flat=True)
+            dates = ', '.join(map(lambda x: x.strftime("%Y-%m-%d"), dates_raw))
+            data = {
+                'date': request_leave.first().request.date,
+                'request': request_leave.first().request.id,
+                'datepicker': dates,
+            }
+            form = forms.AcceptDeclineDateForm(initial=data)
+            form.fields['accept_decline_date'].choices = [('default', 'Sélectionner des dates')]
+
+    return render(request, "inform/update_accepted_leave.html", {'form': form})
+
+
+def save_update_accepted_leave(request):
+    url = reverse('calendar')
+    if request.method == 'POST':
+        form = forms.AcceptDeclineDateForm(request.POST)
+        form.fields['accept_decline_date'].choices = [('default', 'Sélectionner des dates')]
+        if form.is_valid():
+            date = form.cleaned_data['date']
+            url = f"{reverse('calendar')}?month={date.year}-{date.month}"
+            request_leave = Request_leave.objects.get(
+                request=form.cleaned_data['request'],
+                giver_shift__owner=request.user
+            )
+            if 'save-return-leave' in request.POST:
+                request_leave.wished_dates.clear()
+                new_dates = extract_dates(form.cleaned_data['datepicker'])
+                for wish_back in new_dates:
+                    wish_back_date = datetime.strptime(wish_back, "%Y-%m-%d")
+                    shift = Shift.objects.get(date=wish_back_date, owner=request.user)
+                    if shift.shift_name not in LEAVES:
+                        request_leave.wished_dates.add(shift)
+
+    return HttpResponseRedirect(url)
