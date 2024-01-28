@@ -365,12 +365,33 @@ def to_accept_leave(date, user):
         if leave.no_wished_dates:
             legal_donor_wished_dates = [datetime(1, 1, 1)]
 
-        form = forms.ValidateLeaveForm(
-            form_id=leave.id,
-            request_leave=leave.id,
-            date=date.date(),
-            dates=legal_donor_wished_dates
-        )
+        data = {
+            'form_id': leave.id,
+            'request_leave': leave.id,
+            'date': date.date(),
+            'dates': legal_donor_wished_dates
+        }
+        form = forms.ValidateLeaveForm(initial=data)
+        choices = []
+        for i in legal_donor_wished_dates:
+            if not isinstance(i, Shift) and i != datetime(1, 1, 1):
+                user = md.Request_leave.objects.get(
+                    id=leave.id).giver_shift.owner
+                a = Shift.objects.get(date=i, owner=user)
+            else:
+                a = i
+
+            if i != datetime(1, 1, 1):
+                depot = a.depot.name if a.depot else '-'
+                data = f"{a.date}, {depot}, {a.shift_name}"
+                choices.append((a.date, data))
+            else:
+                choices.append(('0001-01-01', 'Aucun congé souhaité en retour'))
+
+        if not choices:
+            choices.append(('default', 'Veuillez contacter votre collègue'))
+
+        form.fields['return_date'].choices = choices
         leave_forms[leave.id] = form.as_p()
         skills[leave.id] = compare(leave.request.user, leave.giver_shift.owner)
         if legal_donor_wished_dates:
@@ -389,21 +410,14 @@ def confirm_leave(request):
     "Asker confirm leave"
     url = reverse('calendar')
     if request.method == 'POST':
-        form_id = request.POST['form_id']
-        selected_date = request.POST['date']
-        leave_log_id = request.POST['request_leave']  # better key name
-        date = datetime.strptime(request.POST['return_date'], '%Y-%m-%d')
-        url = f"{reverse('calendar')}?month={date.year}-{date.month}"
-        form = forms.ValidateLeaveForm(
-            request.POST,
-            form_id=form_id,
-            request_leave=int(leave_log_id),
-            date=selected_date,
-            dates=[date],
-        )
+        return_date = request.POST['return_date']
+        form = forms.ValidateLeaveForm(request.POST)
+        form.fields['return_date'].choices = [(return_date, return_date)]
         if form.is_valid():
             leave_log_id = form.cleaned_data['request_leave']
             exchanged_date = form.cleaned_data['return_date']
+            date = datetime.strptime(exchanged_date, '%Y-%m-%d')
+            url = f"{reverse('calendar')}?month={date.year}-{date.month}"
             request_leave = md.Request_leave.objects.get(id=leave_log_id)
             req = request_leave.request
             if exchanged_date != '0001-01-01':

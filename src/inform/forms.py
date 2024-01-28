@@ -108,35 +108,12 @@ class ValidateForm(forms.Form):
 
 class ValidateLeaveForm(forms.Form):
     """Validated leave"""
-    def __init__(self, *args, **kwargs):
-        self.request_leave = kwargs.pop('request_leave')
-        self.date = kwargs.pop('date')
-        self.dates = kwargs.pop('dates')
-        self.form_id = kwargs.pop('form_id')
-        self.choices = []
-        for i in self.dates:
-            if not isinstance(i, Shift) and i != datetime(1, 1, 1):
-                user = Request_leave.objects.get(
-                    id=self.request_leave).giver_shift.owner
-                a = Shift.objects.get(date=i, owner=user)
-            else:
-                a = i
-
-            if i != datetime(1, 1, 1):
-                depot = a.depot.name if a.depot else '-'
-                data = f"{a.date}, {depot}, {a.shift_name}"
-                self.choices.append((a.date, data))
-            else:
-                self.choices.append(('0001-01-01', 'Aucun congé souhaité en retour'))
-
-        if not self.choices:
-            self.choices.append(('no date', 'Veuillez contacter votre collègue'))
-
-        super().__init__(*args, **kwargs)
-        self.fields['form_id'].initial = self.form_id
-        self.fields['date'].initial = self.date
-        self.fields['request_leave'].initial = self.request_leave
-        self.fields['return_date'].choices = self.choices
+    def clean(self):
+        cleaned_data = super().clean()
+        return_date = cleaned_data.get('return_date')
+        datepicker = cleaned_data.get('datepicker')
+        if return_date == 'default' and not datepicker:
+            raise ValidationError("You need to select one date")
 
     form_id = forms.IntegerField(label="", widget=forms.HiddenInput())
     date = forms.DateField(label="", widget=forms.HiddenInput())
