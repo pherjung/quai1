@@ -26,6 +26,21 @@ def extract_dates(datepicker):
     return re.findall(regex_match, datepicker)
 
 
+def send_mail_asker(asker, date, value):
+    logger.info("Inform %s that he can confirm his wish the %s", asker.username, date)
+    channel_layer = get_channel_layer()
+    msg = _("Bonjour,\r\n\r\nUn collègue a accepté de vous dépanner")
+    msg2 = _("Veuillez accéder à lf-help.ch pour clore l'échange.")
+    msg_end = _("L'équipe LF-help")
+    send_mail(
+        _("Confirmez votre souhait"),
+        f"{msg} {value}\r\n{msg2}\r\n\r\n{msg_end}",
+        None,
+        recipient_list=[asker.email],
+    )
+    notify(date, channel_layer, asker.id, 'gift')
+
+
 @login_required
 def accept(request):
     """
@@ -119,18 +134,7 @@ def accept(request):
                             else:
                                 continue
             if accepted:
-                logger.info("Inform %s that he can confirm his wish the %s", request.user, date)
-                channel_layer = get_channel_layer()
-                msg = _("Bonjour,\r\n\r\nUn collègue a accepté de vous dépanner")
-                msg2 = _("Veuillez accéder à lf-help.ch pour clore l'échange.")
-                msg_end = _("L'équipe LF-help")
-                send_mail(
-                    _("Confirmez votre souhait"),
-                    f"{msg} {value}\r\n{msg2}\r\n\r\n{msg_end}",
-                    None,
-                    recipient_list=[user.email],
-                )
-                notify(date, channel_layer, user.id, 'gift')
+                send_mail_asker(user, date, value)
         else:
             # Only AcceptDeclineDateForm can be no valid
             logger.info("%s accepted a leave without asking a leave back", request.user)
@@ -202,18 +206,7 @@ def accept_tendency(request):
                 illegal = poss.remove_illegal_not_following(illegal, users_more_days, possibilities)
                 poss.save_all_possibilities(request_id, req, possibilities, set(illegal))
             if accepted:
-                logger.info("Inform %s that he can confirm his wish the %s", request.user, date)
-                channel_layer = get_channel_layer()
-                msg = _("Bonjour,\r\n\r\nUn collègue a accepté de vous dépanner")
-                msg2 = _("Veuillez accéder à lf-help.ch pour clore l'échange.")
-                msg_end = _("L'équipe LF-help")
-                send_mail(
-                    _("Confirmez votre souhait"),
-                    f"{msg} {value}\r\n{msg2}\r\n\r\n{msg_end}",
-                    None,
-                    recipient_list=[user.email],
-                )
-                notify(date, channel_layer, user.id, 'gift')
+                send_mail_asker(user, date, value)
         # Form is invalid
         else:
             return render(request, "inform/no_tendency.html")
