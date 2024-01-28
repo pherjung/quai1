@@ -242,7 +242,7 @@ def retrieve_ungiven_leaves(request):
                                               shift__date__in=excluded_dates)
 
     given_leaves = {}
-    for i in request_leaves.values_list('request__user_shift', 'request__user'):
+    for i in request_leaves.values_list('request', 'request__user'):
         dates = gifted_shifts.filter(shift__owner=i[1]).values_list('shift__date', flat=True)
         values = gifted_leave.filter(shift__date__in=list(dates),
                                      shift__owner=i[1]
@@ -254,8 +254,11 @@ def retrieve_ungiven_leaves(request):
         if values.exists():
             default = list(values) + default
 
+        data = {
+            'date': date.date(),
+            'request': i[0],
+        }
         form = forms.AcceptDeclineDateForm(initial=data)
-        form.fields['date'].initial = date.date()
         form.fields['accept_decline_date'].choices = default
         given_leaves[i[0]] = form.as_p()
 

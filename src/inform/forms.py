@@ -30,6 +30,7 @@ class AcceptDeclineDateForm(forms.Form):
         return cleaned_data
 
     date = forms.DateField(label="", widget=forms.HiddenInput())
+    request = forms.IntegerField(label="", widget=forms.HiddenInput())
     accept_decline_date = forms.ChoiceField(label="",
                                             required=False,
                                             choices=[],

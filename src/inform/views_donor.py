@@ -41,6 +41,7 @@ def accept(request):
                 form.fields['accept_decline_date'].choices = [(wished_back, (wished_back))]
 
         if form.is_valid():
+            request_id = form.cleaned_data['request']
             date = form.cleaned_data['date']
             url = f"{reverse('calendar')}?month={date.year}-{date.month}"
             match kind:
@@ -60,7 +61,7 @@ def accept(request):
                 # Decline leave
                 case _ as art if not art and not accepted:
                     leave_user = Request_leave.objects.filter(
-                            request__user_shift=shift,
+                            request_id=request_id,
                             giver_shift__owner=request.user
                     )
                     leave_user.update(accepted=False)
@@ -82,7 +83,7 @@ def accept(request):
                         selected_dates = []
 
                     reqs = Request_leave.objects.filter(
-                        request__user_shift=shift,
+                        request_id=request_id,
                         giver_shift__owner=request.user)
                     reqs.update(accepted=True)
                     req = reqs.first()

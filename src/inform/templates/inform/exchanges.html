@@ -22,8 +22,7 @@
         <strong>{% translate 'Congés en échange' %}</strong>
         <form id="leave" action="exchanges/accept/" method="post">
           {% csrf_token %}
-          {{ given_leaves|get_item:data.request.user_shift.id }}
-          <input value="{{ data.request.user_shift.id }}" name="id" type="hidden">
+          {{ given_leaves|get_item:data.request.id }}
           <button value="Accept" name="status" type="submit">{% translate 'Accepter' %}</button>
           <button value="Decline" name="status" type="submit">{% translate 'Décliner' %}</button>
         </form>
