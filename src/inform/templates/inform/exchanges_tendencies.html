@@ -1,10 +1,10 @@
 {%load i18n %}
-    
+
 {% if request_tendencies %}
   <h3>{% translate "Propositions d'échange" %}</h3>
   <div class="info-parent">
     {% for asker in askers %}
-      <form id="tendency" class="tendency-form" action="exchanges/accept-tendency/" method="post">
+      <form id="tendency" class="tendency-form" action="exchanges/accept-tendency/" method="POST">
         {% csrf_token %}
         {% with form=request_tendencies_forms|get_item:asker %}
           {% for shifts in request_tendencies|get_item:asker %}

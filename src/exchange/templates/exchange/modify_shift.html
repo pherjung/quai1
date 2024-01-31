@@ -3,7 +3,7 @@
 {% block content %}
   <h3>{% translate "Modifier votre tour" %}</h3>
   <div>
-    <form class="form-update-shift" action="update-shift/save/" method="post">
+    <form class="form-update-shift" action="update-shift/save/" method="POST">
       {% csrf_token %}
       {{ form.leave }}
       {{ form.date }}
@@ -44,3 +44,4 @@
       </p>
     </form>
 {% endblock %}
+

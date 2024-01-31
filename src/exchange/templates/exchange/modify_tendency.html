@@ -2,10 +2,11 @@
 
 <h3>{% translate "Modifier votre tendance" %}</h3>
 <div class="form-update-tendency">
-  <form action="update-tendency/save/" method="post">
+  <form action="update-tendency/save/" method="POST">
     {% csrf_token %}
     {{ form.as_p }}
     <input value="{% translate 'Annuler' %}" name="cancel" type="submit"></input>
     <input value="{% translate 'Sauvegarder' %}" name="save-tendency" type="submit"></input>
   </form>
 </div>
+

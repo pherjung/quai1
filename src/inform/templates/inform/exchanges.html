@@ -20,7 +20,7 @@
       </div>
       <div>
         <strong>{% translate 'Congés en échange' %}</strong>
-        <form id="leave" action="exchanges/accept-leave/" method="post">
+        <form id="leave" action="exchanges/accept-leave/" method="POST">
           {% csrf_token %}
           {{ given_leaves|get_item:data.request.id }}
           <button value="Accept" name="status" type="submit">{% translate 'Accepter' %}</button>

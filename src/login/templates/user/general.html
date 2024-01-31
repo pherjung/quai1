@@ -4,7 +4,7 @@
 {% block content %}
   {% include 'user/profile.html' %}
   <h2>Modifier son compte</h2>
-  <form method="post">
+  <form method="POST">
     {% csrf_token %}
     {{ form }}
     <button type="submit">{%translate 'Sauvegarder' %}</button>

@@ -3,7 +3,7 @@
 {% block content %}
   <h3>{% translate "Modifier votre souhait pour un congé" %}</h3>
   <div class="form-update-leave">
-    <form action="update-leave/save/" method="post">
+    <form action="update-leave/save/" method="POST">
       {% csrf_token %}
       {{ form.as_p }}
       <input value="{% translate 'Annuler' %}" name="cancel" type="submit"></input>
@@ -11,3 +11,4 @@
     </form>
   </div>
 {% endblock %}
+

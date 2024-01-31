@@ -11,7 +11,7 @@
       <span>Offrir son congé</span>
     </div>
     <div>
-      <form action="wish/delete/" method="post">
+      <form action="wish/delete/" method="POST">
         {% csrf_token %}
         {{ gifts_form }}
         <input value="gift" name="shift" type="hidden">

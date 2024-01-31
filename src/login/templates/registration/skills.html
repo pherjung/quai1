@@ -4,7 +4,7 @@
 {% block title %}{% translate 'Login' %}{% endblock %}
 
 {% block content %}
-  <form method="post">
+  <form method="POST">
     {% csrf_token %}
     {{ skills.as_p }}
     <button type="submit">{% translate 'Continuer' %}</button>

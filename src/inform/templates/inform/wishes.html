@@ -24,7 +24,7 @@
         {% if not leave.no_wished_dates %}
           <strong>{% translate 'Je travaille en échange' %}</strong>
         {% endif %}
-          <form action="confirm_leave/" method="post">
+          <form action="confirm_leave/" method="POST">
             {% csrf_token %}
             {{ leave_forms|get_item:leave.id }}
             {% if dates|get_item:leave.id %}
@@ -65,7 +65,7 @@
           {{ shift.giver_shift.end_hour|time:"H:i" }}
         </div>
         <div>
-          <form onclick="validate('{{ shift.request.user.depot.all.0.short_term_planning }}', '{{ shift.request.user.depot.all.0.long_term_planning }}', '{{ shift.giver_shift.owner.email }}', '{{ user_firstname|add:user_lastname}}', '{{ firstname|add:lastname }}', 'shift', '{{ shift.request.user_shift.shift_name }}', '{{ shift.giver_shift.shift_name }}', this)" action="confirm_shift/" method="post">
+          <form onclick="validate('{{ shift.request.user.depot.all.0.short_term_planning }}', '{{ shift.request.user.depot.all.0.long_term_planning }}', '{{ shift.giver_shift.owner.email }}', '{{ user_firstname|add:user_lastname}}', '{{ firstname|add:lastname }}', 'shift', '{{ shift.request.user_shift.shift_name }}', '{{ shift.giver_shift.shift_name }}', this)" action="confirm_shift/" method="POST">
             {% csrf_token %}
             {{ shift_forms|get_item:shift.request.id }}
             <input value="{% translate 'Valider' %}" name="status" type="submit"></input>

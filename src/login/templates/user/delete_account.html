@@ -4,7 +4,7 @@
 {% block content %}
   {% include 'user/profile.html' %}
   <h2>Supprimer mon compte</h2>
-  <form method="post" action="delete">
+  <form method="POST" action="delete">
     {% csrf_token %}
     <button type="submit">{%translate 'Supprimer' %}</button>
   </form>

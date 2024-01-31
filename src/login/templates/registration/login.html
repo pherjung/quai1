@@ -7,7 +7,7 @@
 <div class="pageBox">
   <div class="centerBox">
     <h2>{% translate 'Connexion' %}</h2>
-    <form method="post">
+    <form method="POST">
       {% csrf_token %}
       {% for i in form %}
         {{ i }}
