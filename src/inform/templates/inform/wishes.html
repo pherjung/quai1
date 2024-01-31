@@ -26,14 +26,18 @@
         {% endif %}
           <form action="confirm_leave/" method="POST">
             {% csrf_token %}
-            {{ leave_forms|get_item:leave.id }}
             {% if dates|get_item:leave.id %}
+              {{ leave_forms|get_item:leave.id }}
               <input onclick="validate('{{ request.user.depot.all.0.short_term_planning }}', '{{ request.user.depot.all.0.long_term_planning }}', '{{ leave.giver_shift.owner.email }}', '{{ user_firstname|add:user_lastname}}', '{{ firstname|add:lastname }}', 'leave', '{{ leave.request.user_shift.shift_name }}', 'none', this)" value="{% translate 'Valider' %}" name="status" type="submit"></input>
+            {% else %}
+              <span>{% translate "Vous n'avez pas congé quand votre collègue le souhaite. Veuillez le contacter pour trouver une autre date." %}</span>
             {% endif %}
           </form>
         </div>
         <div>
-          <a href="https://leaprint.sbb.ch" target="_blank">{% translate 'Vérifier le contenu des tours' %}</a>
+          {% if dates|get_item:leave.id %}
+            <a href="https://leaprint.sbb.ch" target="_blank">{% translate 'Vérifier le contenu des tours' %}</a>
+          {% endif %}
         </div>
       </div>
     {% endwith %}

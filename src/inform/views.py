@@ -387,11 +387,8 @@ def to_accept_leave(date, user):
             else:
                 choices.append(('0001-01-01', 'Aucun congé souhaité en retour'))
 
-        if not choices:
-            choices.append(('default', 'Veuillez contacter votre collègue'))
-
         form.fields['return_date'].choices = choices
-        leave_forms[leave.id] = form.as_p()
+        leave_forms[leave.id] = form
         skills[leave.id] = compare(leave.request.user, leave.giver_shift.owner)
         if legal_donor_wished_dates:
             dates[leave.id] = True
