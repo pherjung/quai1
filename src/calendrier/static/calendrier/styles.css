@@ -188,6 +188,7 @@ body {
 #shift_form > input,
 #shift_form > textarea,
 #shift_form > select {width: 75%}
+#modify-accepted-leave-form {margin-top: 15px;}
 
 .form-update-shift, .form-update-leave, .form-update-tendency {
   display: grid;
@@ -259,6 +260,7 @@ input[type='checkbox'] {
   grid-template-columns: repeat(4, 25%);
   border-bottom-style: dotted;
   border-bottom-width: 1px;
+  padding-top: 15px;
 }
 
 .final-tendency, .final-tendency-shifts {
