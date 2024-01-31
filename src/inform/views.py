@@ -13,6 +13,7 @@ from django.db.models import Q
 from quai1.const import LEAVES, RES
 from quai1.notification import notify
 import exchange.models as md
+from exchange.forms import DeleteForm
 from exchange.update_shift import exclude_illegal
 from calendrier.models import Shift
 from skills.views import compare
@@ -46,7 +47,7 @@ def gifts(request):
             'date': date.date(),
             'leave': gifted_leaves.first()[0],
         }
-        gifts_form = forms.DeleteForm(initial=data)
+        gifts_form = DeleteForm(initial=data)
     else:
         gifts_form = None
 
@@ -69,7 +70,7 @@ def wishes(request):
             'date': date.date(),
             'leave': tendency.first()['id'],
         }
-        tendency_form = forms.DeleteForm(initial=initial_data).as_p()
+        tendency_form = DeleteForm(initial=initial_data).as_p()
 
     user_wishes = md.Request_leave_log.objects.filter(
         user=request.user,
@@ -82,7 +83,7 @@ def wishes(request):
             'date': date.date(),
             'leave': user_wishes.first()['id'],
         }
-        wish = forms.DeleteForm(initial=initial_data).as_p()
+        wish = DeleteForm(initial=initial_data).as_p()
 
     schedules = md.Request_shift_log.objects.filter(
         user=request.user,
@@ -101,7 +102,7 @@ def wishes(request):
             'date': date.date(),
             'leave': schedules.first()['id'],
         }
-        schedules_form = forms.DeleteForm(initial=initial_data)
+        schedules_form = DeleteForm(initial=initial_data)
 
     context_wish = {
         'tendency': tendency,
@@ -121,89 +122,6 @@ def wishes(request):
         **context_tendency,
     }
     return render(request, 'inform/global_wishes.html', context)
-
-
-@login_required
-def delete_wish(request):
-    "Delete schedule or requested leave"
-    url = reverse('calendar')
-    if request.method == 'POST':
-        channel_layer = get_channel_layer()
-        form = forms.DeleteForm(request.POST)
-        if form.is_valid():
-            date = form.cleaned_data['date']
-            url = f"{reverse('calendar')}?month={date.year}-{date.month}"
-            match request.POST['shift']:
-                case 'gift':
-                    gifted = md.Give_leave.objects.filter(
-                        shift=form.cleaned_data['leave'],
-                        shift__owner=request.user
-                    )
-                    gives = md.TakeLeave.objects.filter(request=gifted.first())
-                    date_notify = gifted.first().shift.date
-                    donors = gives.values_list('receiver__id', flat=True)
-                    for user in donors:
-                        notify(date_notify, channel_layer, user, 'delete-holiday')
-                    gives.delete()
-                    gifted.delete()
-                    logger.info("%s deletes his gifted leave", request.user)
-                case 'shift':
-                    shifts = md.Request_shift.objects.filter(
-                        request__id=form.cleaned_data['leave'],
-                        request__user=request.user,
-                    )
-                    if shifts.exists():
-                        date_notify = shifts.first().request.date
-                        donors = shifts.values_list('giver_shift__owner__id', flat=True)
-                        for user in donors:
-                            notify(date_notify, channel_layer, user, 'delete')
-                        shifts.delete()
-
-                    logger.info("%s doesn't want to modify his shift anymore", request.user)
-                    md.Request_shift_log.objects.filter(
-                        id=form.cleaned_data['leave'],
-                        user=request.user,
-                    ).delete()
-                case 'tendency':
-                    tendencies = md.Request_tendency.objects.filter(
-                        request__id=form.cleaned_data['leave'],
-                        user_shifts__owner=request.user,
-                    )
-                    if tendencies.exists():
-                        date_notify = tendencies.values_list('start_date')
-                        donors = tendencies.values_list('donor__id', 'start_date')
-                        for user in donors:
-                            notify(user[1], channel_layer, user[0], 'delete')
-
-                        tendencies.delete()
-
-                    logger.info("%s doesn't want to modify his tendency anymore", request.user)
-                    md.Request_tendency_log.objects.filter(
-                        id=form.cleaned_data['leave'],
-                        user=request.user,
-                    ).delete()
-                case 'leave':
-                    leaves = md.Request_leave.objects.filter(
-                        request__id=form.cleaned_data['leave'],
-                        request__user=request.user,
-                    )
-                    if leaves.exists():
-                        date_notify = leaves.first().request.date
-                        donors = leaves.values_list('giver_shift__owner__id', flat=True)
-                        for user in donors:
-                            notify(date_notify, channel_layer, user, 'delete')
-
-                        leaves.delete()
-
-                    logger.info("%s dooesn't want a leave anymore", request.user)
-                    md.Request_leave_log.objects.filter(
-                        user=request.user,
-                        id=form.cleaned_data['leave'],
-                    ).delete()
-    else:
-        forms.DeleteForm()
-
-    return HttpResponseRedirect(url)
 
 
 @login_required

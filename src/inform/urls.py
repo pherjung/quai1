@@ -16,7 +16,6 @@ urlpatterns = [
     path('confirm_shift/', views.confirm_shift),
     path('confirm_tendency/', views.confirm_tendency),
     path('wishes/', views.wishes),
-    path('wish/delete/', views.delete_wish),
     path('helping/', views.helping),
     path('summary_received/', views.summary_received),
 ]

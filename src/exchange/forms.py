@@ -23,6 +23,11 @@ class ModifyLeaveForm(forms.Form):
     leave = forms.IntegerField(label="", widget=forms.HiddenInput())
 
 
+class DeleteForm(forms.Form):
+    date = forms.DateField(label="", widget=forms.HiddenInput())
+    leave = forms.CharField(label="", widget=forms.HiddenInput())
+
+
 class RequestLeaveForm(forms.Form):
     date = forms.DateField(label="", widget=forms.HiddenInput())
     leave = forms.IntegerField(label="", widget=forms.HiddenInput())
