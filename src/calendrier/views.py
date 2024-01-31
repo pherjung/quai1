@@ -94,6 +94,8 @@ def monthly_calendar(request):
                         validated_gift = True
                         if given_gift.first().shift.shift_name not in LEAVES:
                             swaped = 'green'
+                        else:
+                            swaped = 'red'
 
 
                     if return_leave:
@@ -102,6 +104,8 @@ def monthly_calendar(request):
                         validated_gift = True
                         if return_leave.first().shift.shift_name not in LEAVES:
                             swaped = 'green'
+                        else:
+                            swaped = 'red'
 
                     # User ask for help
                     div_leave = asked_leaves.filter(date=day)
@@ -155,6 +159,7 @@ def monthly_calendar(request):
                             if hours:
                                 # Set a boolean value if hour are the same
                                 swaped_shift = hours.first()[2:4] == hours.first()[4:]
+                                swaped = 'green' if swaped_shift else 'red'
 
                     # Accepted swap offer - leave
                     ok_leave_asker = leaves.filter(request__date=day,
@@ -173,6 +178,7 @@ def monthly_calendar(request):
                             accepted = 'fa-arrow-right-arrow-left'
                             swaped_leave = validated_leave.first()[1] in LEAVES
                             top_div = 'give' if ok_leave_giver else 'received'
+                            swaped = 'green' if swaped_leave else 'red'
 
                     # Accepted swap offer - tendency
                     ok_tendency_asker = tendencies.filter(
@@ -204,6 +210,7 @@ def monthly_calendar(request):
                                 swap1 = validated_tendency.first().user_shifts.all().first().start_hour
 
                             swaped_tendency = shift['start_hour'] == swap1
+                            swaped = 'green' if swaped_tendency else 'red'
 
                     if ok_tendency_asker.filter(user_shifts__date=day):
                         if ok_tendency_asker.filter(confirmed=True):
@@ -212,8 +219,6 @@ def monthly_calendar(request):
                             top_div_bottom = 'wish-bottom'
 
                     validated = validated_shift or validated_leave or validated_tendency or validated_gift
-                    if swaped_shift or swaped_leave or swaped_tendency:
-                        swaped = 'green'
 
                     if len(ok_shift_giver) > 0:
                         if not ok_shift_giver.first()[0]:
