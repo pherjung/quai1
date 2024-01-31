@@ -56,7 +56,7 @@ def accept_leave(request):
             request_id = form.cleaned_data['request']
             date = form.cleaned_data['date']
             url = f"{reverse('calendar')}?month={date.year}-{date.month}"
-                # Decline leave
+            # Decline leave
             if not accepted:
                 leave_user = Request_leave.objects.filter(
                         request_id=request_id,
@@ -67,6 +67,8 @@ def accept_leave(request):
                 logger.info("%s declines to swap his leave the %s with %s", request.user,
                                                                             lv.request.date,
                                                                             lv.giver_shift.date)
+                return HttpResponseRedirect(url)
+
             # Accepted leave
             # 0001-01-01
             wished_back = form.cleaned_data['accept_decline_date']
@@ -133,15 +135,15 @@ def accept_shift(request):
             url = f"{reverse('calendar')}?month={date.year}-{date.month}"
             shifts = Request_shift.objects.filter(request__user_shift=shift, giver_shift__owner=request.user)
             shifts.update(accepted=accepted)
-            shift_1 = shifts.first()
-            user = shift_1.request.user
-            date_notify = shift_1.request.date
-            value = _("le %(day)s.") % {"day": date_notify.strftime('%d.%m.%Y')}
-            logger.info("%s agrees to swap his shift the %s with %s", request.user,
-                                                                      shift_1.request.date,
-                                                                      shift_1.request.user
-            )
             if accepted:
+                shift_1 = shifts.first()
+                user = shift_1.request.user
+                date_notify = shift_1.request.date
+                value = _("le %(day)s.") % {"day": date_notify.strftime('%d.%m.%Y')}
+                logger.info("%s agrees to swap his shift the %s with %s", request.user,
+                                                                          shift_1.request.date,
+                                                                          shift_1.request.user
+                )
                 send_mail_asker(user, date, value)
 
     return HttpResponseRedirect(url)
