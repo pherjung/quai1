@@ -19,10 +19,9 @@
         {{ shift.request.note|default_if_none:'' }}
       </div>
       <div>
-        <form id="shift" action="exchanges/accept/" method="post">
+        <form id="shift" action="exchanges/accept-shift/" method="post">
           {% csrf_token %}
           {{ request_shifts_forms|get_item:shift.request.user_shift }}
-          <input value="{{ shift.request.user_shift.id }}" name="id" type="hidden">
           <button value="Accept" name="status" type="submit">{% translate 'Accepter' %}</button>
           <button value="Decline" name="status" type="submit">{% translate 'Décliner' %}</button>
         </form>

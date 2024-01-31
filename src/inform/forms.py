@@ -57,7 +57,6 @@ class DeleteForm(forms.Form):
 class AcceptDeclineShiftForm(forms.Form):
     date = forms.DateField(label="", widget=forms.HiddenInput())
     shift = forms.CharField(label="", widget=forms.HiddenInput())
-    kind = forms.CharField(label="", widget=forms.HiddenInput())
 
 
 class AcceptDeclineTendencyForm(forms.Form):

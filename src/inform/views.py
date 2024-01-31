@@ -284,8 +284,7 @@ def recover_ungiven_shifts(request):
     for item2 in req:
         data = {
             'date': date.date(),
-            'shift': item2.request.user_shift.shift_name,
-            'kind': 'shift',
+            'shift': item2.request.user_shift.id,
         }
         shifts_forms[item2.request.user_shift] = forms.AcceptDeclineShiftForm(initial=data).as_p()
         skills[item2.id] = compare(item2.giver_shift.owner, item2.request.user)

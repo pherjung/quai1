@@ -42,112 +42,109 @@ def send_mail_asker(asker, date, value):
 
 
 @login_required
-def accept(request):
+def accept_leave(request):
     """
-    Accept or decline leaves or shifts
+    Accept or decline leaves
     """
+    url = reverse('calendar')
     if request.method == 'POST':
-        shift = request.POST['id']
-        status = request.POST.get('status')
-        accepted = status == 'Accept'
-        kind = request.POST.get('kind')
-        match kind:
-            case 'shift':
-                dates = None
-                form = forms.AcceptDeclineShiftForm(request.POST)
-            case _:
-                wished_back = request.POST['accept_decline_date']
-                form = forms.AcceptDeclineDateForm(request.POST)
-                form.fields['accept_decline_date'].choices = [(wished_back, (wished_back))]
-
+        accepted = request.POST.get('status') == 'Accept'
+        wished_back = request.POST['accept_decline_date']
+        form = forms.AcceptDeclineDateForm(request.POST)
+        form.fields['accept_decline_date'].choices = [(wished_back, (wished_back))]
         if form.is_valid():
             request_id = form.cleaned_data['request']
             date = form.cleaned_data['date']
             url = f"{reverse('calendar')}?month={date.year}-{date.month}"
-            match kind:
-                case 'shift':
-                    shifts = Request_shift.objects.filter(
-                            request__user_shift=shift,
-                            giver_shift__owner=request.user
-                    )
-                    shifts.update(accepted=accepted)
-                    shift_1 = shifts.first()
-                    user = shift_1.request.user
-                    date_notify = shift_1.request.date
-                    value = _("le %(day)s.") % {"day": date_notify.strftime('%d.%m.%Y')}
-                    logger.info("%s agrees to swap his shift the %s with %s", request.user,
-                                                                              shift_1.request.date,
-                                                                              shift_1.request.user)
                 # Decline leave
-                case _ as art if not art and not accepted:
-                    leave_user = Request_leave.objects.filter(
-                            request_id=request_id,
-                            giver_shift__owner=request.user
-                    )
-                    leave_user.update(accepted=False)
-                    lv = leave_user.first()
-                    logger.info("%s declines to swap his leave the %s with %s", request.user,
-                                                                                lv.request.date,
-                                                                                lv.giver_shift.date)
-                # Accepted leave
-                case _ as art if not art and accepted:
-                    # 0001-01-01
-                    wished_back = form.cleaned_data['accept_decline_date']
-                    if wished_back == 'default':
-                        selected_dates = extract_dates(form.cleaned_data['datepicker'])
-                    else:
-                        selected_dates = []
-
-                    reqs = Request_leave.objects.filter(
+            if not accepted:
+                leave_user = Request_leave.objects.filter(
                         request_id=request_id,
-                        giver_shift__owner=request.user)
-                    reqs.update(accepted=True)
-                    req = reqs.first()
-                    user = req.request.user
-                    date_notify = req.request.date
-                    value = _("le %(day)s.") % {"day": date_notify.strftime('%d.%m.%Y')}
-                    take = TakeLeave.objects.filter(
-                        shift__date=date_notify,
-                        receiver=user,
-                        request__shift__owner=request.user,
-                    ).update(taken=True)
-                    TakeLeave.objects.filter(
-                        request__shift__date=date_notify,
-                        request__shift__owner=request.user).exclude(id=take).update(taken=False)
-                    logger.info("%s agrees to swap his leave the %s with %s", request.user,
-                                                                              req.request.date,
-                                                                              req.giver_shift.date)
-                    logger.info("%s wants %s in exchange", request.user, selected_dates)
-                    for choice in selected_dates:
-                        req = reqs.first()
-                        user_date = datetime.strptime(choice, '%Y-%m-%d')
-                        try:
-                            wish = Shift.objects.get(date=user_date,
-                                                     owner=request.user)
-                            if wish.shift_name not in LEAVES:
-                                req.wished_dates.add(wish)
-                        except Shift.DoesNotExist:
-                            # User don't wish a leave back
-                            if user_date == datetime(1, 1, 1):
-                                req.no_wished_dates = True
-                                req.save()
-                            else:
-                                continue
+                        giver_shift__owner=request.user
+                )
+                leave_user.update(accepted=False)
+                lv = leave_user.first()
+                logger.info("%s declines to swap his leave the %s with %s", request.user,
+                                                                            lv.request.date,
+                                                                            lv.giver_shift.date)
+            # Accepted leave
+            # 0001-01-01
+            wished_back = form.cleaned_data['accept_decline_date']
+            if wished_back == 'default':
+                selected_dates = extract_dates(form.cleaned_data['datepicker'])
+            else:
+                selected_dates = []
+
+            reqs = Request_leave.objects.filter(
+                request_id=request_id,
+                giver_shift__owner=request.user)
+            reqs.update(accepted=True)
+            req = reqs.first()
+            user = req.request.user
+            date_notify = req.request.date
+            value = _("le %(day)s.") % {"day": date_notify.strftime('%d.%m.%Y')}
+            take = TakeLeave.objects.filter(
+                shift__date=date_notify,
+                receiver=user,
+                request__shift__owner=request.user,
+            ).update(taken=True)
+            TakeLeave.objects.filter(
+                request__shift__date=date_notify,
+                request__shift__owner=request.user).exclude(id=take).update(taken=False)
+            logger.info("%s agrees to swap his leave the %s with %s", request.user,
+                                                                      req.request.date,
+                                                                      req.giver_shift.date)
+            logger.info("%s wants %s in exchange", request.user, selected_dates)
+            for choice in selected_dates:
+                req = reqs.first()
+                user_date = datetime.strptime(choice, '%Y-%m-%d')
+                try:
+                    wish = Shift.objects.get(date=user_date,
+                                             owner=request.user)
+                    if wish.shift_name not in LEAVES:
+                        req.wished_dates.add(wish)
+                except Shift.DoesNotExist:
+                    # User don't wish a leave back
+                    if user_date == datetime(1, 1, 1):
+                        req.no_wished_dates = True
+                        req.save()
+                    else:
+                        continue
             if accepted:
                 send_mail_asker(user, date, value)
         else:
-            # Only AcceptDeclineDateForm can be no valid
             logger.info("%s accepted a leave without asking a leave back", request.user)
             return render(request, "inform/no_dates.html")
     else:
-        url = reverse('calendar')
-        if 'accept_decline_date' in request.POST:
-            forms.AcceptDeclineDateForm()
-        else:
-            forms.AcceptDeclineShiftForm()
+        forms.AcceptDeclineDateForm()
 
     return HttpResponseRedirect(url)
 
+
+@login_required
+def accept_shift(request):
+    url = reverse('calendar')
+    if request.method == 'POST':
+        accepted = request.POST.get('status') == 'Accept'
+        form = forms.AcceptDeclineShiftForm(request.POST)
+        if form.is_valid():
+            shift = form.cleaned_data['shift']
+            date = form.cleaned_data['date']
+            url = f"{reverse('calendar')}?month={date.year}-{date.month}"
+            shifts = Request_shift.objects.filter(request__user_shift=shift, giver_shift__owner=request.user)
+            shifts.update(accepted=accepted)
+            shift_1 = shifts.first()
+            user = shift_1.request.user
+            date_notify = shift_1.request.date
+            value = _("le %(day)s.") % {"day": date_notify.strftime('%d.%m.%Y')}
+            logger.info("%s agrees to swap his shift the %s with %s", request.user,
+                                                                      shift_1.request.date,
+                                                                      shift_1.request.user
+            )
+            if accepted:
+                send_mail_asker(user, date, value)
+
+    return HttpResponseRedirect(url)
 
 
 @login_required
