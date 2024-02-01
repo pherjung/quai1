@@ -1,5 +1,7 @@
 RT = ('RT', 'RTT', 'RTC', 'RTV', 'RTP')
-CT = ('CT', 'CTT', 'CTC', 'CTV', 'CTP', 'CTS')
+CT = ('CT', 'CTT', 'CTC', 'CTV', 'CTP', 'CTS', 'FLU')
 RES = ('200')
-HOLIDAYS = ('FE', 'F')
-LEAVES = RT+CT+HOLIDAYS
+HOLIDAYS = ('FE', 'F', 'FV')
+TZT = ('80TZT', 'TZT', 'TZT-ZF', 'TZT+', 'TZT80/20', 'TZTP')
+LEAVES = RT+CT+HOLIDAYS+TZT
+LEAVES_POOR = CT+TZT+HOLIDAYS

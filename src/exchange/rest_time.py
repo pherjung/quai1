@@ -175,16 +175,15 @@ def horary(last, datum, username):
                         start_raw = datetime.combine(datum, time())
                         hours = 0
                 else:
-                   buffer = adjacent_shift.start_hour+td(hours=hours)
-                   if buffer.date() == adjacent_shift.start_hour.date():
-                       day += td(1)
+                    buffer = adjacent_shift.start_hour+td(hours=hours)
+                    if buffer.date() == adjacent_shift.start_hour.date():
+                        day += td(1)
         case 1:
             # log only one leave
             if type_shift:
                 leave_date = adjacent_shift.date + (td(1) if last else td(-1))
-                leave = Shift.objects.get(owner__username=username,
-                                          date=leave_date).shift_name
-                if leave in const.RT:
+                leave_name = Shift.objects.get(owner__username=username, date=leave_date).shift_name
+                if leave_name in const.RT:
                     if last:
                         if work_end.time() <= time(14, 59):
                             hours = 0
@@ -192,7 +191,7 @@ def horary(last, datum, username):
                     else:
                         if adjacent_shift.start_hour.time() >= time(12):
                             day += td(1)
-                else:
+                elif leave_name in const.LEAVES_POOR:
                     hours = 0
                     if last:
                         if adjacent_shift.date == work_end.date():
