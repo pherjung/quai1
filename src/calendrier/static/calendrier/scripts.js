@@ -310,7 +310,7 @@ function displayBlock(obj, id) {
   var now = new Date();
   // var clicked_date = new Date(full_date);
   // if (['F', 'K', ''].includes(shift_name) || clicked_date <= now ) return;
-  if (['F', 'K', ''].includes(shift_name)) return;
+  if (['K', ''].includes(shift_name)) return;
   var connect = switchDisplay(obj);
   if (connect) {
     if (class_div === 'middle wish') {
@@ -359,7 +359,7 @@ function displayRelevantForm(obj) {
 
   // Choose right form
   var forms = document.getElementsByClassName('form');
-  var reg_leaves = /^(C|R)T*/
+  var reg_leaves = /((C|R)T.*)|(F.*)/
   if (reg_leaves.test(shift_class)) {
     var form = 'leave_form';
   } else {
