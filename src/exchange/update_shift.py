@@ -4,7 +4,7 @@ from channels.layers import get_channel_layer
 
 from django.db.models import Q
 from calendrier.models import Shift
-from quai1.const import LEAVES
+from quai1.const import RES, LEAVES
 from quai1.notification import notify
 from calendarManager.send_mail import notify_mail
 from .models import Give_leave, Request_leave, Request_shift
@@ -72,18 +72,22 @@ def search_leaves(user, log_id):
     return gifted_leaves, available_leaves
 
 
-def search_work(user, date):
+def search_work(user, user_shift, date):
     """
     Search shifts excluding leaves
     user->CustomUser
-    log_id->exchange.models.Request_leave_log
+    user_shift->Shift
+    date->datetime
     """
     start_end = start_end_hour(date, user)
     depots = user.depot.all()
-    available_work = Shift.objects.filter(
-        date=date,
-        owner__depot__in=depots,
-    ).exclude(
+    if user_shift.shift_name == RES:
+        query = (Q(date=date) & Q(shift_name=RES) & Q(owner__depot__in=depots))
+    else:
+        query = (Q(date=date) & Q(start_hour__isnull=False) & Q(owner__depot=user_shift.depot))
+
+    available_work = Shift.objects.filter(query)
+    available_work.exclude(
         Q(owner=user) |
         Q(shift_name__in=LEAVES) |
         Q(start_hour__lt=start_end['start_hour']) |

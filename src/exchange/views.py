@@ -35,7 +35,7 @@ def gift_leave(request):
                 give = Shift.objects.get(date=form_date, owner=request.user)
                 public = form.cleaned_data['public']
                 gift = md.Give_leave.objects.create(shift=give, public=public)
-                work = search_work(request.user, form_date)
+                work = search_work(request.user, give, form_date)
                 objs = []
                 channel_layer = get_channel_layer()
                 for shift in work:
