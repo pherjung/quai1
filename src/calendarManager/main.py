@@ -393,7 +393,7 @@ def update_gift(user, log):
         return
 
     # Find all eligible shifts
-    shifts = search_work(user, log.shift, log.shift.date)
+    shifts = search_work(log.shift)
     batch = (TakeLeave(shift=id, receiver=id.owner, request=log) for id in shifts)
     TakeLeave.objects.bulk_create(batch)
 

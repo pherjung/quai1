@@ -72,27 +72,27 @@ def search_leaves(user, log_id):
     return gifted_leaves, available_leaves
 
 
-def search_work(user, user_shift, date):
+def search_work(user_shift):
     """
     Search shifts excluding leaves
     user->CustomUser
     user_shift->Shift
     date->datetime
     """
-    start_end = start_end_hour(date, user)
-    depots = user.depot.all()
+    start_end = start_end_hour(user_shift.date, user_shift.owner)
+    depots = user_shift.owner.depot.all()
+    query = Q(date=user_shift.date)
     if user_shift.shift_name == RES:
-        query = (Q(date=date) & Q(shift_name=RES) & Q(owner__depot__in=depots))
+        query &= Q(owner__depot__in=depots)
     else:
-        query = (Q(date=date) & Q(start_hour__isnull=False) & Q(owner__depot=user_shift.depot))
+        query &= Q(start_hour__isnull=False) & Q(owner__depot=user_shift.depot)
 
-    available_work = Shift.objects.filter(query)
-    available_work.exclude(
-        Q(owner=user) |
+    available_work = Shift.objects.filter(query).exclude(
+        Q(owner=user_shift.owner) |
         Q(shift_name__in=LEAVES) |
         Q(start_hour__lt=start_end['start_hour']) |
         Q(end_hour__gt=start_end['end_hour'])
-    ).order_by('owner').distinct()
+    ).order_by().distinct()
     return available_work
 
 
