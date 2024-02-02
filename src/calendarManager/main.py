@@ -474,6 +474,6 @@ if __name__ == '__main__':
             executor.map(enable_users, disabled_users, [True]*len(disabled_users))
 
         # Then check if there are differences
-        map(apply, users)
+        list(map(apply, users))
     except OperationalError:
         pass
