@@ -3,7 +3,7 @@ import logging
 from channels.layers import get_channel_layer
 
 from django.db.models import Q
-from calendrier.models import Shift
+from calendrier.models import Shift, Depot
 from quai1.const import RES, LEAVES
 from quai1.notification import notify
 from calendarManager.send_mail import notify_mail
@@ -81,6 +81,7 @@ def search_work(user_shift):
     """
     start_end = start_end_hour(user_shift.date, user_shift.owner)
     depots = user_shift.owner.depot.all()
+    misc = Depot.objects.get(name='Misc')
     query = Q(date=user_shift.date)
     if user_shift.shift_name == RES:
         query &= Q(owner__depot__in=depots)
@@ -90,6 +91,7 @@ def search_work(user_shift):
     available_work = Shift.objects.filter(query).exclude(
         Q(owner=user_shift.owner) |
         Q(shift_name__in=LEAVES) |
+        Q(shift__depot=misc) |
         Q(start_hour__lt=start_end['start_hour']) |
         Q(end_hour__gt=start_end['end_hour'])
     ).order_by().distinct()
