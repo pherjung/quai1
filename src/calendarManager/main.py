@@ -46,7 +46,6 @@ def flag_user(user):
     Flag user with a non working URL
     """
     logger.info("Something is wrong with the URL of %s", user.username)
-    print("Something is wrong with the URL")
     user.url_working = False
     user.save()
 
@@ -73,7 +72,6 @@ def write_missing_data(today, shifts, user):
             if today.date() != shift_date.date():
                 missing_dates.append(today.date())
                 today += timedelta(days=1)
-                logger.info("Create day %s for %s", date, user)
             else:
                 break
         today += timedelta(days=1)
@@ -95,11 +93,12 @@ def write_data(user, past):
     url = lang(user.url)
     try:
         request = requests.get(url)
+        if request.status_code != 200:
+            logger.error('Error %s with %s %s', request.status_code, user.id, user.username)
+            flag_user(user)
+            return None
     except requests.exceptions.RequestException:
-        flag_user(user)
-        return None
-
-    if request.status_code != 200:
+        logger.error('Error RequestException with %s', user.username)
         flag_user(user)
         return None
 
@@ -452,14 +451,16 @@ def enable_users(disabled_user):
     url = lang(disabled_user.url)
     try:
         request = requests.get(url)
+        if request.status_code == 200:
+            logger.info('Enable account %s. Code was %s', disabled_user.username, request.status_code)
+            disabled_user.url_working = True
+            disabled_user.save()
+        else:
+            logger.info('For %s, code was %s', disabled_user.username, request.status_code)
     except requests.exceptions.RequestException:
-        return None
+        logger.info('URL is still not working for %s', disabled_user.username)
 
-    if request.status_code == 200:
-        print('For %s, code was %s', disabled_user.username, request.status_code)
-        disabled_user.url_working = True
-        disabled_user.save()
-        return None
+    return None
 
 
 if __name__ == '__main__':
