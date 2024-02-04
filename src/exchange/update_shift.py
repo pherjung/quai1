@@ -91,7 +91,7 @@ def search_work(user_shift):
     available_work = Shift.objects.filter(query).exclude(
         Q(owner=user_shift.owner) |
         Q(shift_name__in=LEAVES) |
-        Q(shift__depot=misc) |
+        Q(depot=misc) |
         Q(start_hour__lt=start_end['start_hour']) |
         Q(end_hour__gt=start_end['end_hour'])
     ).order_by().distinct()
