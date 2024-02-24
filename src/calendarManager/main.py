@@ -18,7 +18,7 @@ from django.utils.text import format_lazy
 from django.db.models import Q
 from django.db.utils import OperationalError
 from django.core.mail import send_mail
-from quai1.const import LEAVES, RES
+from quai1.const import OUT
 from login.models import CustomUser, Depot
 from calendrier.models import Shift
 from exchange.models import Give_leave, TakeLeave, Request_shift, Request_shift_log, Request_leave, Request_leave_log, Request_tendency, Request_tendency_log
@@ -166,7 +166,7 @@ def update_shifts(user, request_shift_logs):
         # Remove wish if user's shift become a leave
         exchanges = Request_shift.objects.filter(request_id=log.id)
         msg = format_lazy(raw_msg, date=log.date.strftime('%d.%m.%Y'))
-        if log.user_shift.shift_name in LEAVES:
+        if log.user_shift.shift_name in OUT:
             send_mail(
                 _("Votre souhait pour modifier votre tour a été supprimé par le système"),
                 f"Bonjour,\r\n\r\n{msg}\r\n\r\n{end}",
@@ -195,7 +195,7 @@ def update_leave(user, request_leave_logs):
         user_shift = Shift.objects.get(date=log.date, owner=user)
         msg = format_lazy(raw_msg, date=log.date.strftime('%d.%m.%Y'))
         # Remove wish if user's shift is now a leave
-        if user_shift.shift_name in LEAVES:
+        if user_shift.shift_name in OUT:
             logger.info("%s's wish at %s is now a leave", user, log.date)
             send_mail(
                 _("Votre souhait pour obtenir un congé a été supprimé par le système"),
@@ -208,7 +208,7 @@ def update_leave(user, request_leave_logs):
         # Remove wish if giver's shift isn't a leave anymore
         leaves_wishes = Request_leave.objects.filter(request=log.id)
         for req in leaves_wishes:
-            if req.giver_shift.shift_name not in LEAVES:
+            if req.giver_shift.shift_name not in OUT:
                 logger.info("The %s %s hasn't a leave anymore", log.date, req.giver_shift.owner)
                 req.delete()
         write_legal_leaves(user, log, user_shift)
@@ -242,7 +242,7 @@ def check_serie(shifts):
     start = shifts.first().date
     end = shifts.last().date
     range_date = (end-start).days+1
-    user_shifts = shifts.exclude(shift_name__in=LEAVES)
+    user_shifts = shifts.exclude(shift_name__in=OUT)
     return len(user_shifts) == range_date
 
 
@@ -362,10 +362,10 @@ def update_tendency(user, request_tendency_logs):
 
 def update_take_leave(take):
     """
-    Remove TakeLeave object if it's a leave
+    Remove TakeLeave object if it's in quai1.const.OUT
     take: TakeLeave object
     """
-    if take.shift.shift_name in LEAVES:
+    if take.shift.shift_name in OUT:
         take.delete()
 
 
@@ -378,7 +378,7 @@ def update_gift(user, log):
     raw_msg = _("Votre donation du {date} vient d'être supprimée, car vous n'avez plus congé.")
     end = _("L'équipe LF-help")
     take_leaves = TakeLeave.objects.filter(request=log)
-    if log.shift.shift_name not in LEAVES:
+    if log.shift.shift_name not in OUT:
         msg = format_lazy(raw_msg, date=log.shift.date.strftime('%d.%m.%Y'))
         take_leaves.delete()
         send_mail(
