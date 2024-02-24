@@ -55,7 +55,7 @@ def search_leaves(user, log_id):
     gifted_leaves = Give_leave.objects.filter(
         shift__date=log_id.date,
         shift__owner__depot__in=depots,
-    ).exclude(shift__owner=user).values_list('shift_id', flat=True).distinct()
+    ).exclude(shift__owner=user).values_list('shift_id', flat=True).order_by().distinct()
     logger.info("%s gifted leaves the %s found for %s", len(gifted_leaves),
                                                         log_id.date,
                                                         log_id.user)
