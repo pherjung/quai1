@@ -6,18 +6,15 @@ from django.http import HttpResponseRedirect
 from django.shortcuts import render
 from django.urls import reverse
 from django.db import IntegrityError
-from django.db.models import Q
 
-from quai1.const import RES
 from quai1.notification import notify
-from calendarManager.update import all_shifts
 from calendarManager.main import update_tendency as up_tendency
 from calendrier.models import Shift
 from . import forms
 from . import models as md
 from . import tendency as td
 from .update_shift import search_shifts, search_work, write_legal_leaves, write_legal_shifts
-from .rest_time import start_end_hour, horary
+from .rest_time import horary
 
 
 logger = logging.getLogger('quai1')
@@ -63,9 +60,7 @@ def modify_shift(request):
             requested_date = form.cleaned_data['date']
             form_date = datetime.strptime(requested_date, "%Y-%m-%d")
             url = f"{reverse('calendar')}?month={form_date.year}-{form_date.month}"
-            hour_range = start_end_hour(form_date, request.user)
-            user_shift = Shift.objects.get(date=form_date,
-                                           owner=request.user)
+            user_shift = Shift.objects.get(date=form_date, owner=request.user)
             note = form.cleaned_data['note']
             public = form.cleaned_data['public']
             wish = form.cleaned_data['request_leave']
@@ -82,17 +77,8 @@ def modify_shift(request):
                         logger.info("%s wishes a leave on %s", request.user, form_date)
                         write_legal_leaves(request.user, wishes, user_shift)
                     case 'schedule':
-                        query = search_shifts(request.user, form, form_date, True)
-                        # Shift starting from range start_hour_1 +/- tolerance
-                        shifts = Shift.objects.filter(
-                            Q(**query) |
-                            Q(date=form_date,
-                              shift_name__in=RES,
-                              owner__depot__in=query['depot__in'])
-                        ).exclude(Q(owner=request.user) |
-                                  Q(start_hour__lt=hour_range['start_hour']) |
-                                  Q(end_hour__gt=hour_range['end_hour'])
-                                  ).distinct()
+                        # Search shift starting from range start_hour_1 +/- tolerance
+                        shifts = search_shifts(request.user, form, form_date, True)
                         log = md.Request_shift_log.objects.create(
                             user=request.user,
                             user_shift=user_shift,
@@ -241,8 +227,7 @@ def save_update_shift(request):
                     public=form.cleaned_data['public'],
                 )
                 log = logs.first()
-                query = search_shifts(request.user, log, date, False)
-                shifts = all_shifts(date, query, request.user)
+                shifts = search_shifts(request.user, log, date, False)
                 to_delete = helps.exclude(giver_shift__in=shifts)
                 channel_layer = get_channel_layer()
                 for user in to_delete:

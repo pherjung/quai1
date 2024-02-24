@@ -22,7 +22,6 @@ from quai1.const import LEAVES, RES
 from login.models import CustomUser, Depot
 from calendrier.models import Shift
 from exchange.models import Give_leave, TakeLeave, Request_shift, Request_shift_log, Request_leave, Request_leave_log, Request_tendency, Request_tendency_log
-from calendarManager.update import all_shifts
 from exchange.update_shift import search_work, search_shifts, write_legal_shifts, write_legal_leaves
 from exchange.tendency import tendency_query, exclude, filter_users, keep_legal_donors, check_depot, save_tendencies
 from exchange.rest_time import horary
@@ -178,8 +177,7 @@ def update_shifts(user, request_shift_logs):
             continue
 
         # Search all eligible shifts
-        query = search_shifts(user, log, log.date, False)
-        shifts = all_shifts(log.date, query, user)
+        shifts = search_shifts(user, log, log.date, False)
         # Delete existing illegal help
         exchanges.exclude(giver_shift__in=shifts).delete()
         write_legal_shifts(log.user_shift, shifts, log)

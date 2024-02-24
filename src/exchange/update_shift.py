@@ -65,7 +65,7 @@ def search_leaves(user, log_id):
         start_hour=None,
         shift_name__in=LEAVES,
         owner__depot__in=depots,
-    ).exclude(owner=user).distinct()
+    ).exclude(owner=user).order_by().distinct()
     logger.info("Total of %s leaves the %s found for %s", len(available_leaves),
                                                           log_id.date,
                                                           log_id.user)
@@ -135,9 +135,12 @@ def search_shifts(user, form, form_date, switch):
     Search
     user->CustomUser object
     form->
-    form_date->
+    form_date->Datetime
     switch->Boolean
+    return QuerySet with all legal Shifts
     """
+    user_shift = Shift.objects.get(owner=user, date=form_date)
+    hour_range = start_end_hour(form_date, user)
     if switch:
         start_hour1 = form.cleaned_data['start_hour_1']
         start_hour2 = form.cleaned_data['start_hour_2']
@@ -153,19 +156,22 @@ def search_shifts(user, form, form_date, switch):
         tolerance_end = form.tolerance_end
         tolerance_start = form.tolerance_start
 
-    query = {
-        'date': form_date,
-        'depot__in': user.depot.all(),
-    }
+    if user_shift.depot:
+        query = Q(depot=user_shift.depot) | Q(owner__depot=user_shift.depot)
+        query_res = Q(owner__depot=user_shift.depot) & Q(shift_name=RES)
+    else:
+        query = Q(depot__in=user.depot.all()) | Q(owner__depot__in=user.depot.all())
+        query_res = Q(owner__depot__in=user.depot.all()) & Q(shift_name=RES)
+
     # Search starting from start_minus
     if start_hour1 or start_hour2:
         start = start_hour1 if start_hour1 else start_hour2
         minus = datetime.combine(form_date, start) - tolerance_start
-        query['start_hour__gte'] = minus
+        query &= Q(start_hour__gte=minus)
     # Search between start_minus and start_plus
     if start_hour1 and start_hour2:
         plus = datetime.combine(form_date, start_hour2) + tolerance_start
-        query['start_hour__lte'] = plus
+        query &= Q(start_hour__lte=plus)
     # Search starting from end_minus
     # Search between requested time
     if end_hour1 or end_hour2:
@@ -173,7 +179,7 @@ def search_shifts(user, form, form_date, switch):
         plus = datetime.combine(form_date, end) + tolerance_end
         if plus.time() <= time(6, 0):
             plus += timedelta(hours=24)
-        query['end_hour__lte'] = plus
+        query &= Q(end_hour__lte=plus)
     # Search between end_minus and end_plus
     if end_hour1 and end_hour2:
         minus = datetime.combine(form_date, end_hour1) - tolerance_end
@@ -182,10 +188,19 @@ def search_shifts(user, form, form_date, switch):
         plus = datetime.combine(form_date, end_hour2) + tolerance_end
         if plus.time() <= time(6, 0):
             plus += timedelta(hours=24)
-        query['end_hour__gte'] = minus
-        query['end_hour__lte'] = plus
+        query &= Q(end_hour__gte=minus)
+        query &= Q(end_hour__lte=plus)
 
-    return query
+    user_depots = list(user.depot.all())
+    shifts = Shift.objects.filter(
+        query | query_res,
+        date=form_date
+    ).exclude(Q(owner=user) |
+              Q(start_hour__lt=hour_range['start_hour']) |
+              Q(end_hour__gt=hour_range['end_hour']) |
+              ~(Q(depot__in=user_depots) | Q(depot__isnull=True))
+    ).order_by().distinct()
+    return shifts
 
 
 def exclude_illegal(user, shifts):
