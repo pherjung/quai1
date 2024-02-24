@@ -369,7 +369,7 @@ def update_take_leave(take):
         take.delete()
 
 
-def update_gift(user, log):
+def update_gift(log):
     """
     Check that each gifted leaves still are a leave
     user: CustomUser
@@ -431,7 +431,7 @@ def apply(user):
         given=False,
     )
     for gift in gifts:
-        update_gift(user, gift)
+        update_gift(gift)
 
     holidays = TakeLeave.objects.filter(
         shift__owner=user,
