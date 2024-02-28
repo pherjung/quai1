@@ -163,6 +163,7 @@ def search_shifts(user, form, form_date, switch):
         query = Q(depot__in=user.depot.all()) | Q(owner__depot__in=user.depot.all())
         query_res = Q(owner__depot__in=user.depot.all()) & Q(shift_name=RES)
 
+    query &= Q(start_hour__isnull=False)
     # Search starting from start_minus
     if start_hour1 or start_hour2:
         start = start_hour1 if start_hour1 else start_hour2
