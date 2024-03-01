@@ -96,13 +96,14 @@ def modify_shift(request):
                         write_legal_shifts(user_shift, shifts, log)
                     case 'tendency':
                         tendency_end = datetime.strptime(form.cleaned_data['date_tendency'], "%Y-%m-%d")
+                        start_hour = horary(True, form_date, request.user)
                         end_hour = horary(False, tendency_end, request.user)
                         asker_shifts = Shift.objects.filter(owner=request.user,
                                                             date__range=[form_date, tendency_end])
                         query = td.check_depot(asker_shifts)
                         # Not sexy at all. Need to find out how to normalize a ChoiceField to boolean
                         tendency = form.cleaned_data['tendency'] == 'True'
-                        illegal = td.tendency_query(request.user, hour_range['start_hour'], end_hour)
+                        illegal = td.tendency_query(request.user, start_hour, end_hour)
                         excluded_horary = td.exclude(form_date, tendency_end, tendency)
                         # Search for people working on the same date range
                         shifts = Shift.objects.filter(query)
