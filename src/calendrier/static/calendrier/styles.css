@@ -34,6 +34,9 @@ body {
 #start, #end, #all {display: none;}
 #wish_label {text-align: left;}
 
+.box.responsive {
+  display: block;
+}
 @media screen and (max-width: 900px) {
   .mobile {text-align: center;}
 }
@@ -53,10 +56,6 @@ body {
     display: block;
     color: black;
     float: right;
-  }
-
-  .box.responsive {
-    display: block;
   }
 }
 
