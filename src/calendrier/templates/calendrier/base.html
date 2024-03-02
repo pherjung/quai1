@@ -19,11 +19,11 @@
     <link rel="stylesheet" href="{% static 'calendrier/flatpickr_plugins/monthSelect.css' %}">
   </head>
   <body>
-	<div class="mobile">
-	  <p class="mobile">{% translate 'Veuillez utiliser un écran plus grand' %}</p>
-	</div>
     {% include 'calendrier/header.html' %}
     {% block content %}{% endblock %}
+    <div class="mobile">
+      <p class="mobile">{% translate "LF-help n'est pour l'instant pas adapté aux petits écrans" %}</p>
+    </div>
     <script src="{% url 'javascript-catalog' %}"></script>
     <script src="{% static 'calendrier/flatpickr.js' %}"></script>
     <script src="{% static 'calendrier/flatpickr_plugins/monthSelect.js' %}"></script>

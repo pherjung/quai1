@@ -35,7 +35,6 @@ body {
 #wish_label {text-align: left;}
 
 @media screen and (max-width: 900px) {
-  body *:not(.mobile) {display: none;}
   .mobile {text-align: center;}
 }
 
