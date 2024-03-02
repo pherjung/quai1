@@ -82,12 +82,7 @@ def search_work(user_shift):
     start_end = start_end_hour(user_shift.date, user_shift.owner)
     depots = user_shift.owner.depot.all()
     misc = Depot.objects.get(name='Misc')
-    query = Q(date=user_shift.date)
-    if user_shift.shift_name == RES:
-        query &= Q(owner__depot__in=depots)
-    else:
-        query &= Q(start_hour__isnull=False) & Q(owner__depot=user_shift.depot)
-
+    query = Q(date=user_shift.date) & Q(owner__depot__in=depots)
     available_work = Shift.objects.filter(query).exclude(
         Q(owner=user_shift.owner) |
         Q(shift_name__in=LEAVES) |
