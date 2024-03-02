@@ -252,6 +252,7 @@ def recover_ungiven_tendencies(request):
 # Should be renamed to_confirm_leave
 def to_accept_leave(date, user):
     """Show accepted leaves"""
+    # today = datetime.now()
     accepted_leaves = md.Request_leave.objects.filter(
         request__user=user,
         request__date=date,
