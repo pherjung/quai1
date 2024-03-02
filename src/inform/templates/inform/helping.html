@@ -41,6 +41,11 @@
         {% elif accept.no_wished_dates %}
           <strong>{% translate 'En échange' %}</strong><br>
           <span>{% translate "Aucune date en échange souhaitée" %}</span>
+		{% elif accept.wished_dates.all|length == 0 %}
+		  <p>
+		    {% translate 'Vous avez déjà congé sur ces dates.' %}<br>
+			{% translate "Choisissez en d'autres." %}
+		  </p>
         {% elif accept.wished_dates.all %}
           <strong>{% translate 'Échange à définir' %}</strong><br>
             <select>
