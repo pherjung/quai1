@@ -223,8 +223,12 @@ def update_accepted_leave(request):
             request_leave = Request_leave.objects.filter(request_id=form.cleaned_data['request'],
                                                          giver_shift__owner=request.user)
             # Propagate datas from wished_dates
-            dates_raw = request_leave.values_list('wished_dates__date', flat=True)
-            dates = ', '.join(map(lambda x: x.strftime("%Y-%m-%d"), dates_raw))
+            dates_raw = request_leave.exclude(wished_dates__isnull=True).values_list('wished_dates__date', flat=True)
+            if dates_raw.exists():
+                dates = ', '.join(map(lambda x: x.strftime("%Y-%m-%d"), dates_raw))
+            else:
+                dates = None
+
             data = {
                 'date': request_leave.first().request.date,
                 'request': request_leave.first().request.id,
