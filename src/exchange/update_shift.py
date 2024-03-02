@@ -152,10 +152,10 @@ def search_shifts(user, form, form_date, switch):
         tolerance_start = form.tolerance_start
 
     if user_shift.depot:
-        query = Q(depot=user_shift.depot) | Q(owner__depot=user_shift.depot)
+        query = (Q(depot=user_shift.depot) | Q(owner__depot=user_shift.depot))
         query_res = Q(owner__depot=user_shift.depot) & Q(shift_name=RES)
     else:
-        query = Q(depot__in=user.depot.all()) | Q(owner__depot__in=user.depot.all())
+        query = (Q(depot__in=user.depot.all()) | Q(owner__depot__in=user.depot.all()))
         query_res = Q(owner__depot__in=user.depot.all()) & Q(shift_name=RES)
 
     query &= Q(start_hour__isnull=False)

@@ -67,59 +67,61 @@ def check_depot(shifts):
     depot = dates_depots.first()[1]
     start = dates_depots.first()[0]
     end = dates_depots.last()[0]
+    query_depot = Q()
+    query_res = Q()
     match len(dates_depots.order_by().distinct('depot')):
         case 1:
             # Case the default depot is None, use user's depot as default value
             if depot:
                 query_depot = (
-                    Q(date__range=[start, end]) &
-                    Q(owner__depot=depot) &
+                    (Q(depot=depot) | Q(owner__depot=depot)) &
                     Q(start_hour__isnull=False)
                 )
-                query_depot |= (
-                    Q(date__range=[start, end]) &
+                query_res |= (
                     Q(owner__depot=depot) &
                     Q(shift_name__in=RES)
                 )
             else:
-                query_depot = (
-                    Q(date__range=[start, end]) &
+                query_depot |= (
+                    (Q(depot__in=user_depot) | Q(owner__depot__in=user_depot)) &
+                    Q(start_hour__isnull=False)
+                )
+                query_res = (
                     Q(owner__depot__in=user_depot) &
                     Q(shift_name__in=RES)
                 )
-                query_depot |= (
-                    Q(date__range=[start, end]) &
-                    Q(owner__depot__in=user_depot) &
-                    Q(start_hour__isnull=False)
-                )
+
+            query_depot &= Q(date__range=[start, end])
+            query_res &= Q(date__range=[start, end])
 
         case _:
-            query_depot = Q()
             for value in dates_depots:
+                query_depot_var = Q()
+                query_res_var = Q()
                 if value[1]:
-                    query_depot |= (
-                        Q(date=value[0]) &
-                        Q(owner__depot=value[1]) &
+                    query_depot_var |= (
+                        (Q(depot=value[1]) | Q(owner__depot=value[1])) &
                         Q(start_hour__isnull=False)
                     )
-                    query_depot |= (
-                        Q(date=value[0]) &
+                    query_res_var |= (
                         Q(owner__depot=value[1]) &
-                        Q(shift_name__in=RES)
+                        Q(shift_name=RES)
                     )
+                # Case shift has no depot
                 else:
-                    query_depot |= (
-                        Q(date=value[0]) &
-                        Q(owner__depot__in=user_depot) &
+                    query_depot_var |= (
+                        (Q(depot__in=user_depot) | Q(owner__depot__in=user_depot)) &
                         Q(start_hour__isnull=False)
                     )
-                    query_depot |= (
-                        Q(date=value[0]) &
+                    query_res_var |= (
                         Q(owner__depot__in=user_depot) &
-                        Q(shift_name__in=RES)
+                        Q(shift_name=RES)
                     )
 
-    return query_depot
+                query_depot |= query_depot_var & Q(date=value[0])
+                query_res |= query_res_var & Q(date=value[0])
+
+    return query_depot | query_res
 
 
 def exclude(date1, date2, tendency):
