@@ -148,7 +148,7 @@ def retrieve_ungiven_leaves(request):
     giver_dates = gifted_leave.order_by().distinct('shift__date').values('shift__date')
     donor_shifts = Shift.objects.filter(
         (Q(owner=request.user) & Q(date__in=giver_dates)) &
-        (Q(start_hour__isnull=False) | Q(shift_name__in=RES))
+        (Q(start_hour__isnull=False) | Q(shift_name=RES))
     )
     gifted_shifts = gifted_leave.filter(shift__date__in=donor_shifts.values('date'))
     # Check that asker can swap back

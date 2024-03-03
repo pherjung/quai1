@@ -79,7 +79,7 @@ def check_depot(shifts):
                 )
                 query_res |= (
                     Q(owner__depot=depot) &
-                    Q(shift_name__in=RES)
+                    Q(shift_name=RES)
                 )
             else:
                 query_depot |= (
@@ -88,7 +88,7 @@ def check_depot(shifts):
                 )
                 query_res = (
                     Q(owner__depot__in=user_depot) &
-                    Q(shift_name__in=RES)
+                    Q(shift_name=RES)
                 )
 
             query_depot &= Q(date__range=[start, end])

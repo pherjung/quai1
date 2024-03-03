@@ -22,7 +22,7 @@ def public_wishes(request):
             depot = request.GET['depot']
             today = datetime.today()
             shifts = Request_shift_log.objects.filter(
-                (Q(user__depot__in=(depot)) & Q(user_shift__shift_name__in=RES)) |
+                (Q(user__depot__in=(depot)) & Q(user_shift__shift_name=RES)) |
                 Q(user_shift__depot=depot),
                 date__gte=today,
                 public=True,
@@ -42,7 +42,7 @@ def public_wishes(request):
             tendencies = Request_tendency_log.objects.filter(
                 (Q(start_date__gte=today) | Q(end_date__gte=today)) &
                 Q(user_shifts__depot=depot) & Q(public=True) |
-                Q(user_shifts__shift_name__in=RES) & Q(user__depot=depot),
+                Q(user_shifts__shift_name=RES) & Q(user__depot=depot),
                 active=True,
             ).order_by('start_date').distinct()
             context['depot_name'] = Depot.objects.get(id=depot).name
