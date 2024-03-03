@@ -121,7 +121,7 @@ def modify_shift(request):
                                                                                       form_date,
                                                                                       tendency_end)
                         # Keep only legal possibilities and save them
-                        donors = td.filter_users(shifts.order_by().distinct('id'))
+                        donors = td.filter_users(shifts.order_by('date').distinct())
                         logger.info("Found %s donors", len(donors))
                         donations = []
                         asker_shifts = asker_shifts.values_list('depot', 'start_hour', 'end_hour')
