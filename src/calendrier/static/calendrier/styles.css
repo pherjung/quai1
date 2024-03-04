@@ -54,8 +54,15 @@ body {
   }
 
   .month {margin-left: 10px;}
-  .week {grid-template-columns: repeat(7, 50px);}
+  .week {
+    grid-template-columns: repeat(7, 50px);
+    gap: 2px;
+  }
   .container.date {height: 20px;}
+  #red, #green {
+    width: 10px;
+    height: 12px;
+  }
   .middle {height: 60px;}
   .default-swap, .shift, .leave, .tendency {height: 20px;}
 }
@@ -68,7 +75,10 @@ body {
     margin: auto;
   }
 
-  .week {grid-template-columns: repeat(7, 115px);}
+  .week {
+    grid-template-columns: repeat(7, 115px);
+    gap: 5px;
+  }
 
   .topnav > a {
     font-size: 20px;
@@ -86,6 +96,11 @@ body {
   .month {margin-left: 45px;}
 
   .container.date {height: 30px;}
+
+  #red, #green {
+    width: 15px;
+    height: 20px;
+  }
   .middle > p {height: 50px;}
 
   .default, .holiday, .wish, .received, .give, .helping, .gift {
@@ -145,7 +160,6 @@ body {
 
 .week {
   display: grid;
-  gap: 5px;
   margin-top: 5px;
   margin-bottom: 10px;
 }
@@ -161,10 +175,6 @@ body {
   border-top-right-radius: 5px;
 }
 
-#red, #green {
-  width: 15px;
-  height: 20px;
-}
 #red {background-color: red}
 #green {background-color: green}
 
