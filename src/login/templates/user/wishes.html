@@ -1,62 +1,64 @@
-{% extends 'calendrier/base.html' %}
+{% extends '../quai1/base_simple.html' %}
 {% load i18n %}
 
 {% block content %}
   {% include 'user/profile.html' %}
-  <h2>Mes souhaits</h2>
-  {% if shifts|length %}
-    <h3>Tours à modifier</h3>
-    {% for shift in shifts %}
-      <p>Date souhaitée : {{ shift.date }} | {{ shift.active|yesno:"Actif,Supprimé" }}</p>
-      {% if shift.start_hour1 or shift.start_hour2 %}
-        <p>
-          Début souhaité :
-          {{shift.start_hour1|default_if_none:'' }}
-          {% if shift.start_hour1 and shift.start_hour2 %}
-            <span>-</span>
-          {% endif %}
-          {{ shift.start_hour2|default_if_none:'' }}
-        </p>
-      {% endif %}
-      {% if shift.end_hour1 or shift.end_hour2 %}
-        <p>
-          Fin souhaitée :
-          {{shift.end_hour1|default_if_none:'' }}
-          {% if shift.end_hour1 and shift.end_hour2 %}
-            <span>-</span>
-          {% endif %}
-          {{ shift.end_hour2|default_if_none:'' }}
-        </p>
-      {% endif %}
+  <div class="body_box">
+    <h2>Mes souhaits</h2>
+    {% if shifts|length %}
+      <h3>Tours à modifier</h3>
+      {% for shift in shifts %}
+        <p>Date souhaitée : {{ shift.date }} | {{ shift.active|yesno:"Actif,Supprimé" }}</p>
+        {% if shift.start_hour1 or shift.start_hour2 %}
+          <p>
+            Début souhaité :
+            {{shift.start_hour1|default_if_none:'' }}
+            {% if shift.start_hour1 and shift.start_hour2 %}
+              <span>-</span>
+            {% endif %}
+            {{ shift.start_hour2|default_if_none:'' }}
+          </p>
+        {% endif %}
+        {% if shift.end_hour1 or shift.end_hour2 %}
+          <p>
+            Fin souhaitée :
+            {{shift.end_hour1|default_if_none:'' }}
+            {% if shift.end_hour1 and shift.end_hour2 %}
+              <span>-</span>
+            {% endif %}
+            {{ shift.end_hour2|default_if_none:'' }}
+          </p>
+        {% endif %}
+        <p>--</p>
+      {% endfor %}
+    <hr>
+    {% endif %}
+    {% if gifts %}
+      <h3>Congé mis en concours</h3>
+      {% for gift in gifts %}
+        <p>Date donnée : {{ gift.shift__date }} | Donné : {{ gift.given|yesno:"Oui,Non" }}</p>
+        {% if gift.who__first_name %}
+          <p>Bénéficiaire : {{ gift.who__first_name }} {{ gift.who__last_name }}</p>
+        {% endif %}
+      {% endfor %}
       <p>--</p>
-    {% endfor %}
-  {% endif %}
-  <hr>
-  {% if gifts %}
-    <h3>Congé mis en concours</h3>
-    {% for gift in gifts %}
-      <p>Date donnée : {{ gift.shift__date }} | Donné : {{ gift.given|yesno:"Oui,Non" }}</p>
-      {% if gift.who__first_name %}
-        <p>Bénéficiaire : {{ gift.who__first_name }} {{ gift.who__last_name }}</p>
-      {% endif %}
-    {% endfor %}
-    <p>--</p>
-  {% endif %}
-  <hr>
-  {% if leaves|length %}
-    <h3>Congés souhaités</h3>
-    {% for leave in leaves %}
-      <p>Date souhaitée : {{ leave.date }} | {{ leave.active|yesno:"Actif,Supprimé" }} </p>
-      <p>--</p>
-    {% endfor %}
-  {% endif %}
-  <hr>
-  {% if tendencies %}
-    <h3>Tendances souhaités</h3>
-    {% for tendency in tendencies %}
-      <p>Date souhaitée : {{ tendency.start_date }} - {{ tendency.end_date }} | {{ tendency.active|yesno:"Actif,Supprimé" }}</p>
-      <p>Tendance souhaitée : {{ tendency.tendency|yesno:"Soir,Matin" }}</p>
-      <p>--</p>
-    {% endfor %}
-  {% endif %}
+    <hr>
+    {% endif %}
+    {% if leaves|length %}
+      <h3>Congés souhaités</h3>
+      {% for leave in leaves %}
+        <p>Date souhaitée : {{ leave.date }} | {{ leave.active|yesno:"Actif,Supprimé" }} </p>
+        <p>--</p>
+      {% endfor %}
+    <hr>
+    {% endif %}
+    {% if tendencies %}
+      <h3>Tendances souhaités</h3>
+      {% for tendency in tendencies %}
+        <p>Date souhaitée : {{ tendency.start_date }} - {{ tendency.end_date }} | {{ tendency.active|yesno:"Actif,Supprimé" }}</p>
+        <p>Tendance souhaitée : {{ tendency.tendency|yesno:"Soir,Matin" }}</p>
+        <p>--</p>
+      {% endfor %}
+    {% endif %}
+  </div>
 {% endblock %}

@@ -1,94 +1,114 @@
-{% extends 'calendrier/base.html' %}
+{% extends 'quai1/base_simple.html' %}
 {% load i18n %}
 
 {% block title %}{% translate 'Souhaits publics' %}{% endblock %}
 
 {% block content %}
+  <div class="public_wish_form">
     <p>
-        <form id="public_wishes" method="get">
-            {{ depot }}
-            <button type="submit">{% translate 'Afficher' %}</button>
-        </form>
+      <form id="public_wishes" method="get">
+        {{ depot }}
+        <button type="submit">{% translate 'Afficher' %}</button>
+      </form>
     </p>
-    {% if depot_name %}
-        {% translate 'Souhaits publics pour ' %}{{ depot_name }}
-    {% endif %}
-    {% if shifts %}
-        <details>
-            <summary>Echanges de tours</summary>
-            {% for shift in shifts %}
-                <p>
-                    {{ shift.date }} : Tour {{ shift.user_shift.shift_name }}</br>
-                    {{ shift.user_shift.start_hour|date:'H:i' }} - {{ shift.user_shift.end_hour|date:'H:i' }}</br>
-                    {{ shift.user.first_name }} {{ shift.user.last_name }}</br>
-                    Souhait:
-                    <ul>
-                    {% if shift.start_hour1 or shift.start_hour2 %}
-                        <li>{% translate 'Entrée de service : ' %}
-                        {{ shift.start_hour1|default_if_none:'' }}
-                        {% if shift.start_hour1 and shift.start_hour2 %}
-                            <span>-</span>
-                        {% endif %}
-                        {{ shift.start_hour2|default_if_none:'' }}</li>
-                    {% endif %}
-                    {% if shift.end_hour1 or shift.end_hour2 %}
-                        <li>{% translate 'Fin de service : ' %}
-                        {{ shift.end_hour1|default_if_none:'' }}
-                        {% if shift.end_hour1 and shift.end_hour2 %}
-                            <span>-</span>
-                        {% endif %}
-                        {{ shift.end_hour2|default_if_none:'' }}</li>
-                    {% endif %}
-                    </ul>
-                    {{ shift.note }}
-                </p>
-                <p>--</p>
-            {% endfor %}
-        </details>
-    {% endif %}
+  </div>
 
-    {% if leaves %}
-        <details>
-            <summary>Demandes de congé</summary>
-            {% for leave in leaves %}
-                <p>
-                    {{ leave.date }}, tour {{ leave.user_shift.shift_name }}</br>
-                    {{ leave.user_shift.start_hour|date:'H:i' }} - {{ leave.user_shift.end_hour|date:'H:i' }}</br>
-                    {{ leave.user.first_name }} {{ leave.user.last_name }}<br>
-                    {{ leave.note }}</br>
-                </p>
-                <p>--</p>
-            {% endfor %}
-        </details>
-    {% endif %}
+  {% if depot_name %}
+    <div class="public_wish_form">
+      {% translate 'Souhaits publics pour ' %}{{ depot_name }}
+    </div>
+  {% endif %}
 
-    {% if gifted_leaves %}
-        <details>
-            <summary>Viens travailler pour toi</summary>
-            {% for gift in gifted_leaves %}
-                <p>{{ gift.shift.date }}<br>
-                {{ gift.shift.owner.first_name }} {{ gift.shift.owner.last_name }}</p>
-                <p>--</p>
-            {% endfor %}
-        </details>
-    {% endif %}
+  {% if shifts %}
+    <details>
+      <summary>Echanges de tours</summary>
+      {% for shift in shifts %}
+        <p>
+          {{ shift.date }} : Tour {{ shift.user_shift.shift_name }}</br>
+          {{ shift.user_shift.start_hour|date:'H:i' }} - {{ shift.user_shift.end_hour|date:'H:i' }}</br>
+          {{ shift.user.first_name }} {{ shift.user.last_name }}</br>
+          Souhait:
+          <ul>
+            {% if shift.start_hour1 or shift.start_hour2 %}
+              <li>
+                {% translate 'Entrée de service : ' %}
+                {{ shift.start_hour1|default_if_none:'' }}
+                {% if shift.start_hour1 and shift.start_hour2 %}
+                  <span>-</span>
+                {% endif %}
+                {{ shift.start_hour2|default_if_none:'' }}
+              </li>
+            {% endif %}
+            {% if shift.end_hour1 or shift.end_hour2 %}
+              <li>
+                {% translate 'Fin de service : ' %}
+                {{ shift.end_hour1|default_if_none:'' }}
+                {% if shift.end_hour1 and shift.end_hour2 %}
+                  <span>-</span>
+                {% endif %}
+                {{ shift.end_hour2|default_if_none:'' }}
+              </li>
+            {% endif %}
+          </ul>
+          {% if shift.note %}
+            {{ shift.note }}</br>
+          {% endif %}
+        </p>
+        <p>--</p>
+      {% endfor %}
+    </details>
+  {% endif %}
 
-    {% if tendencies %}
-        <details>
-            <summary>Souhaite échange de tendance</summary>
-            {% for tendency in tendencies %}
-                <p>du {{ tendency.start_date }} au {{ tendency.end_date }}</br>
-                {{ tendency.user.first_name }} {{tendency.user.last_name }}<br>
-                <ul>
-                {% for shift_td in tendency.user_shifts.all %}
-                    <li>{{ shift_td.date }} Tour {{ shift_td.shift_name }} de {{ shift_td.start_hour|date:'H:i' }} - {{ shift_td.end_hour|date:'H:i' }}</li>
-                {% endfor %}
-                </ul>
-                {{ tendency.note }}</br>
-                </p>
-                <p>--</p>
+  {% if leaves %}
+    <details>
+      <summary>Demandes de congé</summary>
+      {% for leave in leaves %}
+        <p>
+          {{ leave.date }}, tour {{ leave.user_shift.shift_name }}</br>
+          {{ leave.user_shift.start_hour|date:'H:i' }} - {{ leave.user_shift.end_hour|date:'H:i' }}</br>
+          {{ leave.user.first_name }} {{ leave.user.last_name }}<br>
+          {% if leave.note %}
+            {{ leave.note }}</br>
+          {% endif %}
+        </p>
+        <p>--</p>
+      {% endfor %}
+    </details>
+  {% endif %}
+
+  {% if gifted_leaves %}
+    <details>
+      <summary>Viens travailler pour toi</summary>
+      {% for gift in gifted_leaves %}
+        <p>
+          {{ gift.shift.date }}<br>
+          {{ gift.shift.owner.first_name }} {{ gift.shift.owner.last_name }}
+        </p>
+        <p>--</p>
+      {% endfor %}
+    </details>
+  {% endif %}
+
+  {% if tendencies %}
+    <details>
+      <summary>Souhaite échange de tendance</summary>
+      {% for tendency in tendencies %}
+        <p>
+          du {{ tendency.start_date }} au {{ tendency.end_date }}</br>
+          {{ tendency.user.first_name }} {{tendency.user.last_name }}<br>
+          <ul>
+            {% for shift_td in tendency.user_shifts.all %}
+              <li>
+                {{ shift_td.date }} Tour {{ shift_td.shift_name }} de {{ shift_td.start_hour|date:'H:i' }} - {{ shift_td.end_hour|date:'H:i' }}</li>
             {% endfor %}
-        </details>
-    {% endif %}
+          </ul>
+          {% if tendency.note %}
+            {{ tendency.note }}</br>
+          {% endif %}
+        </p>
+        <p>--</p>
+      {% endfor %}
+    </details>
+  {% endif %}
 
 {% endblock %}

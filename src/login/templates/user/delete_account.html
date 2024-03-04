@@ -1,11 +1,13 @@
-{% extends 'calendrier/base.html' %}
+{% extends '../quai1/base_simple.html' %}
 {% load i18n %}
 
 {% block content %}
   {% include 'user/profile.html' %}
-  <h2>Supprimer mon compte</h2>
-  <form method="POST" action="delete">
-    {% csrf_token %}
-    <button type="submit">{%translate 'Supprimer' %}</button>
-  </form>
+  <div class="body_box">
+    <h2>Supprimer mon compte</h2>
+    <form method="POST" action="delete">
+      {% csrf_token %}
+      <button type="submit">{%translate 'Supprimer' %}</button>
+    </form>
+  </div>
 {% endblock %}
