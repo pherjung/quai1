@@ -62,6 +62,7 @@ def modify_shift(request):
             url = f"{reverse('calendar')}?month={form_date.year}-{form_date.month}"
             user_shift = Shift.objects.get(date=form_date, owner=request.user)
             note = form.cleaned_data['note']
+            shift_content = form.cleaned_data['shift_content']
             public = form.cleaned_data['public']
             wish = form.cleaned_data['request_leave']
             try:
@@ -71,6 +72,7 @@ def modify_shift(request):
                             user=request.user,
                             date=form_date,
                             user_shift=user_shift,
+                            shift_content=shift_content,
                             note=note,
                             public=public,
                         )
@@ -90,6 +92,7 @@ def modify_shift(request):
                             end_hour2=form.cleaned_data['end_hour_2'],
                             tolerance_end=form.cleaned_data['tolerance_end'],
                             public=public,
+                            shift_content=shift_content,
                             note=note
                         )
                         logger.info("%s wishes to modify his shift on %s", request.user, form_date)
@@ -114,6 +117,7 @@ def modify_shift(request):
                             end_date=tendency_end,
                             tendency=tendency,
                             public=public,
+                            shift_content=shift_content,
                             note=note
                         )
                         log.user_shifts.add(*asker_shifts)
@@ -156,6 +160,7 @@ def update_leave(request):
             data = {
                 'date': form.cleaned_data['date'].strftime("%d.%m.%Y"),
                 'leave': form.cleaned_data['leave'],
+                'shift_content': log.shift_content,
                 'note': log.note,
                 'public': log.public
             }
@@ -179,6 +184,7 @@ def save_update_leave(request):
             )
             if 'save-leave' in request.POST:
                 log.update(
+                    shift_content=form.cleaned_data['shift_content'],
                     note=form.cleaned_data['note'],
                     public=form.cleaned_data['public'],
                 )
@@ -196,6 +202,7 @@ def update_shift(request):
             data = {
                 'date': form.cleaned_data['date'].strftime("%d.%m.%Y"),
                 'leave': form.cleaned_data['leave'],
+                'shift_content': log.shift_content,
                 'note': log.note,
                 'public': log.public
             }
@@ -224,6 +231,7 @@ def save_update_shift(request):
                     start_hour2=form.cleaned_data['start_modify_hour_2'],
                     end_hour1=form.cleaned_data['end_modify_hour_1'],
                     end_hour2=form.cleaned_data['end_modify_hour_2'],
+                    shift_content=form.cleaned_data['shift_content'],
                     note=form.cleaned_data['note'],
                     public=form.cleaned_data['public'],
                 )
@@ -257,6 +265,7 @@ def update_tendency(request):
                 'date': date.strftime("%d.%m.%Y"),
                 'tendency': log.tendency,
                 'leave': form.cleaned_data['leave'],
+                'shift_content': log.shift_content,
                 'note': log.note,
                 'public': log.public
             }
@@ -285,6 +294,7 @@ def save_update_tendency(request):
                 log.update(
                     end_date=form.cleaned_data['date_tendency'],
                     tendency=form.cleaned_data['tendency'],
+                    shift_content=form.cleaned_data['shift_content'],
                     note=form.cleaned_data['note'],
                     public=form.cleaned_data['public'],
                 )

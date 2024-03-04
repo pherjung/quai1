@@ -43,7 +43,7 @@ class AcceptDeclineDateForm(forms.Form):
                                  widget=forms.TextInput(
                                     attrs={
                                         'id': 'dates',
-                                        'class': 'form-control',
+                                        'class': 'form-control datepicker',
                                         'placeholder': _('Date(s) à sélectionner')
                                     }
                                 ))

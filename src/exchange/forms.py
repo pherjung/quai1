@@ -37,6 +37,14 @@ class RequestLeaveForm(forms.Form):
         initial=True,
         required=False,
     )
+    shift_content = forms.CharField(
+        label=_('Contenu du tour'),
+        widget=forms.Textarea(attrs={
+            'placeholder':_('Particularités du tour (champs obligatoire)'),
+            'cols': 20,
+            'rows': 3}
+        )
+    )
     note = forms.CharField(
         label=_('Note'),
         required=False,
@@ -119,6 +127,14 @@ class RequestShiftForm(forms.Form):
         required=False,
         widget=forms.HiddenInput(),
     )
+    shift_content = forms.CharField(
+        label=_('Contenu du tour'),
+        widget=forms.Textarea(attrs={
+            'placeholder':_('Particularités du tour (champs obligatoire)'),
+            'cols': 20,
+            'rows': 3}
+        )
+    )
     note = forms.CharField(
         label=_('Note'),
         required=False,
@@ -158,6 +174,14 @@ class RequestTendencyForm(forms.Form):
         # initial will be removed once there are more users
         initial=True,
         required=False,
+    )
+    shift_content = forms.CharField(
+        label=_('Contenu du tour'),
+        widget=forms.Textarea(attrs={
+            'placeholder':_('Particularités du tour (champs obligatoire)'),
+            'cols': 20,
+            'rows': 3}
+        )
     )
     note = forms.CharField(
         label=_('Note'),

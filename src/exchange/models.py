@@ -32,6 +32,7 @@ class Request_tendency_log(models.Model):
     # 0 is morning, 1 is night
     tendency = models.BooleanField()
     note = models.TextField(null=True)
+    shift_content = models.TextField()
     public = models.BooleanField(default=False)
     active = models.BooleanField(default=True)
 
@@ -76,6 +77,7 @@ class Request_shift_log(models.Model):
     end_hour1 = models.TimeField(null=True)
     end_hour2 = models.TimeField(null=True)
     tolerance_end = models.DurationField(null=True)
+    shift_content = models.TextField()
     note = models.TextField(null=True)
     public = models.BooleanField(default=False)
     active = models.BooleanField(default=True)
@@ -93,6 +95,7 @@ class Request_leave_log(models.Model):
                                    on_delete=models.CASCADE)
     date = models.DateField()
     note = models.TextField(null=True)
+    shift_content = models.TextField()
     public = models.BooleanField(default=False)
     active = models.BooleanField(default=True)
 

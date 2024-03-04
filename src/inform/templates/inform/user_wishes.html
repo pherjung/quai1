@@ -20,6 +20,10 @@
       {% endif %}
     </div>
     <div>
+      <strong>{% translate 'Contenu des tours' %}</strong></br>
+      {{ tendency.0.shift_content }}
+    </div>
+    <div>
       <strong>{% translate 'Note' %}</strong></br>
       {{ tendency.0.note|default_if_none:'' }}
     </div>
@@ -46,6 +50,10 @@
     <div>
       <strong>{% translate 'Souhait' %}</strong></br>
       {% translate 'Congé' %}
+    </div>
+    <div>
+      <strong>{% translate 'Contenu du tour' %}</strong></br>
+      {{ wishes.0.shift_content }}
     </div>
     <div>
       <strong>{% translate 'Note' %}</strong></br>
@@ -92,6 +100,10 @@
         {% endif %}
         {{ schedules.0.end_hour2|default_if_none:'' }}
       {% endif %}
+    </div>
+    <div>
+      <strong>{% translate 'Contenu du tour' %}</strong></br>
+      {{ schedules.0.shift_content }}
     </div>
     <div>
       <strong>{% translate 'Note' %}</strong></br>

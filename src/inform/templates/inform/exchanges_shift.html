@@ -15,6 +15,10 @@
         {{ shift.request.user_shift.end_hour|time:"H:i" }}
       </div>
       <div>
+        <strong>{% translate 'Contenu du tour' %}</strong></br>
+        {{ shift.request.shift_content|default_if_none:'' }}
+      </div>
+      <div>
         <strong>{% translate 'Note' %}</strong></br>
         {{ shift.request.note|default_if_none:'' }}
       </div>

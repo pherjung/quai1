@@ -63,7 +63,7 @@ def wishes(request):
         user=request.user,
         start_date=date,
         active=True
-    ).values('id', 'start_date', 'end_date', 'tendency', 'note')
+    ).values('id', 'start_date', 'end_date', 'tendency', 'shift_content', 'note')
     tendency_form = None
     if tendency.exists():
         initial_data = {
@@ -76,7 +76,7 @@ def wishes(request):
         user=request.user,
         active=True,
         date=date,
-    ).values('id', 'note')
+    ).values('id', 'shift_content', 'note')
     wish = None
     if user_wishes.exists():
         initial_data = {
@@ -90,6 +90,7 @@ def wishes(request):
         active=True,
         date=date,
     ).values(
+        'shift_content',
         'note',
         'start_hour1',
         'start_hour2',
@@ -601,6 +602,7 @@ def summary_received(request):
         'giver_shift__end_hour',
         'giver_shift__owner__first_name',
         'giver_shift__owner__last_name',
+        'request__shift_content',
         'request__note',
         'giver_shift__owner__phone_nb',
         'giver_shift__depot',
