@@ -54,7 +54,7 @@ body {
   }
 
   .month {margin-left: 10px;}
-  .week {grid-template-columns: repeat(7, 55px);}
+  .week {grid-template-columns: repeat(7, 50px);}
   .container.date {height: 20px;}
   .middle {height: 60px;}
   .default-swap, .shift, .leave, .tendency {height: 20px;}
