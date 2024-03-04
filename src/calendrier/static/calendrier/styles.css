@@ -53,9 +53,9 @@ body {
     transform: rotate(-90deg);
   }
 
-  .month {margin-left: 10px;}
+  .month {margin-left: 2px;}
   .week {
-    grid-template-columns: repeat(7, 50px);
+    grid-template-columns: repeat(7, 49px);
     gap: 2px;
   }
   .container.date {height: 20px;}
