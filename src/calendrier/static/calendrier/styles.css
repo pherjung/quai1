@@ -295,7 +295,7 @@ input[type='checkbox'] {
 
 .leave-wish, .schedule-wish, .helping-leave, .confirm-leave, .summary-leave, .accepted-leave-back, .helping-schedule {
   display: grid;
-  grid-template-columns: repeat(4, 25%);
+  grid-template-columns: repeat(5, 20%);
   border-bottom-style: dotted;
   border-bottom-width: 1px;
   padding-top: 15px;
