@@ -101,10 +101,6 @@
         </a>
       </div>
       <div>
-        <strong>{% translate 'Contenu du tour' %}</strong></br>
-        {{ accept_shift.request__shift_content }}
-      </div>
-      <div>
         <strong>{% translate 'Notes' %}</strong></br>
         {{ accept_shift.request__note|default_if_none:'-' }}
       </div>

@@ -63,7 +63,7 @@ def wishes(request):
         user=request.user,
         start_date=date,
         active=True
-    ).values('id', 'start_date', 'end_date', 'tendency', 'shift_content', 'note')
+    ).values('id', 'start_date', 'end_date', 'tendency', 'note')
     tendency_form = None
     if tendency.exists():
         initial_data = {

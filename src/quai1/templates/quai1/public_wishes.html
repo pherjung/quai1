@@ -107,8 +107,6 @@
                 {{ shift_td.date }} Tour {{ shift_td.shift_name }} de {{ shift_td.start_hour|date:'H:i' }} - {{ shift_td.end_hour|date:'H:i' }}</li>
             {% endfor %}
           </ul>
-          {% translate 'Contenu du tour :' %}
-          {{ tendency.shift_content }}</br>
           {% if tendency.note %}
             {{ tendency.note }}</br>
           {% endif %}

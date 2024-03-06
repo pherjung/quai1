@@ -20,10 +20,6 @@
       {% endif %}
     </div>
     <div>
-      <strong>{% translate 'Contenu des tours' %}</strong></br>
-      {{ tendency.0.shift_content }}
-    </div>
-    <div>
       <strong>{% translate 'Note' %}</strong></br>
       {{ tendency.0.note|default_if_none:'' }}
     </div>

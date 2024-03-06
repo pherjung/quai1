@@ -117,7 +117,6 @@ def modify_shift(request):
                             end_date=tendency_end,
                             tendency=tendency,
                             public=public,
-                            shift_content=shift_content,
                             note=note
                         )
                         log.user_shifts.add(*asker_shifts)
@@ -265,7 +264,6 @@ def update_tendency(request):
                 'date': date.strftime("%d.%m.%Y"),
                 'tendency': log.tendency,
                 'leave': form.cleaned_data['leave'],
-                'shift_content': log.shift_content,
                 'note': log.note,
                 'public': log.public
             }
@@ -294,7 +292,6 @@ def save_update_tendency(request):
                 log.update(
                     end_date=form.cleaned_data['date_tendency'],
                     tendency=form.cleaned_data['tendency'],
-                    shift_content=form.cleaned_data['shift_content'],
                     note=form.cleaned_data['note'],
                     public=form.cleaned_data['public'],
                 )
