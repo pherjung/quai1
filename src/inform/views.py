@@ -605,7 +605,7 @@ def summary_received(request):
         'request__shift_content',
         'request__note',
         'giver_shift__owner__phone_nb',
-        'giver_shift__depot',
+        'giver_shift__depot__name',
         )
     # Choosen possibility
     possibility = md.Request_tendency_possibility.objects.filter(

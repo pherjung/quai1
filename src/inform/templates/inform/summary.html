@@ -78,7 +78,7 @@
       <div>
         <strong>{% translate 'Tour' %}</strong></br>
         {{ accept_shift.giver_shift__shift_name }}</br>
-        {{ accept_shift.giver_shift__depot|default_if_none:'' }}
+        {{ accept_shift.giver_shift__depot__name|default_if_none:'' }}
       </div>
       <div>
         <strong>{% translate 'Horaire' %}</strong></br>
