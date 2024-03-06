@@ -32,6 +32,11 @@ body {
     margin-left: 20px;
 }
 
+.grey {
+    padding: 2px;
+    background-color: lightgray;
+}
+
 details {
     margin-top: 20px;
     margin-bottom: 20px;

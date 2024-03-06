@@ -6,6 +6,8 @@
 {% block content %}
   <div class="public_wish_form">
     <p>
+	Cette page est utile pour connaître l'identité des bénéficiaires et échanger des tours avec un temps de repos inférieur à 12 heures.
+   	Veuillez me <a href="mailto:info@lf-help.ch">contacter</a> si un tour avec un temps de repos égal au supérieur à 12 heures ne s'affiche pas dans la page <a href="https://lf-help/calendar">principal.</a>
       <form id="public_wishes" method="get">
         {{ depot }}
         <button type="submit">{% translate 'Afficher' %}</button>
@@ -23,41 +25,50 @@
     <details>
       <summary>Echanges de tours</summary>
       {% for shift in shifts %}
-        <p>
-          {{ shift.date }} : Tour {{ shift.user_shift.shift_name }}</br>
-          {{ shift.user_shift.start_hour|date:'H:i' }} - {{ shift.user_shift.end_hour|date:'H:i' }}</br>
-          {{ shift.user.first_name }} {{ shift.user.last_name }}</br>
-          Souhait:
-          <ul>
-            {% if shift.start_hour1 or shift.start_hour2 %}
-              <li>
-                {% translate 'Entrée de service : ' %}
-                {{ shift.start_hour1|default_if_none:'' }}
-                {% if shift.start_hour1 and shift.start_hour2 %}
-                  <span>-</span>
-                {% endif %}
-                {{ shift.start_hour2|default_if_none:'' }}
-              </li>
+        {% if forloop.counter0|divisibleby:"2" %}
+          <div class="grey">
+        {% endif %}
+          <p>
+            {{ shift.date }} : Tour {{ shift.user_shift.shift_name }}</br>
+            <strong>{{ shift.user_shift.start_hour|date:'H:i' }} - {{ shift.user_shift.end_hour|date:'H:i' }}</strong></br>
+            {% if user.is_authenticated %}
+              {{ shift.user.first_name }} {{ shift.user.last_name }}</br>
+              {{ shift.user.email }}</br>
+              {{ shift.user.phone_nb }}</br>
+            {% else %}
+              Veuillez vous connectez pour afficher les informations privées</br>
             {% endif %}
-            {% if shift.end_hour1 or shift.end_hour2 %}
-              <li>
-                {% translate 'Fin de service : ' %}
-                {{ shift.end_hour1|default_if_none:'' }}
-                {% if shift.end_hour1 and shift.end_hour2 %}
-                  <span>-</span>
-                {% endif %}
-                {{ shift.end_hour2|default_if_none:'' }}
-              </li>
+            Horaire souhaité :
+            <ul>
+              {% if shift.start_hour1 or shift.start_hour2 %}
+                <li>
+                  {% translate 'Entrée de service : ' %}
+                  {{ shift.start_hour1|default_if_none:'' }}
+                  {% if shift.start_hour1 and shift.start_hour2 %}
+                    <span>-</span>
+                  {% endif %}
+                  {{ shift.start_hour2|default_if_none:'' }}
+                </li>
+              {% endif %}
+              {% if shift.end_hour1 or shift.end_hour2 %}
+                <li>
+                  {% translate 'Fin de service : ' %}
+                  {{ shift.end_hour1|default_if_none:'' }}
+                  {% if shift.end_hour1 and shift.end_hour2 %}
+                    <span>-</span>
+                  {% endif %}
+                  {{ shift.end_hour2|default_if_none:'' }}
+                </li>
+              {% endif %}
+            </ul>
+            {% translate 'Contenu du tour :' %}
+            {{ shift.shift_content }}</br>
+            {% if shift.note %}
+              {% translate 'Remarque :' %}
+              {{ shift.note }}</br>
             {% endif %}
-          </ul>
-          {% translate 'Contenu du tour :' %}
-          {{ shift.shift_content }}</br>
-          {% if shift.note %}
-            {% translate 'Désir :' %}
-            {{ shift.note }}</br>
-          {% endif %}
-        </p>
-        <p>--</p>
+          </p>
+        </div>
       {% endfor %}
     </details>
   {% endif %}
@@ -66,17 +77,26 @@
     <details>
       <summary>Demandes de congé</summary>
       {% for leave in leaves %}
-        <p>
-          {{ leave.date }}, tour {{ leave.user_shift.shift_name }}</br>
-          {{ leave.user_shift.start_hour|date:'H:i' }} - {{ leave.user_shift.end_hour|date:'H:i' }}</br>
-          {{ leave.user.first_name }} {{ leave.user.last_name }}<br>
-          {% translate 'Contenu du tour :' %}
-          {{ leave.shift_content }}</br>
-          {% if leave.note %}
-            {{ leave.note }}</br>
-          {% endif %}
-        </p>
-        <p>--</p>
+        {% if forloop.counter0|divisibleby:"2" %}
+          <div class="grey">
+        {% else %}
+          <div>
+        {% endif %}
+          <p>
+            {{ leave.date }}, tour {{ leave.user_shift.shift_name }}</br>
+            <strong>{{ leave.user_shift.start_hour|date:'H:i' }} - {{ leave.user_shift.end_hour|date:'H:i' }}</strong></br>
+            {{ leave.user.first_name }} {{ leave.user.last_name }}<br>
+            {% if user.is_authenticated %}
+              {{ shift.user.email }}</br>
+              {{ shift.user.phone_nb }}</br>
+            {% endif %}
+            {% translate 'Contenu du tour :' %}
+            {{ leave.shift_content }}</br>
+            {% if leave.note %}
+              {{ leave.note }}</br>
+            {% endif %}
+          </p>
+        </div>
       {% endfor %}
     </details>
   {% endif %}
@@ -85,11 +105,20 @@
     <details>
       <summary>Viens travailler pour toi</summary>
       {% for gift in gifted_leaves %}
-        <p>
-          {{ gift.shift.date }}<br>
-          {{ gift.shift.owner.first_name }} {{ gift.shift.owner.last_name }}
-        </p>
-        <p>--</p>
+        {% if forloop.counter0|divisibleby:"2" %}
+          <div class="grey">
+        {% else %}
+          <div>
+        {% endif %}
+          <p>
+            {{ gift.shift.date }}<br>
+            {{ gift.shift.owner.first_name }} {{ gift.shift.owner.last_name }}</br>
+            {% if user.is_authenticated %}
+              {{ shift.user.email }}</br>
+              {{ shift.user.phone_nb }}</br>
+            {% endif %}
+          </p>
+        </div>
       {% endfor %}
     </details>
   {% endif %}
@@ -98,20 +127,29 @@
     <details>
       <summary>Souhaite échange de tendance</summary>
       {% for tendency in tendencies %}
+        {% if forloop.counter0|divisibleby:"2" %}
+          <div class="grey">
+        {% else %}
+          <div>
+        {% endif %}
         <p>
           du {{ tendency.start_date }} au {{ tendency.end_date }}</br>
-          {{ tendency.user.first_name }} {{tendency.user.last_name }}<br>
+          {% if user.is_authenticated %}
+            {{ tendency.user.first_name }} {{tendency.user.last_name }}<br>
+            {{ shift.user.email }}</br>
+            {{ shift.user.phone_nb }}</br>
+          {% endif %}
           <ul>
             {% for shift_td in tendency.user_shifts.all %}
               <li>
-                {{ shift_td.date }} Tour {{ shift_td.shift_name }} de {{ shift_td.start_hour|date:'H:i' }} - {{ shift_td.end_hour|date:'H:i' }}</li>
+                {{ shift_td.date }} Tour {{ shift_td.shift_name }} de <strong>{{ shift_td.start_hour|date:'H:i' }} - {{ shift_td.end_hour|date:'H:i' }}</strong></li>
             {% endfor %}
           </ul>
           {% if tendency.note %}
             {{ tendency.note }}</br>
           {% endif %}
         </p>
-        <p>--</p>
+        </div>
       {% endfor %}
     </details>
   {% endif %}
