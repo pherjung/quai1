@@ -448,7 +448,8 @@ def enable_users(disabled_user):
     """
     url = lang(disabled_user.url)
     try:
-        request = requests.get(url)
+        headers = {'User-Agent': 'Mozilla/5-0'}
+        request = requests.get(url, headers=headers)
         if request.status_code == 200:
             logger.info('Enable account %s. Code was %s', disabled_user.username, request.status_code)
             disabled_user.url_working = True
