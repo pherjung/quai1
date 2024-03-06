@@ -280,6 +280,11 @@ class RequestForms(forms.Form):
                                  choices=[(False, _('Matin')),
                                           (True, _('Soir'))],
                                  required=False)
+    shift_content = forms.CharField(label=_('Contenu du tour'),
+                                    widget=forms.Textarea(attrs={
+                                        'placeholder':_('Particularités du tour (champs obligatoire)'),
+                                        'cols': 20,
+                                        'rows': 3}))
     note = forms.CharField(label=_('Note'),
                            required=False,
                            widget=forms.Textarea(attrs={
