@@ -58,6 +58,10 @@
               {% endfor %}
             </select>
         {% endif %}
+        <form id="modify-accepted-leave-form" method="POST" onsubmit='modify_wish(event, this, "accepted-leave/")'>
+          {{ return_leave_form }}
+          <input value="{% translate 'Modifier' %}" name="update-accepted-leave" type="submit"></input>
+        </form>
       </div>
     </div>
   {% endfor %}
