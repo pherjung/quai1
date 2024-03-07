@@ -500,7 +500,7 @@ function validate_tendency(short_term_to, long_term_to, data, mails, obj) {
     day: 'numeric',
   };
   const compare_date = Math.min(date1.getTime(), date2.getTime());
-  const to = today.getTime() <= compare_date <= thirty_days.getTime() ? short_term_to : long_term_to;
+  const to = compare_date <= thirty_days.getTime() ? short_term_to : long_term_to;
   var msg = gettext("Bonjour,%0D%0A%0D%0Aj'échange les dates suivantes :%0D%0A%0D%0A");
   for (let i = 0; i < users.length; i++) {
     var values = users[i]['date'];
@@ -569,7 +569,7 @@ function validate(short_term_to, long_term_to, bcc, asker, donor, subject, asker
       break;
   }
 
-  const to = today.getTime() <= compare_date <= thirty_days.getTime() ? short_term_to : long_term_to;
+  const to = compare_date <= thirty_days.getTime() ? short_term_to : long_term_to;
   const end = gettext('Cordialement');
   var msg = `${msg1} ${msg2}%0D%0A%0D%0A${swap1}%0D%0A${swap2}%0D%0A%0D%0A${end}.`;
   send_mail(to, bcc, subj, msg, date1);
