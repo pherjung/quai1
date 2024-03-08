@@ -29,9 +29,10 @@ def public_wishes(request):
                 active=True,
             ).order_by('date').distinct()
             leaves = Request_leave_log.objects.filter(
-                Q(public=True) & Q(date__gte=today) &
                 (Q(user_shift__start_hour__isnull=True) & Q(user__depot=depot)) |
                 (Q(user_shift__start_hour__isnull=False) & Q(user_shift__depot=depot)),
+                public=True,
+                date__gte=today,
                 active=True,
             ).order_by('date').distinct()
             gifted_leaves = Give_leave.objects.filter(
