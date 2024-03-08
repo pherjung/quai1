@@ -33,34 +33,39 @@
             <strong>{{ shift.user_shift.start_hour|date:'H:i' }} - {{ shift.user_shift.end_hour|date:'H:i' }}</strong></br>
             {% if user.is_authenticated %}
               {{ shift.user.first_name }} {{ shift.user.last_name }}</br>
-              {{ shift.user.email }}</br>
+              {{ shift.user.email }}
+              <a href="mailto:{{ shift.user.email }}">
+                <i class="fa-solid fa-enveloppe"></i>
+              </a></br>
               {{ shift.user.phone_nb }}</br>
             {% else %}
               Veuillez vous connectez pour afficher les informations privées</br>
             {% endif %}
-            Horaire souhaité :
-            <ul>
-              {% if shift.start_hour1 or shift.start_hour2 %}
-                <li>
-                  {% translate 'Entrée de service : ' %}
-                  {{ shift.start_hour1|default_if_none:'' }}
-                  {% if shift.start_hour1 and shift.start_hour2 %}
-                    <span>-</span>
-                  {% endif %}
-                  {{ shift.start_hour2|default_if_none:'' }}
-                </li>
-              {% endif %}
-              {% if shift.end_hour1 or shift.end_hour2 %}
-                <li>
-                  {% translate 'Fin de service : ' %}
-                  {{ shift.end_hour1|default_if_none:'' }}
-                  {% if shift.end_hour1 and shift.end_hour2 %}
-                    <span>-</span>
-                  {% endif %}
-                  {{ shift.end_hour2|default_if_none:'' }}
-                </li>
-              {% endif %}
-            </ul>
+            {% if shift.start_hour1 or shift.start_hour2 or shift.end_hour1 or shift.end_hour2 %}
+              Horaire souhaité :
+              <ul>
+                {% if shift.start_hour1 or shift.start_hour2 %}
+                  <li>
+                    {% translate 'Entrée de service : ' %}
+                    {{ shift.start_hour1|default_if_none:'' }}
+                    {% if shift.start_hour1 and shift.start_hour2 %}
+                      <span>-</span>
+                    {% endif %}
+                    {{ shift.start_hour2|default_if_none:'' }}
+                  </li>
+                {% endif %}
+                {% if shift.end_hour1 or shift.end_hour2 %}
+                  <li>
+                    {% translate 'Fin de service : ' %}
+                    {{ shift.end_hour1|default_if_none:'' }}
+                    {% if shift.end_hour1 and shift.end_hour2 %}
+                      <span>-</span>
+                    {% endif %}
+                    {{ shift.end_hour2|default_if_none:'' }}
+                  </li>
+                {% endif %}
+              </ul>
+            {% endif %}
             {% translate 'Contenu du tour :' %}
             {{ shift.shift_content }}</br>
             {% if shift.note %}
