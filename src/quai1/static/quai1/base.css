@@ -1,0 +1,44 @@
+@charset "utf-8";
+
+body {
+    margin: 0px 0px 0px 0px;
+    font-family: Helvetica;
+}
+
+.topnav {
+    display: flex;
+    height: 60px;
+    align-items: center;
+    background-color: #eb0000;
+    overflow: hidden;
+}
+
+.topnav a {
+    color: white;
+    padding: 14px 16px;
+    text-decoration: none;
+}
+
+ .topnav a:hover {
+    background-color: #ddd;
+    color: black;
+}
+
+@media screen and (max-width: 900px) {
+  .topnav > a {
+    font-size: 15px;
+    padding: 14px 10px;
+  }
+
+}
+
+@media screen and (min-width: 900px) {
+  body {font-size: 15px;}
+  .mobile {display: none;}
+
+  .topnav > a {
+    font-size: 20px;
+    padding: 14px 16px;
+  }
+
+}

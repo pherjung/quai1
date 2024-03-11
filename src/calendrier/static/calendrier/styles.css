@@ -1,47 +1,17 @@
-@charset "utf-8";
-body {
-  margin: 0px 0px 0px 0px;
-  font-family: Helvetica;
-}
+@import "../../static/quai1/base.css";
 
-.helptext {display: none;}
 
-.topnav {
-  display: flex;
-  height: 60px;
-  align-items: center;
-  background-color: #eb0000;
-  overflow: hidden;
-}
-
-.topnav a {
-  color: white;
-  text-decoration: none;
-}
-
-.topnav a:hover {
-  background-color: #ddd;
-  color: black;
-}
-
-.box {display: none;}
-.xmark {display: none;}
+.helptext, .box, .xmark, #start, #end, #all {display: none;}
 .xmark a.icon {color: black;}
-
-#start, #end, #all {display: none;}
 #wish_label {text-align: left;}
 
 .box.responsive {
   display: block;
 }
+
 @media screen and (max-width: 900px) {
   body {font-size: 13px;}
   .mobile {text-align: center;}
-
-  .topnav > a {
-    font-size: 15px;
-    padding: 14px 10px;
-  }
 
   .month_name {
     display: flex;
@@ -68,8 +38,6 @@ body {
 }
 
 @media screen and (min-width: 900px) {
-  body {font-size: 15px;}
-  .mobile {display: none;}
   .parent {
     width: 880px;
     margin: auto;
@@ -78,11 +46,6 @@ body {
   .week {
     grid-template-columns: repeat(7, 115px);
     gap: 5px;
-  }
-
-  .topnav > a {
-    font-size: 20px;
-    padding: 14px 16px;
   }
 
   .month_name {
@@ -120,6 +83,7 @@ body {
     color: black;
     float: right;
   }
+
 }
 
 .week_day {
@@ -244,6 +208,7 @@ input, select, button {
   padding: 10px;
   font-family: inherit;
   font-size: inherit;
+  color: black;
   background-color: #CCC;
   border: none;
   border-radius: 5px;
