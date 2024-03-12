@@ -35,9 +35,14 @@
               {{ shift.user.first_name }} {{ shift.user.last_name }}</br>
               {{ shift.user.email }}
               <a href="mailto:{{ shift.user.email }}">
-                <i class="fa-solid fa-enveloppe"></i>
-              </a></br>
-              {{ shift.user.phone_nb }}</br>
+                <i class="fa-solid fa-envelope"></i>
+              </a>
+              </br>
+              {{ shift.user.phone_nb }}
+              <a href="tel:{{ shift.user.phone_nb }}">
+                <i class="fa-solid fa-phone"></i>
+              </a>
+              </br>
             {% else %}
               Veuillez vous connectez pour afficher les informations privées</br>
             {% endif %}
@@ -90,10 +95,18 @@
           <p>
             {{ leave.date }}, tour {{ leave.user_shift.shift_name }}</br>
             <strong>{{ leave.user_shift.start_hour|date:'H:i' }} - {{ leave.user_shift.end_hour|date:'H:i' }}</strong></br>
-            {{ leave.user.first_name }} {{ leave.user.last_name }}<br>
             {% if user.is_authenticated %}
-              {{ shift.user.email }}</br>
-              {{ shift.user.phone_nb }}</br>
+              {{ leave.user.first_name }} {{ leave.user.last_name }}<br>
+              {{ leave.user.email }}
+              <a href="mailto:{{ leave.user.email }}">
+                <i class="fa-solid fa-envelope"></i>
+              </a></br>
+              {{ leave.user.phone_nb }}
+              <a href="tel:{{ leave.user.phone_nb }}">
+                <i class="fa-solid fa-phone"></i>
+              </a></br>
+            {% else %}
+              Veuillez vous connectez pour afficher les informations privées</br>
             {% endif %}
             {% translate 'Contenu du tour :' %}
             {{ leave.shift_content }}</br>
@@ -117,10 +130,18 @@
         {% endif %}
           <p>
             {{ gift.shift.date }}<br>
-            {{ gift.shift.owner.first_name }} {{ gift.shift.owner.last_name }}</br>
             {% if user.is_authenticated %}
-              {{ shift.user.email }}</br>
-              {{ shift.user.phone_nb }}</br>
+              {{ gift.shift.owner.first_name }} {{ gift.shift.owner.last_name }}</br>
+              {{ gift.shift.owner.email }}
+              <a href="mailto:{{ gift.shift.owner.email }}">
+                <i class="fa-solid fa-envelope"></i>
+              </a></br>
+              {{ gift.shift.owner.phone_nb }}
+              <a href="tel:{{ gift.shift.owner.phone_nb }}">
+                <i class="fa-solid fa-phone"></i>
+              </a></br>
+            {% else %}
+              Veuillez vous connectez pour afficher les informations privées</br>
             {% endif %}
           </p>
         </div>
@@ -141,8 +162,16 @@
           du {{ tendency.start_date }} au {{ tendency.end_date }}</br>
           {% if user.is_authenticated %}
             {{ tendency.user.first_name }} {{tendency.user.last_name }}<br>
-            {{ shift.user.email }}</br>
-            {{ shift.user.phone_nb }}</br>
+            {{ tendency.user.email }}
+            <a href="mailto:{{ tendency.user.email }}">
+              <i class="fa-solid fa-envelope"></i>
+            </a></br>
+            {{ tendency.user.phone_nb }}
+            <a href="tel:{{ tendency.user.phone_nb }}">
+              <i class="fa-solid fa-phone"></i>
+            </a></br>
+          {% else %}
+            Veuillez vous connectez pour afficher les informations privées</br>
           {% endif %}
           <ul>
             {% for shift_td in tendency.user_shifts.all %}
