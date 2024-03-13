@@ -27,9 +27,15 @@
       {% for shift in shifts %}
         {% if forloop.counter0|divisibleby:"2" %}
           <div class="grey">
+        {% else %}
+          <div>
         {% endif %}
           <p>
-            {{ shift.date }} : Tour {{ shift.user_shift.shift_name }}</br>
+            {{ shift.date }} : Tour {{ shift.user_shift.shift_name }}
+            {% if last_view < shift.created_at %}
+              <span class="sparkle">&#x2728;</span>
+            {% endif %}
+            </br>
             <strong>{{ shift.user_shift.start_hour|date:'H:i' }} - {{ shift.user_shift.end_hour|date:'H:i' }}</strong></br>
             {% if user.is_authenticated %}
               {{ shift.user.first_name }} {{ shift.user.last_name }}</br>
@@ -94,7 +100,11 @@
         {% endif %}
           <p>
             {{ leave.date }}, tour {{ leave.user_shift.shift_name }}</br>
-            <strong>{{ leave.user_shift.start_hour|date:'H:i' }} - {{ leave.user_shift.end_hour|date:'H:i' }}</strong></br>
+            <strong>{{ leave.user_shift.start_hour|date:'H:i' }} - {{ leave.user_shift.end_hour|date:'H:i' }}</strong>
+            {% if last_view < leave.created_at %}
+              <span class="sparkle">&#x2728;</span>
+            {% endif %}
+            </br>
             {% if user.is_authenticated %}
               {{ leave.user.first_name }} {{ leave.user.last_name }}<br>
               {{ leave.user.email }}
@@ -129,7 +139,11 @@
           <div>
         {% endif %}
           <p>
-            {{ gift.shift.date }}<br>
+            {{ gift.shift.date }}
+            {% if last_view < gift.created_at %}
+              <span class="sparkle">&#x2728;</span>
+            {% endif %}
+            <br>
             {% if user.is_authenticated %}
               {{ gift.shift.owner.first_name }} {{ gift.shift.owner.last_name }}</br>
               {{ gift.shift.owner.email }}
@@ -159,7 +173,11 @@
           <div>
         {% endif %}
         <p>
-          du {{ tendency.start_date }} au {{ tendency.end_date }}</br>
+          du {{ tendency.start_date }} au {{ tendency.end_date }}
+          {% if last_view < tendency.created_at %}
+            <span class="sparkle">&#x2728;</span>
+          {% endif %}
+          </br>
           {% if user.is_authenticated %}
             {{ tendency.user.first_name }} {{tendency.user.last_name }}<br>
             {{ tendency.user.email }}

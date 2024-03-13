@@ -4,6 +4,7 @@ from login.models import CustomUser
 
 
 class Give_leave(models.Model):
+    created_at = models.DateTimeField(auto_now=True)
     shift = models.OneToOneField(Shift,
                                  on_delete=models.CASCADE)
     given = models.BooleanField(default=False)
@@ -24,6 +25,7 @@ class TakeLeave(models.Model):
 
 
 class Request_tendency_log(models.Model):
+    created_at = models.DateTimeField(auto_now=True)
     user = models.ForeignKey(CustomUser,
                              on_delete=models.CASCADE)
     user_shifts = models.ManyToManyField(Shift, related_name='user_shifts_log')
@@ -64,6 +66,7 @@ class Request_tendency_possibility(models.Model):
 
 
 class Request_shift_log(models.Model):
+    created_at = models.DateTimeField(auto_now=True)
     user = models.ForeignKey(CustomUser,
                              on_delete=models.CASCADE)
     user_shift = models.ForeignKey(Shift,
@@ -87,6 +90,7 @@ class Request_shift_log(models.Model):
 
 
 class Request_leave_log(models.Model):
+    created_at = models.DateTimeField(auto_now=True)
     user = models.ForeignKey(CustomUser,
                              on_delete=models.CASCADE)
     user_shift = models.ForeignKey(Shift,

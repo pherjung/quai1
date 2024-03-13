@@ -15,6 +15,7 @@ def info(request):
 
 
 def public_wishes(request):
+    last_view_raw = request.COOKIES.get('last_view')
     form = PublicWishes()
     context = {'depot': form}
     if request.method == 'GET':
@@ -46,10 +47,13 @@ def public_wishes(request):
                 Q(user_shifts__shift_name=RES) & Q(user__depot=depot),
                 active=True,
             ).order_by('start_date').distinct()
+            context['last_view'] = datetime.strptime(last_view_raw, '%Y-%m-%d %H:%M:%S.%f')
             context['depot_name'] = Depot.objects.get(id=depot).name
             context['shifts'] = shifts
             context['leaves'] = leaves
             context['gifted_leaves'] = gifted_leaves
             context['tendencies'] = tendencies
 
-    return render(request, 'quai1/public_wishes.html', context)
+    response = render(request, 'quai1/public_wishes.html', context)
+    response.set_cookie('last_view', datetime.now(), expires=None, samesite='strict')
+    return response
