@@ -178,6 +178,12 @@
             <span class="sparkle">&#x2728;</span>
           {% endif %}
           </br>
+          {% if tendency.tendency %}
+            <span>{% translate 'Recherche du soir' %}</span>
+          {% else %}
+            <span>{% translate 'Recherche du matin' %}</span>
+          {% endif %}
+          </br>
           {% if user.is_authenticated %}
             {{ tendency.user.first_name }} {{tendency.user.last_name }}<br>
             {{ tendency.user.email }}
