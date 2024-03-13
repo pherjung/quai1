@@ -16,6 +16,14 @@ def info(request):
 
 def public_wishes(request):
     last_view_raw = request.COOKIES.get('last_view')
+    if not last_view_raw:
+        if request.user.is_authenticated:
+            last_view = request.user.last_login
+        else:
+            last_view = datetime.now()
+    else:
+        last_view = datetime.strptime(last_view_raw, '%Y-%m-%d %H:%M:%S.%f')
+
     form = PublicWishes()
     context = {'depot': form}
     if request.method == 'GET':
@@ -47,7 +55,7 @@ def public_wishes(request):
                 Q(user_shifts__shift_name=RES) & Q(user__depot=depot),
                 active=True,
             ).order_by('start_date').distinct()
-            context['last_view'] = datetime.strptime(last_view_raw, '%Y-%m-%d %H:%M:%S.%f')
+            context['last_view'] = last_view
             context['depot_name'] = Depot.objects.get(id=depot).name
             context['shifts'] = shifts
             context['leaves'] = leaves
