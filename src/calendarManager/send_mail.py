@@ -1,5 +1,6 @@
 import sys
 import os
+import locale
 from datetime import datetime, time
 from dateutil.relativedelta import relativedelta
 import django
@@ -64,6 +65,9 @@ def notify_mail(date, contact, kind, end_date=None):
     today = datetime.now()
     date_clean = datetime.combine(date, time(0, 0))
     date_txt = date_clean.strftime('%d.%m.%Y')
+    os.environ['LC_ALL'] = 'fr_CH.UTF-8'
+    locale.setlocale(locale.LC_ALL, '')
+    subject = format_lazy("Vous pouvez dépanner un collègue le {date}", date=date_clean.strftime('%A %d.%m.%Y'))
     date_diff = (date_clean-today).days
     usr = CustomUser.objects.filter(id=contact.id)
     can_send_mail = usr.first().send_mail
@@ -85,7 +89,7 @@ def notify_mail(date, contact, kind, end_date=None):
         msg2 = _("Veuillez vous connecter à lf-help.ch afin d'initialiser l'échange.")
         msg_end = _("L'équipe LF-help")
         send_mail(
-            _("Vous pouvez dépanner un collègue prochainement"),
+            subject,
             f"{msg} {value}{msg2}\r\n\r\n{msg_end}",
             None,
             recipient_list=[contact.email],
