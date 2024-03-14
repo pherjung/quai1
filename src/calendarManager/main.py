@@ -17,7 +17,6 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.text import format_lazy
 from django.db.models import Q
 from django.db.utils import OperationalError
-from django.core.mail import send_mail
 from quai1.const import OUT
 from login.models import CustomUser, Depot
 from calendrier.models import Shift
@@ -26,6 +25,7 @@ from exchange.update_shift import search_work, search_shifts, write_legal_shifts
 from exchange.tendency import tendency_query, exclude, filter_users, keep_legal_donors, check_depot, save_tendencies
 from exchange.rest_time import horary
 import inform.possibility as poss
+from .send_mail import default_mail_delete
 
 
 
@@ -160,19 +160,11 @@ def update_shifts(user, request_shift_logs):
     user_id->CustomUser object
     request_shift_logs->django.db.models.query.QuerySet
     """
-    raw_msg = _("Votre souhait du {date} vient d'être supprimé, car c'est maintenant un congé.")
-    end = _("L'équipe LF-help")
     for log in request_shift_logs:
         # Remove wish if user's shift become a leave
         exchanges = Request_shift.objects.filter(request_id=log.id)
-        msg = format_lazy(raw_msg, date=log.date.strftime('%d.%m.%Y'))
         if log.user_shift.shift_name in OUT:
-            send_mail(
-                _("Votre souhait pour modifier votre tour a été supprimé par le système"),
-                f"Bonjour,\r\n\r\n{msg}\r\n\r\n{end}",
-                None,
-                recipient_list=[log.user.email],
-            )
+            default_mail_delete(log.date.strftime('%d.%m.%Y'), 'shift', log.user.email)
             log.delete()
             continue
 
@@ -189,20 +181,12 @@ def update_leave(user, request_leave_logs):
     username->CustomUser
     request_leave_logs->django.db.models.query.QuerySet
     """
-    raw_msg = _("Votre souhait du {date} vient d'être supprimé, car c'est maintenant un congé.")
-    end = _("L'équipe LF-help")
     for log in request_leave_logs:
         user_shift = Shift.objects.get(date=log.date, owner=user)
-        msg = format_lazy(raw_msg, date=log.date.strftime('%d.%m.%Y'))
         # Remove wish if user's shift is now a leave
         if user_shift.shift_name in OUT:
             logger.info("%s's wish at %s is now a leave", user, log.date)
-            send_mail(
-                _("Votre souhait pour obtenir un congé a été supprimé par le système"),
-                f"Bonjour,\r\n\r\n{msg}\r\n\r\n{end}",
-                None,
-                recipient_list=[log.user.email],
-            )
+            default_mail_delete(log.date.strftime('%d.%m.%Y'), 'leave', log.user.email)
             log.delete()
             continue
         # Remove wish if giver's shift isn't a leave anymore
@@ -254,9 +238,6 @@ def update_tendency(user, request_tendency_logs):
     :option request_tendency_logs: Request to swap tendencies
     :type request_tendency_logs: QuerySet
     """
-    raw_msg = _("Votre souhait du {date1} au {date2} vient d'être supprimé.")
-    reason  = _("En effet, votre série est mainteant interrompue par un congé.")
-    end = _("L'équipe LF-help")
     construct_possibilities = False
     logs = request_tendency_logs.values('id')
     donations = Request_tendency.objects.filter(
@@ -289,17 +270,7 @@ def update_tendency(user, request_tendency_logs):
         # Check that the user still needs help
         # horary_asker = check_horary(asker_shifts, log.tendency)
         if not is_serie:
-            msg = format_lazy(
-                raw_msg,
-                date1=log.start_date.strftime('%d.%m.%Y'),
-                date2=log.end_date.strftime('%d.%m.%Y')
-            )
-            send_mail(
-                _("Votre souhait pour modifier votre tendance a été supprimé par le système"),
-                f"Bonjour,\r\n\r\n{msg} {reason}\r\n\r\n{end}",
-                None,
-                recipient_list=[log.user.email],
-            )
+            default_mail_delete(log.start_date.strftime('%d.%m.%Y'), 'tendency', log.user.email, log.end_date.strftime('%d.%m.%Y'))
             logger.info("Delete tendency log %s", log.id)
             log.delete()
             continue
@@ -375,18 +346,10 @@ def update_gift(log):
     user: CustomUser
     log: Give_Leave object
     """
-    raw_msg = _("Votre donation du {date} vient d'être supprimée, car vous n'avez plus congé.")
-    end = _("L'équipe LF-help")
     take_leaves = TakeLeave.objects.filter(request=log)
     if log.shift.shift_name not in OUT:
-        msg = format_lazy(raw_msg, date=log.shift.date.strftime('%d.%m.%Y'))
         take_leaves.delete()
-        send_mail(
-            _("Le congé mis en concours a été supprimé par le système"),
-            f"Bonjour,\r\n\r\n{msg}\r\n\r\n{end}",
-            None,
-            recipient_list=[log.shift.owner.email],
-        )
+        default_mail_delete(log.shift.date.strftime('%d.%m.%Y'), 'gift', log.shift.owner.email)
         log.delete()
         return
 
