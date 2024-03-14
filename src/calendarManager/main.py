@@ -25,7 +25,7 @@ from exchange.update_shift import search_work, search_shifts, write_legal_shifts
 from exchange.tendency import tendency_query, exclude, filter_users, keep_legal_donors, check_depot, save_tendencies
 from exchange.rest_time import horary
 import inform.possibility as poss
-from .send_mail import default_mail_delete
+from calendarManager.send_mail import default_mail_delete
 
 
 
