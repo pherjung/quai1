@@ -1,4 +1,5 @@
 from django.contrib.auth.models import AbstractUser
+from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 from django.core.validators import RegexValidator
 from django.db import models
@@ -37,6 +38,10 @@ class Depot(models.Model):
 
 
 class CustomUser(AbstractUser):
+    language = models.CharField(_('Langue'),
+                                max_length=20,
+                                choices=settings.LANGUAGES,
+                                default=settings.LANGUAGE_CODE)
     notification_mail = models.BooleanField(default=True)
     send_mail = models.BooleanField(default=True)
     url_regex = RegexValidator(regex=r"\S+kalender-api\S+")

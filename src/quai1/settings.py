@@ -190,6 +190,7 @@ LANGUAGES = (
 LANGUAGE_CODE = 'fr'
 LOCALE_PATHS = ['locale/']
 USE_I18N = True
+USE_L10N = True
 
 USE_TZ = False
 
@@ -213,6 +214,8 @@ LOGOUT_REDIRECT_URL = 'home'
 
 AUTH_USER_MODEL = 'login.CustomUser'
 SECURE_SSL_HOST = True
+SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
+LANGUAGE_COOKIE_NAME = 'django_language'
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 CSRF_COOKIE_SAMESITE = 'Strict'

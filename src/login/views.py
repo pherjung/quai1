@@ -9,6 +9,7 @@ from django.http import HttpResponseRedirect, FileResponse
 from django.contrib.auth import login
 from django.shortcuts import render, redirect
 from django.utils.translation import get_language
+from quai1.settings import LANGUAGE_COOKIE_NAME
 from skills.forms import SkillForm
 from exchange import models
 from .forms import User, CustomUserCreationForm, CustomUserChangeForm
@@ -48,7 +49,9 @@ def update_account(request):
         if user_form.is_valid():
             logger.info("%s updated his account", request.user)
             user_form.save()
-            return redirect(to='settings')
+            response = redirect(to='settings')
+            response.set_cookie(LANGUAGE_COOKIE_NAME, request.user.language)
+            return response
     else:
         user_form = CustomUserChangeForm(instance=request.user)
 

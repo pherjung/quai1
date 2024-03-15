@@ -57,6 +57,7 @@ class CustomUserChangeForm(forms.ModelForm):
         fields = ('username',
                   'first_name',
                   'last_name',
+                  'language',
                   'depot',
                   'email',
                   'phone_nb',
