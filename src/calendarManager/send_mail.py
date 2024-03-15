@@ -65,7 +65,7 @@ def notify_mail(date, contact, kind, end_date=None):
     today = datetime.now()
     date_clean = datetime.combine(date, time(0, 0))
     date_txt = date_clean.strftime('%d.%m.%Y')
-    os.environ['LC_ALL'] = 'fr_CH.UTF-8'
+    os.environ['LC_ALL'] = contact.language+'_CH.UTF-8'
     locale.setlocale(locale.LC_ALL, '')
     subject = format_lazy("Vous pouvez dépanner un collègue le {date}", date=date_clean.strftime('%A %d.%m.%Y'))
     date_diff = (date_clean-today).days
