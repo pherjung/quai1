@@ -5,19 +5,19 @@
 {% block content %}
 <div id="help">
 	<h2>Principe</h2>
-	<p>LF-help fonctionne avec les calendriers de tous les utilisateurs. Avec les calendriers actualisés via SOPREweb, cela offre la possibilité d'effectuer des échanges entre collègues.
+	<p>LF-help fonctionne avec les calendriers actualisés par SOPREweb de tous les utilisateurs. Cela offre la possibilité d'effectuer des échanges entre les bonnes personnes.
 	Systématiquement, le système va calculer l'entrée en service minimale et la fin de service maximale de chaque intervenant.
 	Partant du principe que les horaires sont justes, cette stratégie permet de mettre en relation les bonnes personnes.</p>
-	<p>Un bénéficiaire signifie une personne ayant posée un souhait et le donateur la personne pouvant l'aider. À préciser que les identités sont dévoilées uniquement lorsque le donateur accepte un tour.
-	En principe, des horaires illégaux ne devrait pas être proposés. Malheureusement, personne n'est à l'abri d'un bug.
-	Pour des raisons légales, il est impossible de filtrer selon le contenu des tours. Afin de remédier à ce problème, il est possible de sauvegarder ses compétences.
-	Puis à chaque échange, le donateur verra la différence entre ses compétences et les compétences du bénéficiaire.
-	Dans cet ordre, pour empêcher le donateur de deviner facilement le bénéficiaire.</p>
+	<p>Un bénéficiaire signifie une personne ayant posée un souhait et le donateur la personne pouvant l'aider. À préciser que les identités sont dévoilées uniquement lorsque le donateur accepte un échange. Vos données ne sont partagées que lorsque vous en faites la demande. Aucun utilisateur possède un accès à votre calendrier. Hormis l'administrateur du site pour des raisons techniques.
+	En principe, des horaires illégaux ne devrait pas être proposés. Malheureusement, personne n'est à l'abri d'un bug.</p>
+	<p>Pour des raisons légales, il est impossible de filtrer selon le contenu des tours. Afin de remédier à ce problème, il est possible de sauvegarder ses compétences, puis à chaque échange le donateur verra la différence entre ses compétences et les compétences du bénéficiaire.
+	Dans cet ordre, pour empêcher le donateur de deviner facilement l'identité du bénéficiaire.</p>
 	<p>Une fois que le donateur accepte d'aider, le bénéficiaire est notifié par courriel qu'il peut confirmer son souhait.
 	À ce moment, le bénéficiaire pourra choisir entre toutes les propositions et un courriel est généré.
 	Le système sélectionne automatiquement le bon destinataire entre la répartition ou la planification à moyen-terme et laisse la possibilité de modifier le contenu du courriel.</p>
     <h2>Explication des symboles</h2>
     <ul class="picture_explanation">
+        <li><img src={% static 'calendrier/help/help.png' %} alt="barre verte" width="5%">Je peux aider quelqu'un</li>
         <li><img src={% static 'calendrier/help/wish.png' %} alt="fond jaune" width="5%">J'ai fait un souhait, il est en attente</li>
         <li><img src={% static 'calendrier/help/tendency_wish.png' %} alt="fond vert" width="5%">Une demande d'échange de tendance à été faite</li>
         <li><img src={% static 'calendrier/help/tendency_confirmed.png' %} alt="fond vert" width="5%">Un échange de tendance à été fait</li>
