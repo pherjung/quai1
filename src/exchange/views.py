@@ -80,7 +80,15 @@ def modify_shift(request):
                         write_legal_leaves(request.user, wishes, user_shift)
                     case 'schedule':
                         # Search shift starting from range start_hour_1 +/- tolerance
-                        shifts = search_shifts(request.user, form, form_date, True)
+                        values = {
+                            'start_hour1': form.cleaned_data['start_hour_1'],
+                            'start_hour2': form.cleaned_data['start_hour_2'],
+                            'end_hour1': form.cleaned_data['end_hour_1'],
+                            'end_hour2': form.cleaned_data['end_hour_2'],
+                            'tolerance_end': form.cleaned_data['tolerance_end'],
+                            'tolerance_start': form.cleaned_data['tolerance_start']
+                        }
+                        shifts = search_shifts(request.user, values, form_date)
                         log = md.Request_shift_log.objects.create(
                             user=request.user,
                             user_shift=user_shift,
@@ -235,7 +243,15 @@ def save_update_shift(request):
                     public=form.cleaned_data['public'],
                 )
                 log = logs.first()
-                shifts = search_shifts(request.user, log, date, False)
+                values = {
+                    'start_hour1': log.start_hour1,
+                    'start_hour2': log.start_hour2,
+                    'end_hour1': log.end_hour1,
+                    'end_hour2': log.end_hour2,
+                    'tolerance_end': log.tolerance_end,
+                    'tolerance_start': log.tolerance_start
+                }
+                shifts = search_shifts(request.user, values, date)
                 to_delete = helps.exclude(giver_shift__in=shifts)
                 channel_layer = get_channel_layer()
                 for user in to_delete:

@@ -125,32 +125,22 @@ def write_legal_leaves(user, log_id, user_shift):
                                                                           log_id.user)
 
 
-def search_shifts(user, form, form_date, switch):
+def search_shifts(user, values, form_date):
     """
-    Search
-    user->CustomUser object
-    form->
-    form_date->Datetime
-    switch->Boolean
-    return QuerySet with all legal Shifts
+    Search shifts
+
+    user : CustomUser object
+        Asker
+    values: dict
+        All values necessary to search shifts
+    form_date : Datetime
+        Day to search shifts
+
+    return : QuerySet
+        All legal shifts for asker
     """
     user_shift = Shift.objects.get(owner=user, date=form_date)
     hour_range = start_end_hour(form_date, user)
-    if switch:
-        start_hour1 = form.cleaned_data['start_hour_1']
-        start_hour2 = form.cleaned_data['start_hour_2']
-        end_hour1 = form.cleaned_data['end_hour_1']
-        end_hour2 = form.cleaned_data['end_hour_2']
-        tolerance_end = form.cleaned_data['tolerance_end']
-        tolerance_start = form.cleaned_data['tolerance_start']
-    else:
-        start_hour1 = form.start_hour1
-        start_hour2 = form.start_hour2
-        end_hour1 = form.end_hour1
-        end_hour2 = form.end_hour2
-        tolerance_end = form.tolerance_end
-        tolerance_start = form.tolerance_start
-
     if user_shift.depot:
         query = (Q(depot=user_shift.depot) | Q(owner__depot=user_shift.depot))
         query_res = Q(owner__depot=user_shift.depot) & Q(shift_name=RES)
@@ -160,28 +150,28 @@ def search_shifts(user, form, form_date, switch):
 
     query &= Q(start_hour__isnull=False)
     # Search starting from start_minus
-    if start_hour1 or start_hour2:
-        start = start_hour1 if start_hour1 else start_hour2
-        minus = datetime.combine(form_date, start) - tolerance_start
+    if values['start_hour1'] or values['start_hour2']:
+        start = values['start_hour1'] if values['start_hour1'] else values['start_hour2']
+        minus = datetime.combine(form_date, start) - values['tolerance_start']
         query &= Q(start_hour__gte=minus)
     # Search between start_minus and start_plus
-    if start_hour1 and start_hour2:
-        plus = datetime.combine(form_date, start_hour2) + tolerance_start
+    if values['start_hour1'] and values['start_hour2']:
+        plus = datetime.combine(form_date, values['start_hour2']) + values['tolerance_start']
         query &= Q(start_hour__lte=plus)
     # Search starting from end_minus
     # Search between requested time
-    if end_hour1 or end_hour2:
-        end = end_hour1 if end_hour1 else end_hour2
-        plus = datetime.combine(form_date, end) + tolerance_end
+    if values['end_hour1'] or values['end_hour2']:
+        end = values['end_hour1'] if values['end_hour1'] else values['end_hour2']
+        plus = datetime.combine(form_date, end) + values['tolerance_end']
         if plus.time() <= time(6, 0):
             plus += timedelta(hours=24)
         query &= Q(end_hour__lte=plus)
     # Search between end_minus and end_plus
-    if end_hour1 and end_hour2:
-        minus = datetime.combine(form_date, end_hour1) - tolerance_end
+    if values['end_hour1'] and values['end_hour2']:
+        minus = datetime.combine(form_date, values['end_hour1']) - values['tolerance_end']
         if minus.time() <= time(6, 0):
             minus += timedelta(hours=24)
-        plus = datetime.combine(form_date, end_hour2) + tolerance_end
+        plus = datetime.combine(form_date, values['end_hour2']) + values['tolerance_end']
         if plus.time() <= time(6, 0):
             plus += timedelta(hours=24)
         query &= Q(end_hour__gte=minus)

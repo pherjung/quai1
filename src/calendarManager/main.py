@@ -169,7 +169,15 @@ def update_shifts(user, request_shift_logs):
             continue
 
         # Search all eligible shifts
-        shifts = search_shifts(user, log, log.date, False)
+        values = {
+            'start_hour1': log.start_hour1,
+            'start_hour2': log.start_hour2,
+            'end_hour1': log.end_hour1,
+            'end_hour2': log.end_hour2,
+            'tolerance_end': log.tolerance_end,
+            'tolerance_start': log.tolerance_start
+        }
+        shifts = search_shifts(user, values, log.date)
         # Delete existing illegal help
         exchanges.exclude(giver_shift__in=shifts).delete()
         write_legal_shifts(log.user_shift, shifts, log)
