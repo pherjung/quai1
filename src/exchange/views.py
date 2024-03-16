@@ -105,6 +105,36 @@ def modify_shift(request):
                         )
                         logger.info("%s wishes to modify his shift on %s", request.user, form_date)
                         write_legal_shifts(user_shift, shifts, log)
+                    case 'schedule_content':
+                        if form.cleaned_data['content_hour'] == 'keep_horary':
+                            start_hour = user_shift.start_hour.time()
+                            end_hour = user_shift.end_hour.time()
+                        else:
+                            start_hour, end_hour = None, None
+
+                        values = {
+                            'start_hour1': start_hour,
+                            'start_hour2': None,
+                            'end_hour1': end_hour,
+                            'end_hour2': None,
+                            'tolerance_end': form.cleaned_data['tolerance_end'],
+                            'tolerance_start': form.cleaned_data['tolerance_start']
+                        }
+                        shifts = search_shifts(request.user, values, form_date)
+                        log = md.Request_shift_log.objects.create(
+                            user=request.user,
+                            user_shift=user_shift,
+                            date=form_date,
+                            start_hour1=start_hour,
+                            tolerance_start=form.cleaned_data['tolerance_start'],
+                            end_hour1=end_hour,
+                            tolerance_end=form.cleaned_data['tolerance_end'],
+                            public=public,
+                            shift_content=shift_content,
+                            note=note
+                        )
+                        logger.info("%s wishes to modify the content of his shift on %s", request.user, form_date)
+                        write_legal_shifts(user_shift, shifts, log)
                     case 'tendency':
                         tendency_end = datetime.strptime(form.cleaned_data['date_tendency'], "%Y-%m-%d")
                         start_hour = horary(True, form_date, request.user)

@@ -31,6 +31,10 @@
         <div class="column1">
           {{ shift_form.request_leave }}
         </div>
+        <div class="column1" id="shift_content">
+          <span>{{ shift_form.content_hour.label }}</span><br>
+          {{ shift_form.content_hour }}
+        </div>
         <div id="schedule1" class="column1">
           {{ shift_form.start.label }}
           {{ shift_form.start }}

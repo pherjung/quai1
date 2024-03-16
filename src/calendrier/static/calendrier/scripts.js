@@ -378,6 +378,7 @@ function displayRelevantForm(obj) {
     case 'request_leave':
       document.getElementById("schedule1").style.display = "none";
       document.getElementById("schedule2").style.display = "none";
+      document.getElementById("shift_content").style.display = "none";
       document.getElementById("start").style.display = "none";
       document.getElementById("end").style.display = "none";
       document.querySelector('#id_start').checked = false;
@@ -392,6 +393,7 @@ function displayRelevantForm(obj) {
       document.getElementById("tendency2").style.display = "none";
       break;
     case 'schedule':
+      document.getElementById("shift_content").style.display = "none";
       document.getElementById("schedule1").style.display = "";
       document.getElementById("schedule2").style.display = "";
       document.getElementById("start").style.display = "";
@@ -399,9 +401,19 @@ function displayRelevantForm(obj) {
       document.getElementById("tendency1").style.display = "none";
       document.getElementById("tendency2").style.display = "none";
       break;
+    case 'schedule_content':
+      document.getElementById("shift_content").style.display = "";
+      document.getElementById("schedule1").style.display = "none";
+      document.getElementById("schedule2").style.display = "none";
+      document.getElementById("start").style.display = "none";
+      document.getElementById("end").style.display = "none";
+      document.getElementById("tendency1").style.display = "none";
+      document.getElementById("tendency2").style.display = "none";
+      break;
     case 'tendency':
       document.getElementById("tendency1").style.display = "";
       document.getElementById("tendency2").style.display = "";
+      document.getElementById("shift_content").style.display = "none";
       document.getElementById("schedule1").style.display = "none";
       document.getElementById("schedule2").style.display = "none";
       document.getElementById("start").style.display = "none";

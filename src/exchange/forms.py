@@ -210,7 +210,12 @@ class RequestForms(forms.Form):
     OPTIONS = [
         ('request_leave', _('Demander un congé')),
         ('schedule', _("Modifier l'horaire")),
+        ('schedule_content', _("Modifier le contenu")),
         ('tendency', _("Basculer la tendance")),
+    ]
+    OPTIONS_CONTENT = [
+        ('keep_horary', _('Garder mes horaires')),
+        ('free_horary', _('Horaire libre')),
     ]
     date = forms.CharField(widget=forms.HiddenInput())
     request_leave = forms.ChoiceField(label=_('Souhait'),
@@ -219,6 +224,10 @@ class RequestForms(forms.Form):
                                       widget=forms.Select(
                                           attrs={'onchange': 'displayRelevantForm(this)'})
                                       )
+    content_hour = forms.ChoiceField(label=_('Horaire :'),
+                                     choices=OPTIONS_CONTENT,
+                                     required=False,
+                                     widget=forms.Select())
     start = forms.BooleanField(label=_("Entrée en service"),
                                label_suffix="",
                                required=False,
