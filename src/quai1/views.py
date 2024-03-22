@@ -3,15 +3,16 @@ from datetime import datetime
 from django.shortcuts import render
 from django.utils.translation import get_language
 from django.db.models import Q
-from login.models import Depot
+from login.models import CustomUser, Depot
 from exchange.models import Request_leave_log, Request_shift_log, Request_tendency_log, Give_leave
 from .const import RES
 from .forms import PublicWishes
 
 
 def info(request):
+    users = len(CustomUser.objects.all())
     file = f'quai1/info_{get_language()}.html'
-    return render(request, file)
+    return render(request, file, {'users': users})
 
 
 def public_wishes(request):
