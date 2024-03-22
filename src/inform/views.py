@@ -21,6 +21,7 @@ from . import forms
 
 
 logger = logging.getLogger('quai1')
+leave_logger = logging.getLogger('leave_bug')
 
 @register.filter
 def get_item(dictionary, key):
@@ -330,11 +331,11 @@ def confirm_leave(request):
         form = forms.ValidateLeaveForm(request.POST)
         form.fields['return_date'].choices = [(return_date, return_date)]
         if form.is_valid():
-            leave_log_id = form.cleaned_data['request_leave']
+            leave_id = form.cleaned_data['request_leave']
             exchanged_date = form.cleaned_data['return_date']
             date = datetime.strptime(exchanged_date, '%Y-%m-%d')
             url = f"{reverse('calendar')}?month={date.year}-{date.month}"
-            request_leave = md.Request_leave.objects.get(id=leave_log_id)
+            request_leave = md.Request_leave.objects.get(id=leave_id)
             req = request_leave.request
             if exchanged_date != '0001-01-01':
                 giver = request_leave.giver_shift.owner
@@ -346,6 +347,7 @@ def confirm_leave(request):
                     wished_dates__date=exchanged_date,
                 )
                 for other_wish in other_helps:
+                    leave_logger.info("Remove date %s from %s", exchanged_date, giver)
                     other_wish.wished_dates.remove(giver_shift)
 
                 # Asker side
@@ -363,16 +365,19 @@ def confirm_leave(request):
             else:
                 shift = None
 
-            md.Request_leave.objects.filter(id=leave_log_id).update(validated=True, given_shift=shift)
+            md.Request_leave.objects.filter(id=leave_id).update(validated=True, given_shift=shift)
             logger.info("Leave on %s confirmed by %s. He'll work for %s the %s", date,
                                                                                  request.user,
                                                                                  giver,
                                                                                  exchanged_date)
-            to_del = md.Request_leave.objects.filter(Q(request=req) | Q(giver_shift__owner=giver)).exclude(id=leave_log_id)
+            to_del = md.Request_leave.objects.filter(Q(request=req) | Q(giver_shift__owner=giver)).exclude(id=leave_id)
             channel_layer = get_channel_layer()
             for delete in to_del:
+                leave_logger.info("Delete RequestLeave %s as asker found someone the %s (RequestLeaveLog %s)", delete, date, req.id)
                 notify(req.date, channel_layer, delete.giver_shift.owner.id, 'delete')
+
             to_del.delete()
+            leave_logger.info("%s found someone for his RequestLeaveLog %s the %s. Disable it.", request.user, req.id, date)
             md.Request_leave_log.objects.filter(user=request.user, id=req.id).update(active=False)
 
     return HttpResponseRedirect(url)

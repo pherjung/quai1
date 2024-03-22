@@ -12,6 +12,7 @@ from .rest_time import start_end_hour
 
 
 logger = logging.getLogger('quai1')
+leave_logger = logging.getLogger('leave_bug')
 
 def exclude_illegal_donors(donors, user_shift):
     """
@@ -105,6 +106,9 @@ def write_legal_leaves(user, log_id, user_shift):
     donors = available_leaves.values_list('owner__username', flat=True)
     # Exclude unchangeable leaves
     to_remove = exclude_illegal_donors(donors, user_shift)
+    leave_logger.info("Don't ask %s to swap his leave the %s (RequestLeaveLog %s)", donors,
+                                                                                    log_id.date,
+                                                                                    log_id.id)
     Request_leave.objects.filter(request=log_id,
                                  giver_shift__owner__username__in=to_remove).delete()
     available_leaves = available_leaves.exclude(owner__username__in=to_remove)

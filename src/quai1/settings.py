@@ -49,6 +49,12 @@ LOGGING = {
             "filename": "/var/log/quai1.log",
             "formatter": "verbose",
         },
+        "file_bug": {
+            "level": DJANGO_LOG_LEVEL,
+            "class": "logging.FileHandler",
+            "filename": "/var/log/leave_bug.log",
+            "formatter": "verbose",
+        },
     },
     "loggers": {
         "django": {
@@ -58,6 +64,11 @@ LOGGING = {
         },
         "quai1": {
             "handlers": ["file"],
+            "level": DJANGO_LOG_LEVEL,
+            "propagate": False,
+        },
+        "leave_bug": {
+            "handlers": ["file_bug"],
             "level": DJANGO_LOG_LEVEL,
             "propagate": False,
         },

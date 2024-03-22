@@ -18,6 +18,7 @@ from .rest_time import horary
 
 
 logger = logging.getLogger('quai1')
+leave_logger = logging.getLogger('leave_bug')
 
 @login_required
 def gift_leave(request):
@@ -419,6 +420,7 @@ def delete_wish(request):
                         leaves.delete()
 
                     logger.info("%s dooesn't want a leave anymore", request.user)
+                    leave_logger("%s delete his RequestLeaveLog", request.user)
                     md.Request_leave_log.objects.filter(
                         user=request.user,
                         id=form.cleaned_data['leave'],

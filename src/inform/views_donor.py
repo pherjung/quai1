@@ -19,6 +19,7 @@ from . import forms
 
 
 logger = logging.getLogger('quai1')
+leave_logger = logging.getLogger('leave_bug')
 
 
 def extract_dates(datepicker):
@@ -247,12 +248,14 @@ def save_update_accepted_leave(request):
         form.fields['accept_decline_date'].choices = [('default', 'Sélectionner des dates')]
         if form.is_valid():
             date = form.cleaned_data['date']
+            req = form.cleaned_data['request']
             url = f"{reverse('calendar')}?month={date.year}-{date.month}"
             request_leave = Request_leave.objects.get(
-                request=form.cleaned_data['request'],
+                request=req,
                 giver_shift__owner=request.user
             )
             if 'save-return-leave' in request.POST:
+                leave_logger.info("%s remove wished date for RequestLeave %s", request.user, req)
                 request_leave.wished_dates.clear()
                 new_dates = extract_dates(form.cleaned_data['datepicker'])
                 for wish_back in new_dates:
