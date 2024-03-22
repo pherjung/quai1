@@ -99,7 +99,6 @@ def accept_leave(request):
                                                                       req.giver_shift.date)
             logger.info("%s wants %s in exchange", request.user, selected_dates)
             for choice in selected_dates:
-                req = reqs.first()
                 user_date = datetime.strptime(choice, '%Y-%m-%d')
                 try:
                     wish = Shift.objects.get(date=user_date,

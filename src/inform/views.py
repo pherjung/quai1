@@ -43,7 +43,7 @@ def gifts(request):
     ).values_list(
         'shift',
         'shift__date')
-    if gifted_leaves.exists():
+    if gifted_leaves:
         data = {
             'date': date.date(),
             'leave': gifted_leaves.first()[0],
@@ -66,7 +66,7 @@ def wishes(request):
         active=True
     ).values('id', 'start_date', 'end_date', 'tendency', 'note')
     tendency_form = None
-    if tendency.exists():
+    if tendency:
         initial_data = {
             'date': date.date(),
             'leave': tendency.first()['id'],
@@ -79,7 +79,7 @@ def wishes(request):
         date=date,
     ).values('id', 'shift_content', 'note')
     wish = None
-    if user_wishes.exists():
+    if user_wishes:
         initial_data = {
             'date': date.date(),
             'leave': user_wishes.first()['id'],
@@ -99,7 +99,7 @@ def wishes(request):
         'end_hour2',
         'id')
     schedules_form = None
-    if schedules.exists():
+    if schedules:
         initial_data = {
             'date': date.date(),
             'leave': schedules.first()['id'],
@@ -171,7 +171,7 @@ def retrieve_ungiven_leaves(request):
             # ('0001-01-01', ('Aucun congé en retour')),
             ('default', ('Sélectionner des dates')),
         ]
-        if values.exists():
+        if values:
             default = list(values) + default
 
         data = {
@@ -264,24 +264,21 @@ def to_accept_leave(date, user):
     skills = {}
     dates = {}
     for leave in accepted_leaves:
-        # donor_wished_dates = leave.wished_dates.all().exclude(date__lte=today)
-        donor_wished_dates = leave.wished_dates.all()
+        # donor_wished_dates = leave.wished_dates.filter(date__gte=today).values_list('date', flat=True)
+        donor_wished_dates = leave.wished_dates.all().values_list('date', flat=True)
         logger.info("%s may get a leave the %s", user, date)
-        logger.info("In exchange to %s, %s wishes back the: %s",
-            date,
-            leave.giver_shift.owner,
-            donor_wished_dates.values_list('date', flat=True))
-        donor_dates_values = donor_wished_dates.values_list('date', flat=True)
-        give_back = Shift.objects.filter(date__in=donor_dates_values,
+        logger.info("In exchange to %s, %s wishes back the: %s", date,
+                                                                 leave.giver_shift.owner,
+                                                                 donor_wished_dates)
+        give_back = Shift.objects.filter(date__in=donor_wished_dates,
                                          owner=user,
-                                         shift_name__in=LEAVES,
-        )
+                                         shift_name__in=LEAVES)
         give_back_values = give_back.values_list('date', flat=True)
         # Keep only dates that asker can give back
-        donor_wished_dates = donor_wished_dates.filter(date__in=give_back_values)
-        dont_give_back = exclude_illegal(user, donor_wished_dates)
+        asker_can_give_back = donor_wished_dates.filter(date__in=give_back_values)
+        dont_give_back = exclude_illegal(user, asker_can_give_back)
         # Remove all illegal shifts
-        legal_donor_wished_dates = donor_wished_dates.exclude(id__in=dont_give_back)
+        legal_donor_wished_dates = asker_can_give_back.exclude(id__in=dont_give_back)
         if leave.no_wished_dates:
             legal_donor_wished_dates = [datetime(1, 1, 1)]
 
@@ -295,8 +292,7 @@ def to_accept_leave(date, user):
         choices = []
         for i in legal_donor_wished_dates:
             if not isinstance(i, Shift) and i != datetime(1, 1, 1):
-                user = md.Request_leave.objects.get(
-                    id=leave.id).giver_shift.owner
+                user = md.Request_leave.objects.get(id=leave.id).giver_shift.owner
                 a = Shift.objects.get(date=i, owner=user)
             else:
                 a = i
@@ -439,7 +435,7 @@ def to_accept_tendency(date, user):
     tendency_forms = {}
     users = {}
     mails = {}
-    if possibilities.exists():
+    if possibilities:
         user_shifts = possibilities.first().request.user_shifts.values_list('shift_name', flat=True)
         # Show accepted tendencies
         for switch in possibilities.filter(legal=True):
@@ -556,7 +552,7 @@ def helping(request):
     ).distinct()
     swaped_days = None
     if accepted_tendencies:
-        if final.exists():
+        if final:
             my_shifts = final.first().given_shifts.filter(owner=request.user).values('date')
             swaped_days = final.first().request.user_shifts.filter(date__in=my_shifts)
         else:

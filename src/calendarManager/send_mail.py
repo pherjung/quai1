@@ -98,19 +98,19 @@ def notify_mail(date, contact, kind, end_date=None):
         usr.update(send_mail=False)
 
 
-def user_help(user):
+def user_help(donor):
     today = datetime.now()
     start = today+relativedelta(month=3)
     start.replace(day=1)
-    shifts = Request_shift.objects.filter(giver_shift__owner=user,
+    shifts = Request_shift.objects.filter(giver_shift__owner=donor,
                                           accepted=None,
                                           request__date__gte=start)
     shifts_len = len(shifts)
-    leaves = Request_leave.objects.filter(giver_shift__owner=user,
+    leaves = Request_leave.objects.filter(giver_shift__owner=donor,
                                           accepted=None,
                                           request__date__gte=start)
     leaves_len = len(leaves)
-    tendency = Request_tendency.objects.filter(donor=user,
+    tendency = Request_tendency.objects.filter(donor=donor,
                                                accepted=None,
                                                start_date__gte=start)
     tendency_len = len(tendency)
