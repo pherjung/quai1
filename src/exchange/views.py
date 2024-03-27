@@ -418,7 +418,7 @@ def delete_wish(request):
                             notify(date_notify, channel_layer, user, 'delete')
 
                     logger.info("%s dooesn't want a leave anymore", request.user)
-                    leave_logger("%s delete his RequestLeaveLog", request.user)
+                    leave_logger.info("%s delete his RequestLeaveLog", request.user)
                     md.Request_leave_log.objects.filter(
                         user=request.user,
                         id=form.cleaned_data['leave'],
