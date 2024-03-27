@@ -255,22 +255,22 @@ def recover_ungiven_tendencies(request):
 def to_accept_leave(date, user):
     """Show accepted leaves"""
     # today = datetime.now()
-    accepted_leaves = md.Request_leave.objects.filter(
-        request__user=user,
-        request__date=date,
-        accepted=True,
-        validated=False)
+    accepted_leaves = md.Request_leave.objects.filter(request__user=user,
+                                                      request__date=date,
+                                                      accepted=True,
+                                                      validated=False)
     leave_forms = {}
     skills = {}
     dates = {}
     for leave in accepted_leaves:
-        # donor_wished_dates = leave.wished_dates.filter(date__gte=today).values_list('date', flat=True)
-        donor_wished_dates = leave.wished_dates.all().values_list('date', flat=True)
+        # donor_wished_dates = leave.wished_dates.filter(date__gte=today)
+        donor_wished_dates = leave.wished_dates.all()
+        donor_wished_dates_value = donor_wished_dates.values_list('date', flat=True)
         logger.info("%s may get a leave the %s", user, date)
         logger.info("In exchange to %s, %s wishes back the: %s", date,
                                                                  leave.giver_shift.owner,
-                                                                 donor_wished_dates)
-        give_back = Shift.objects.filter(date__in=donor_wished_dates,
+                                                                 donor_wished_dates_value)
+        give_back = Shift.objects.filter(date__in=donor_wished_dates_value,
                                          owner=user,
                                          shift_name__in=LEAVES)
         give_back_values = give_back.values_list('date', flat=True)
