@@ -25,6 +25,10 @@
         </strong><br>
         {{ accept.request.user_shift.owner.first_name }}<br>
         {{ accept.request.user_shift.owner.last_name }}<br>
+        <span>{{ accept.request.user_shift.owner.email }}</span>
+        <a href="tel:{{ accept.request.user_shift.owner.email }}">
+          <i class="fa-solid fa-envelope"></i>
+        </a><br>
         <span>{{ accept.request.user_shift.owner.phone_nb }}</span>
         <a href="tel:{{ accept.request.user_shift.owner.phone_nb }}">
           <i class="fa-solid fa-square-phone"></i>
@@ -76,6 +80,10 @@
         </strong><br>
         {{ return.request.user_shift.owner.first_name }}<br>
         {{ return.request.user_shift.owner.last_name }}<br>
+        <span>{{ return.request.user_shift.owner.email }}</span>
+        <a href="tel:{{ return.request.user_shift.owner.email }}">
+          <i class="fa-solid fa-envelope"></i>
+        </a><br>
         <span>{{ return.request.user_shift.owner.phone_nb }}</span>
         <a href="tel:{{ return.request.user_shift.owner.phone_nb }}">
           <i class="fa-solid fa-square-phone"></i>
@@ -116,6 +124,10 @@
         </strong><br>
         {{ accept_shift.request.user_shift.owner.first_name }}<br>
         {{ accept_shift.request.user_shift.owner.last_name }}<br>
+        <span>{{ accept_shift.request.user_shift.owner.email }}</span>
+        <a href="tel:{{ accept_shift.request.user_shift.owner.email }}">
+          <i class="fa-solid fa-envelope"></i>
+        </a><br>
         <span>{{ accept_shift.request.user_shift.owner.phone_nb }}</span>
         <a href="tel:{{ accept_shift.request.user_shift.owner.phone_nb }}">
           <i class="fa-solid fa-square-phone"></i>
@@ -156,6 +168,10 @@
         </strong><br>
         {{ accepted_tendencies.all.0.owner.first_name }}<br>
         {{ accepted_tendencies.all.0.owner.last_name }}<br>
+        <span>{{ accepted_tendencies.all.0.owner.email }}</span>
+        <a href="tel:{{ accepted_tendencies.user_shifts.all.0.owner.email }}">
+          <i class="fa-solid fa-envelope"></i>
+        </a><br>
         <span>{{ accepted_tendencies.all.0.owner.phone_nb }}</span>
         <a href="tel:{{ accepted_tendencies.user_shifts.all.0.owner.phone_nb }}">
           <i class="fa-solid fa-square-phone"></i>

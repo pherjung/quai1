@@ -15,6 +15,10 @@
           <br>
           {{ firstname }}</br>
           {{ lastname }}<br>
+          <span>{{ leave.giver_shift.owner.email }}</span>
+          <a href="tel:{{ leave.giver_shift.owner.email }}">
+            <i class="fa-solid fa-envelope"></i>
+          </a><br>
           <span>{{ leave.giver_shift.owner.phone_nb }}</span>
           <a href="tel:{{ leave.giver_shift.owner.phone_nb }}">
             <i class="fa-solid fa-square-phone"></i>
@@ -54,6 +58,10 @@
           </strong><br>
           {{ firstname }}</br>
           {{ lastname }}<br>
+          <span>{{ shift.giver_shift.owner.email }}</span>
+          <a href="tel:{{ shift.giver_shift.owner.email }}">
+            <i class="fa-solid fa-envelope"></i>
+          </a><br>
           <span>{{ shift.giver_shift.owner.phone_nb }}</span>
           <a href="tel:{{ shift.giver_shift.owner.phone_nb }}">
             <i class="fa-solid fa-square-phone"></i>

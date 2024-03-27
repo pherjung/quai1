@@ -582,6 +582,7 @@ def summary_received(request):
         'given_shift__date',
         'giver_shift__owner',
         'giver_shift__owner__phone_nb',
+        'giver_shift__owner__email',
         'no_wished_dates')
     # return_leave
     return_leave = accepted_leaves.filter(given_shift__date=date)
@@ -606,6 +607,7 @@ def summary_received(request):
         'request__shift_content',
         'request__note',
         'giver_shift__owner__phone_nb',
+        'giver_shift__owner__email',
         'giver_shift__depot__name',
         )
     # Choosen possibility

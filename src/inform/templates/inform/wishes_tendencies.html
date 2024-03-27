@@ -72,6 +72,10 @@
           </strong><br>
           {{ firstname }}<br>
           {{ lastname }}<br>
+          <span>{{ shifts.giver_shifts.all.0.owner.email }}</span>
+          <a href="tel:{{ shifts.giver_shifts.all.0.owner.email }}">
+            <i class="fa-solid fa-envelope"></i>
+          </a><br>
           <span>{{ shifts.giver_shifts.all.0.owner.phone_nb }}</span>
           <a href="tel:{{ shifts.giver_shifts.all.0.owner.phone_nb }}">
             <i class="fa-solid fa-square-phone"></i>

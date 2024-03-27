@@ -9,6 +9,10 @@
         </strong></br>
         {{ accept.giver_shift__owner__first_name }}</br>
         {{ accept.giver_shift__owner__last_name }}<br>
+        <span>{{ accept.giver_shift__owner__email }}</span>
+        <a href="tel:{{ accept.giver_shift__owner__email }}">
+          <i class="fa-solid fa-envelope"></i>
+        </a><br>
         <span>{{ accept.giver_shift__owner__phone_nb }}</span>
         <a href="tel:{{ accept.giver_shift__owner__phone_nb }}">
           <i class="fa-solid fa-square-phone"></i>
@@ -55,6 +59,10 @@
         </strong></br>
         {{ gifted.giver_shift__owner__first_name }}</br>
         {{ gifted.giver_shift__owner__last_name }}<br>
+        <span>{{ gifted.giver_shift__owner__email }}</span>
+        <a href="tel:{{ gifted.giver_shift__owner__email }}">
+          <i class="fa-solid fa-envelope"></i>
+        </a><br>
         <span>{{ gifted.giver_shift__owner__phone_nb }}</span>
         <a href="tel:{{ gifted.giver_shift__owner__phone_nb }}">
           <i class="fa-solid fa-square-phone"></i>
@@ -95,14 +103,14 @@
         </strong></br>
         {{ accept_shift.giver_shift__owner__first_name }}</br>
         {{ accept_shift.giver_shift__owner__last_name }}<br>
+        <span>{{ accept_shift.giver_shift__owner__email }}</span>
+        <a href="tel:{{ accept_shift.giver_shift__owner__email }}">
+          <i class="fa-solid fa-envelope"></i>
+        </a><br>
         <span>{{ accept_shift.giver_shift__owner__phone_nb }}</span>
         <a href="tel:{{ accept_shift.giver_shift__owner__phone_nb }}">
           <i class="fa-solid fa-square-phone"></i>
         </a>
-      </div>
-      <div>
-        <strong>{% translate 'Notes' %}</strong></br>
-        {{ accept_shift.request__note|default_if_none:'-' }}
       </div>
     </div>
   {% endfor %}
@@ -146,6 +154,10 @@
       <strong>{% translate 'Collègue' %}</strong><br>
       {{ possibility.given_shifts.all.0.owner.first_name }}<br>
       {{ possibility.given_shifts.all.0.owner.last_name }}<br>
+      <span>{{ possibility.given_shifts.all.0.owner.email }}</span>
+      <a href="tel:{{ possibility.given_shifts.all.0.owner.email }}">
+        <i class="fa-solid fa-envelope"></i>
+      </a><br>
       <span>{{ possibility.given_shifts.all.0.owner.phone_nb }}</span>
       <a href="tel:{{ possibility.given_shifts.all.0.owner.phone_nb }}">
         <i class="fa-solid fa-square-phone"></i>
@@ -168,6 +180,10 @@
         <div>
           {{ shift.owner.first_name }}<br>
           {{ shift.owner.last_name }}<br>
+          <span>{{ possibility.given_shifts.all.0.owner.email }}</span>
+          <a href="tel:{{ possibility.given_shifts.all.0.owner.email }}">
+            <i class="fa-solid fa-envelope"></i>
+          </a><br>
           <span>{{ possibility.given_shifts.all.0.owner.phone_nb }}</span>
           <a href="tel:{{ possibility.given_shifts.all.0.owner.phone_nb }}">
             <i class="fa-solid fa-square-phone"></i>
