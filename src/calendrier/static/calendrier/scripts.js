@@ -312,14 +312,15 @@ function displayBlock(obj, id) {
   // if (['F', 'K', ''].includes(shift_name) || clicked_date <= now ) return;
   if (['K', ''].includes(shift_name)) return;
   var connect = switchDisplay(obj);
+  var class_div_array = class_div.split(' ');
   if (connect) {
-    if (class_div === 'middle wish') {
+    if (class_div_array.includes('wish')) {
       exchanges(full_date, '/calendar/wishes/');
     }
-    if (class_div === 'middle give' || class_div === 'middle helping') {
+    if (class_div_array.includes('give') || class_div_array.includes('helping')) {
       exchanges(full_date, '/calendar/helping/');
     }
-    if (class_div === 'middle received') {
+    if (class_div_array.includes('received')) {
       exchanges(full_date, '/calendar/summary_received/');
     }
     gifted = shift.closest('.day').querySelector('i');
