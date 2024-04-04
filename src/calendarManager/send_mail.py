@@ -1,6 +1,7 @@
 import sys
 import os
 import locale
+import logging
 from datetime import datetime, time
 from dateutil.relativedelta import relativedelta
 import django
@@ -16,6 +17,8 @@ from django.core.mail import send_mail
 from exchange.models import Request_shift, Request_leave, Request_tendency
 from login.models import CustomUser
 
+
+logger = logging.getLogger('quai1')
 
 def default_mail_delete(date1, wish, mail, date2=None):
     """
@@ -95,6 +98,7 @@ def notify_mail(date, contact, kind, end_date=None):
             recipient_list=[contact.email],
         )
         # Don't send an email again
+        logger.info("Mail sent. Donor may help for a %s", kind)
         usr.update(send_mail=False)
 
 
