@@ -433,6 +433,13 @@ def enable_users(disabled_user):
     return None
 
 
+def rename_RES():
+    """
+    Shift 200 doesn't exist in sopre
+    """
+    Shift.objects.filter(shift_name='200').update(shift_name='200')
+
+
 if __name__ == '__main__':
     try:
         users = CustomUser.objects.all()
@@ -444,6 +451,7 @@ if __name__ == '__main__':
             executor.map(enable_users, disabled_users, [True]*len(disabled_users))
 
         # Then check if there are differences
+        rename_RES()
         list(map(apply, users))
     except OperationalError:
         pass
