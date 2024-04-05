@@ -154,12 +154,13 @@ def monthly_calendar(request):
                         if validated_shift:
                             top_div += ' give' if ok_shift_giver else ' received'
                             accepted = 'fa-arrow-right-arrow-left'
-                            hours = work.filter(request__date=day,
-                                                confirmed=True)
-                            if hours:
+                            # Disabled as it doesn't work
+                            # hours = work.filter(request__date=day,
+                            #                     confirmed=True)
+                            # if hours:
                                 # Set a boolean value if hour are the same
-                                swaped_shift = hours.first()[2:4] == hours.first()[4:]
-                                swaped = 'green' if swaped_shift else 'red'
+                                # swaped_shift = hours.first()[2:4] == hours.first()[4:]
+                                # swaped = 'green' if swaped_shift else 'red'
 
                     # Accepted swap offer - leave
                     ok_leave_asker = leaves.filter(request__date=day,
@@ -204,13 +205,15 @@ def monthly_calendar(request):
                             accepted = 'fa-arrow-right-arrow-left'
                             top_div += ' received' if asker else ' give'
                             # Find out who asked for help
-                            if asker:
-                                swap1 = validated_tendency.first().giver_shifts.all().first().start_hour
-                            else:
-                                swap1 = validated_tendency.first().user_shifts.all().first().start_hour
+                            # Disabled as it doesn't work
+                            # if asker:
+                            #     swap1 = validated_tendency.first().giver_shifts.all().first().start_hour
+                            # else:
+                            #     swap1 = validated_tendency.first().user_shifts.all().first().start_hour
 
-                            swaped_tendency = shift['start_hour'] == swap1
-                            swaped = 'green' if swaped_tendency else 'red'
+                            # Disabled as it doesn't work
+                            # swaped_tendency = shift['start_hour'] == swap1
+                            # swaped = 'green' if swaped_tendency else 'red'
 
                     if ok_tendency_asker.filter(user_shifts__date=day):
                         if ok_tendency_asker.filter(confirmed=True):
