@@ -107,7 +107,7 @@ def modify_shift(request):
                         logger.info("%s wishes to modify his shift on %s", request.user, form_date)
                         write_legal_shifts(user_shift, shifts, log)
                     case 'schedule_content':
-                        if form.cleaned_data['content_hour'] == 'keep_horary':
+                        if form.cleaned_data['content_hour'] == 'keep_horary' and user_shift.start_hour:
                             start_hour = user_shift.start_hour.time()
                             end_hour = user_shift.end_hour.time()
                         else:
