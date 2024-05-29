@@ -34,7 +34,9 @@
     height: 12px;
   }
   .middle {height: 60px;}
-  .default-swap, .shift, .leave, .tendency {height: 20px;}
+  .default-swap, .shift, .leave, .tendency, .help_accepted, .help_confirmed {
+    height: 20px;
+  }
 }
 
 @media screen and (min-width: 900px) {
@@ -64,13 +66,10 @@
     width: 15px;
     height: 20px;
   }
+  .middle {height: 90px;}
   .middle > p {height: 50px;}
 
-  .default, .holiday, .wish, .received, .give, .helping, .gift {
-    height: 90px;
-  }
-
-  .default-swap, .shift, .leave, .tendency {
+  .default-swap, .shift, .leave, .tendency, .help_accepted, .help_confirmed {
     height: 30px;
   }
 
@@ -139,28 +138,68 @@
   border-top-right-radius: 5px;
 }
 
-#red {background-color: red}
-#green {background-color: green}
+.red {background-color: red}
+.green {background-color: green}
 
 .middle {
   display: grid;
   grid-template-rows: repeat(1, auto);
+  text-align: center;
 }
 
 .middle > p {margin: 0%;}
 
-.default, .holiday, .wish, .received, .give, .helping, .gift {
-  text-align: center;
+.default, .wish, .received, .give, .helping, .gift, .wish_accepted {
   border-left: 0.1px solid grey;
   border-right: 0.1px solid grey;
+  border-bottom: 0.1px solid black;
 }
-.helping, .wish, .gift {background-color: #FFFF58;}
-.give, .received {background-color: lightgreen;}
-
-.wish-bottom, .helping-bottom {
+.gift {background-color: #FFFF58;}
+.icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
   height: 100%;
-  background-color: #FFFF58;
+  width: 30%;
+  background-color: white;
 }
+
+.wish {
+  background: repeating-linear-gradient(
+    135deg,
+    yellow,
+    yellow 10px,
+    white 10px,
+    white 20px
+  );
+}
+.wish_accepted {background-color: yellow;}
+
+.second_help_accepted {
+  height: 50%;
+  background-color: yellow;
+}
+
+.second_help_confirmed {
+  height: 50%;
+  background-color: green;
+}
+
+.shift, .leave, .tendency {
+  background: repeating-linear-gradient(
+    45deg,
+    yellow,
+    yellow 10px,
+    white 10px,
+    white 20px
+  );
+}
+.received {background-color: lightgreen;}
+.help_accepted {background-color: yellow;}
+.help_confirmed {background-color: lightgreen;}
+
+.wish-bottom, .helping-bottom, .helping-bottom-confirmed, .wish-bottom-confirmed {height: 20%;}
+.wish-bottom, .helping-bottom, .wish-bottom-confirmed {background-color: #FFFF58;}
 .wish-bottom-confirmed, .helping-bottom-confirmed {background-color: lightgreen;}
 
 .default-swap, .shift, .leave, .tendency {
@@ -169,7 +208,6 @@
   border-bottom-right-radius: 5px;
 }
 .default-swap {background-color: lightgrey;}
-.shift, .leave, .tendency {background-color: green;}
 
 .info {
   margin-top: 10px;

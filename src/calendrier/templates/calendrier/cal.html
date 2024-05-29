@@ -8,37 +8,37 @@
 <div class="month" id="{{ next_month.0 }}-{{ next_month.1 }}">
   {% for week in events %}
   <div class="week">
-    {% for shifts, accepted, validated, swaped, gifted, top_div, top_div_bottom, bottom_div in week %}
-      <div id="{{ shifts.date|date:"Y-m-d" }}" class="day {{ shifts.date|date:"l_d_F_Y" }}" onclick="displayBlock(this, 'calendar')">
+    {% for shifts, accepted, validated, swaped, icon_swap, top_div, tendency_line, bottom_div in week %}
+      <div id="{{ shifts.date|date:'Y-m-d' }}" class="day {{ shifts.date|date:'l_d_F_Y' }}" onclick="displayBlock(this, 'calendar')">
         <div class="container {{ shifts|yesno:'date,None' }}">
           <div>{{ shifts.date|date:"j" }}</div>
-          {% if gifted %}
-            <div class='day_number'>
-              <i class="fa-solid {{ gifted }}"></i>
-            </div>
-          {% endif %}
-          {% if accepted and validated %}
-            <div class='swapped'>
+          {% if accepted %}
+            <div class="top_icon">
               <i class="fa-solid {{ accepted }}"></i>
             </div>
-            <div class='sync {{ swaped }}'></div>
-          {% elif accepted %}
-            <div class='swapped'>
-              <i id='accepted' class="fa-solid {{ accepted }}"></i>
-            </div>
           {% endif %}
+          <div class='sync {{ swaped }}'></div>
         </div>
         <div class="middle {{ top_div }}">
           <strong>
-            <span class="{{ shifts.shift_name }}">{{ shifts.shift_name|truncatechars:5 }}</span>
+            <span id="shift_{{ shifts.date|date:'Y-m-d' }}" class="{{ shifts.shift_name }}">{{ shifts.shift_name|truncatechars:5 }}</span>
           </strong>
           <p>
             {{ shifts.start_hour.time|default_if_none:"" }}</br>
             {{ shifts.end_hour.time|default_if_none:"" }}
           </p>
-          <div class="{{ top_div_bottom }}"></div>
         </div>
-        <div id="exchange" class="{{ bottom_div }}"></div>
+        <div id="exchange_{{ shifts.date|date:'Y-m-d' }}" class="{{ bottom_div|join:' ' }}">
+          <div class="{{ tendency_line }}"></div>
+          {% if bottom_div.0 != 'default-swap' and bottom_div %}
+            <div class="icon">
+                <i class="fa-solid {{ icon_swap }}"></i>
+            </div>
+          {% endif %}
+          {% if bottom_div.0.0 == 'h' and bottom_div|length > 1 %}
+            <div class="second_{{ bottom_div.0 }}"></div>
+          {% endif %}
+        </div>
       </div>
     {% endfor %}
   </div>

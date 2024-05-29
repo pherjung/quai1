@@ -6,39 +6,58 @@ socket.addEventListener("open", (event) => {
   console.log("WebSocket connection opened:", event);
 });
 
+function appendIcon(div_class, icon_name) {
+  const div = document.createElement('div');
+  div.classList.add(div_class);
+  const i = document.createElement('i');
+  i.classList.add('fa-solid', icon_name);
+  i.id = 'accepted';
+  div.appendChild(i);
+  return div;
+}
+
 // Listen for messages
 socket.addEventListener("message", (event) => {
   const data = JSON.parse(event.data)
   // Check that the date is loaded
   const cell = document.getElementById(data['message']['date'])
+  const date = cell.id;
   if (cell) {
     if (data['message']['value'] === 'gift') {
-      const inform = cell.querySelector('.container.date')
+      const inform = cell.querySelector('.container.date');
+      const middle_cell = cell.querySelector('.middle');
+      middle_cell.classList.replace('wish', 'wish_accepted');
+      // Donor found. Allow Asker to close his wish
       if (inform.querySelector('.swapped') === null) {
-        const div = document.createElement('div');
-        div.classList.add('swapped');
-        const i = document.createElement('i');
-        i.classList.add('fa-solid', 'fa-envelope');
-        i.id = 'accepted';
-        div.appendChild(i);
-        inform.appendChild(div);
+        const div = appendIcon('top-icon', 'fa-envelope');
+        inform.querySelector('.sync').before(div);
       }
-    } else if (data['message']['value'] === 'holiday') {
-      const inform = cell.querySelector('.container.date')
-      const div = document.createElement('div');
-      div.classList.add('day_number');
-      const i = document.createElement('i');
-      i.classList.add('fa-solid', 'fa-umbrella-beach');
-      div.appendChild(i);
+    }
+    else if (data['message']['value'] === 'holiday') {
+      const inform = cell.querySelector('.container.date');
+      const div = appendIcon('day_number', 'fa-train-tram');
       inform.appendChild(div);
-    } else if (data['message']['value'] === 'delete') {
-      const inform = cell.querySelector('#exchange')
+    }
+    // Wish deleted
+    else if (data['message']['value'] === 'delete') {
+      const div_top = cell.querySelector('.container.date');
+      const icon_top = div_top.querySelector('.top_icon');
+      if (icon_top) {div_top.removeChild(icon_top);}
+      const inform = cell.querySelector('#exchange_'+date);
+      const icon_bottom = inform.querySelector('.icon');
+      if (icon_bottom) {inform.removeChild(icon_bottom);}
       inform.className = "default-swap";
-    } else if (data['message']['value'] === 'delete-holiday') {
+    }
+    // Gifted leave removed
+    else if (data['message']['value'] === 'delete-holiday') {
       cell.querySelector('.day_number').remove();
-    } else {
-      const inform = cell.querySelector('#exchange')
-      inform.className = data['message']['value']
+    }
+    // Inform donor he can help
+    else {
+      const inform = cell.querySelector('#exchange_'+date);
+      inform.className = data['message']['value'];
+      const div = appendIcon('icon', 'fa-arrow-right-arrow-left');
+      inform.appendChild(div);
     }
   }
 });
@@ -314,24 +333,30 @@ function displayBlock(obj, id) {
   var connect = switchDisplay(obj);
   var class_div_array = class_div.split(' ');
   if (connect) {
-    if (class_div_array.includes('wish')) {
+    // Asker's wishes. Potential and accepted support
+    if (class_div_array.includes('wish') || class_div_array.includes('wish_accepted')) {
       exchanges(full_date, '/calendar/wishes/');
     }
+    // Accepted help
     if (class_div_array.includes('give') || class_div_array.includes('helping')) {
       exchanges(full_date, '/calendar/helping/');
     }
+    // Asker side, choosen help
     if (class_div_array.includes('received')) {
       exchanges(full_date, '/calendar/summary_received/');
     }
-    gifted = shift.closest('.day').querySelector('i');
-    if (gifted?.className === 'fa-solid fa-gift') {
+    if (class_div_array.includes('gift')) {
       exchanges(full_date, '/calendar/gifts/');
     }
-    var swap = shift.closest('.day').querySelector('#exchange');
+    // Donor may help
+    var swap = shift.closest('.day').querySelector('#exchange_'+full_date);
     var swap_array = swap.className.split(' ');
     if (swap_array[0] != 'default-swap') {
       for (let a = 0; a < swap_array.length; a++) {
-        exchanges(full_date, '/calendar/exchanges_'+swap_array[a]);
+        // don't applay for help_accepted or help_confirmed
+        if (swap_array[a][0] != 'h') {
+          exchanges(full_date, '/calendar/exchanges_'+swap_array[a]);
+        }
       }
     }
   }
