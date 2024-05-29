@@ -8,6 +8,7 @@ from django.urls import reverse
 from django.db import IntegrityError
 
 from quai1.notification import notify
+from calendarManager.send_mail import notify_mail
 from calendarManager.main import update_tendency as up_tendency
 from calendrier.models import Shift
 from . import forms
@@ -170,8 +171,19 @@ def modify_shift(request):
                         for donor in donors:
                             donations.extend(td.keep_legal_donors(list(donor), tendency, asker_shifts))
 
-                        for donation in donations:
-                            td.save_tendencies(log, donation[0], donation[1], donation[2])
+                        channel_layer = get_channel_layer()
+                        for i, donation in enumerate(donations):
+                            created = td.save_tendencies(log, donation[0], donation[1], donation[2])
+                            if i+1 == len(donations):
+                                break
+
+                            not_same_donor = donation[2] != donations[i+1][2]
+                            not_same_date1 = donation[0] != donations[i+1][0]
+                            difference = any([not_same_donor, not_same_date1])
+                            if created and difference:
+                                notify(donation[0], channel_layer, donation[2].id, 'tendency')
+                                notify_mail(donation[0], donation[2], 'tendency', donation[1])
+
             except IntegrityError:
                 match wish:
                     case 'request_leave':

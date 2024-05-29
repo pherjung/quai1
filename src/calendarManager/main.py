@@ -7,6 +7,7 @@ import logging
 import django
 import vobject
 import requests
+from channels.layers import get_channel_layer
 
 QUAI1 = os.path.join(__file__, os.pardir, os.pardir)
 sys.path.append(os.path.abspath(QUAI1))
@@ -18,6 +19,7 @@ from django.utils.text import format_lazy
 from django.db.models import Q
 from django.db.utils import OperationalError
 from quai1.const import OUT
+from quai1.notification import notify
 from login.models import CustomUser, Depot
 from calendrier.models import Shift
 from exchange.models import Give_leave, TakeLeave, Request_shift, Request_shift_log, Request_leave, Request_leave_log, Request_tendency, Request_tendency_log
@@ -25,7 +27,7 @@ from exchange.update_shift import search_work, search_shifts, write_legal_shifts
 from exchange.tendency import tendency_query, exclude, filter_users, keep_legal_donors, check_depot, save_tendencies
 from exchange.rest_time import horary
 import inform.possibility as poss
-from calendarManager.send_mail import default_mail_delete
+from calendarManager.send_mail import default_mail_delete, notify_mail
 
 
 
@@ -301,7 +303,8 @@ def update_tendency(user, request_tendency_logs):
             gives.extend(keep_legal_donors(donor, log.tendency, asker_shifts.values_list('depot', 'start_hour', 'end_hour')))
             construct_possibilities = True
 
-        for give in gives:
+        channel_layer = get_channel_layer()
+        for i, give in enumerate(gives):
             already_helping = Request_tendency.objects.filter(
                 Q(accepted=True,) | (Q(accepted=False) & Q(confirmed=False)),
                 giver_shifts__owner=give[2]
@@ -312,6 +315,16 @@ def update_tendency(user, request_tendency_logs):
             )
             if not date_found.exists():
                 save_tendencies(log, give[0], give[1], give[2])
+                if i+1 == len(gives):
+                    break
+
+                not_same_donor = give[2] != gives[i+1][2]
+                not_same_date1 = give[0] != gives[i+1][0]
+                difference = any([not_same_donor, not_same_date1])
+                if difference:
+                    notify(give[0], channel_layer, give[2].id, 'tendency')
+                    notify_mail(give[0], give[2], 'tendency', give[1])
+
 
         # Save new possibilities
         if construct_possibilities:

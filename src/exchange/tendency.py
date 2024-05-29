@@ -12,8 +12,6 @@ from django.db.models import Q
 from calendrier.models import Shift
 from exchange.rest_time import find_2serie, horary
 from quai1.const import LEAVES, RES
-from quai1.notification import notify
-from calendarManager.send_mail import notify_mail
 from .models import Request_tendency
 
 
@@ -300,9 +298,5 @@ def save_tendencies(log, date1, date2, donor):
         owner=donor,
         date__range=[date1, date2])
     )
-    channel_layer = get_channel_layer()
-    if created:
-        notify(date1, channel_layer, donor.id, 'tendency')
-        notify_mail(date1, donor, 'tendency', date2)
-
     logger.info("Ask %s if he wants to swap his tendency from %s to %s", donor, date1, date2)
+    return created
