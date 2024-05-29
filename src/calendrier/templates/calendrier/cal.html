@@ -21,7 +21,7 @@
             <div class='swapped'>
               <i class="fa-solid {{ accepted }}"></i>
             </div>
-            <div class='sync' id="{{ swaped }}"></div>
+            <div class='sync {{ swaped }}'></div>
           {% elif accepted %}
             <div class='swapped'>
               <i id='accepted' class="fa-solid {{ accepted }}"></i>
@@ -30,7 +30,7 @@
         </div>
         <div class="middle {{ top_div }}">
           <strong>
-            <span id='shift' class="{{ shifts.shift_name }}">{{ shifts.shift_name|truncatechars:5 }}</span>
+            <span class="{{ shifts.shift_name }}">{{ shifts.shift_name|truncatechars:5 }}</span>
           </strong>
           <p>
             {{ shifts.start_hour.time|default_if_none:"" }}</br>

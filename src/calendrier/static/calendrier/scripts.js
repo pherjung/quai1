@@ -123,7 +123,7 @@ function changeMonth(obj) {
 
 
 function printForms(obj) {
-  var shift = obj.querySelector("#shift");
+  var shift = obj.querySelector("span");
   var class_div = shift.closest('div').className;
   const day = shift.closest('.day').className;
   var index = shift.closest('.week');
@@ -304,7 +304,7 @@ function modify_wish(event, obj, wish) {
 
 function displayBlock(obj, id) {
   var full_date = obj.id
-  var shift = obj.querySelector("#shift");
+  var shift = obj.querySelector("span");
   var class_div = shift.closest('div').className;
   var shift_name = shift.className;
   var now = new Date();
@@ -344,7 +344,7 @@ function displayRelevantForm(obj) {
     var date = obj.form.querySelector('#id_date').getAttribute('value');
   //User clicked on a date on the calendar
   } else {
-    var shift_class = obj.querySelector("#shift").className;
+    var shift_class = obj.querySelector("span").className;
     // Get the full date
     var full_date = obj.className.replace(/_/g, ' ');
     var full_date = full_date.replace('day ', '');
