@@ -5,6 +5,11 @@
   {% for data in request_leaves %}
     <div class="helping-leave">
       <div>
+        <strong>{% translate 'Collègue' %}</strong></br>
+        {{ data.request.user_shift.owner.first_name }}</br>
+        {{ data.request.user_shift.owner.last_name }}
+      </div>
+      <div>
         <strong>{% translate 'Tour' %}</strong></br>
         {{ data.request.user_shift.shift_name }}<br>
         {{ data.request.user_shift.depot|default_if_none:'' }}

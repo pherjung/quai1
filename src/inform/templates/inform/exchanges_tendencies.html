@@ -12,6 +12,13 @@
               <input value="" name="variant" type="hidden">
               {{ form.request }}
               {{ form.date }}
+              <div class="help-tendency">
+                <div>
+                  <strong>{% translate 'Collègue' %}</strong><br>
+                  {{ shifts.request.user.first_name }}<br>
+                  {{ shifts.request.user.last_name }}
+                </div>
+              </div>
             {% endif %}
             <div class="help-tendency">
               <div>

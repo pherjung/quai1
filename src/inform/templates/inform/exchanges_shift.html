@@ -5,6 +5,11 @@
   {% for shift in request_shifts %}
     <div class="helping-schedule">
       <div>
+        <strong>{% translate 'Collègue' %}</strong></br>
+        {{ shift.request.user_shift.owner.first_name }}</br>
+        {{ shift.request.user_shift.owner.last_name }}
+      </div>
+      <div>
         <strong>{% translate 'Tour' %}</strong></br>
         {{ shift.request.user_shift.shift_name }}</br>
         {{ shift.request.user_shift.depot|default_if_none:'' }}
