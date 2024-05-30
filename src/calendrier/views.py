@@ -90,7 +90,7 @@ def monthly_calendar(request):
                                                         shift__date=day,
                                                         given=True)
                     if given_gift:
-                        accepted = 'fa-arrow-right-arrow-left'
+                        accepted = 'fa-train-tram'
                         icon_swap = 'fa-arrow-right-arrow-left'
                         top_div = 'received'
                         validated_gift = True
@@ -102,7 +102,7 @@ def monthly_calendar(request):
 
                     if return_leave:
                         bottom.append('help_confirmed')
-                        icon_swap = 'fa-arrow-right-arrow-left'
+                        icon_swap = 'fa-train-tram'
                         top_div = 'give'
                         validated_gift = True
                         if return_leave.first().shift.shift_name not in LEAVES:
