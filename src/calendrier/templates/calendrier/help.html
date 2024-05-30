@@ -15,19 +15,31 @@
 	<p>Une fois que le donateur accepte d'aider, le bénéficiaire est notifié par courriel qu'il peut confirmer son souhait.
 	À ce moment, le bénéficiaire pourra choisir entre toutes les propositions et un courriel est généré.
 	Le système sélectionne automatiquement le bon destinataire entre la répartition ou la planification à moyen-terme et laisse la possibilité de modifier le contenu du courriel.</p>
-    <h2>Explication des symboles</h2>
+    <h2>Explication des symboles lorsqu'un congé est mis en concours</h2>
     <ul class="picture_explanation">
-        <li><img src={% static 'calendrier/help/help.png' %} alt="barre verte" width="5%">Je peux aider quelqu'un</li>
-        <li><img src={% static 'calendrier/help/wish.png' %} alt="fond jaune" width="5%">J'ai fait un souhait, il est en attente</li>
-        <li><img src={% static 'calendrier/help/tendency_wish.png' %} alt="fond vert" width="5%">Une demande d'échange de tendance à été faite</li>
-        <li><img src={% static 'calendrier/help/tendency_confirmed.png' %} alt="fond vert" width="5%">Un échange de tendance à été fait</li>
         <li><img src={% static 'calendrier/help/gifted.png' %} alt="paquet cadeau" width="5%">J'ai mis mon congé au concours</li>
         <li><img src={% static 'calendrier/help/take_leave.png' %} alt="palmier" width="5%">Un congé est disponible, je dois faire une demande de congé pour pouvoir en profiter</li>
-        <li><img src={% static 'calendrier/help/wait.png' %} alt="horloge" width="5%">J'ai répondu à un souhait, une confirmation d'échange est en attente</li>
+	</ul>
+    <h2>Explication des symboles côté « Bénéficiaire »</h2>
+    <p>Du côté du bénéficiaire, le grand rectangle contenant les informations du tour permettent de visualiser l'avancement de son souhait.</p>
+    <ul class="picture_explanation">
+        <li><img src={% static 'calendrier/help/wish.png' %} alt="fond jaune" width="5%">J'ai posé un souhait, il est en attente</li>
         <li><img src={% static 'calendrier/help/confirm.png' %} alt="lettre" width="5%">Quelqu'un à répondu à mon souhait, une confirmation est attendue</li>
-        <li><img src={% static 'calendrier/help/confirmed.png' %} alt="double flèche" width="5%">Un échange de tour à été fait, Sopre n'est pas encore adapté</li>
-        <li><img src={% static 'calendrier/help/applied.png' %} alt="rectangle vert" width="5%">Un échange de tour à été fait, Sopre est adapté</li>
+        <li><img src={% static 'calendrier/help/confirmed.png' %} alt="double flèche" width="5%">Un échange à été effectué, Sopre n'est pas encore adapté</li>
+        <li><img src={% static 'calendrier/help/applied.png' %} alt="rectangle vert" width="5%">Un échange à été effectué, Sopre est adapté</li>
+        <li><img src={% static 'calendrier/help/confirmed_leave_back.png' %} alt="double flèche" width="5%">Je viens travailler pour un collègue, Sopre n'est pas encore adapté</li>
         <li><img src={% static 'calendrier/help/unknown_state.png' %} alt="rectangle vert" width="5%">Un échange de tour ou de tendance à été effectué. État inconnu, vérifiez Sopre</li>
+        <li><img src={% static 'calendrier/help/tendency_confirmed.png' %} alt="fond vert" width="10%">Un échange de tendance à été effectué</li>
+	</ul>
+    <h2>Explication des symboles côté « Donateur »</h2>
+    <p>Lorsqu'un utilisateur peut aider un collègue, le rectangle inférieur sera toujours utilisé afin d'informer l'utilisateur. Cette partie sert également de voir l'avancement du souhait.</p>
+    <ul class="picture_explanation">
+        <li><img src={% static 'calendrier/help/help.png' %} alt="barre verte" width="5%">Je peux aider quelqu'un</li>
+        <li><img src={% static 'calendrier/help/wait.png' %} alt="horloge" width="5%">J'ai répondu à un souhait, une confirmation d'échange est en attente</li>
+        <li><img src={% static 'calendrier/help/confirmed_donor.png' %} alt="double flèche" width="5%">Un échange de congé à été effectué, Sopre n'est pas encore adapté</li>
+        <li><img src={% static 'calendrier/help/confirmed_leave_back_donor.png' %} alt="double flèche" width="5%">Je viens travailler pour un collègue, Sopre n'est pas encore adapté</li>
+        <li><img src={% static 'calendrier/help/confirmed_shift_donor.png' %} alt="double flèche" width="5%">Un échange de tour à été effectué, Sopre n'est pas encore adapté</li>
+        <li><img src={% static 'calendrier/help/tendency_wish.png' %} alt="fond vert" width="10%">J'ai répondu à un échange de tendance</li>
     </ul>
 
     <h2>Demander un échange de tours, de congés ou de tendance</h2>
