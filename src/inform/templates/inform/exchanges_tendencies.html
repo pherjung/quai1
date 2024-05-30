@@ -9,14 +9,18 @@
         {% with form=request_tendencies_forms|get_item:asker %}
           {% for shifts in request_tendencies|get_item:asker %}
             {% if forloop.counter0 == 0 %}
-              <input value="" name="variant" type="hidden">
-              {{ form.request }}
-              {{ form.date }}
               <div class="help-tendency">
+                <input value="" name="variant" type="hidden">
+                {{ form.request }}
+                {{ form.date }}
                 <div>
                   <strong>{% translate 'Collègue' %}</strong><br>
                   {{ shifts.request.user.first_name }}<br>
                   {{ shifts.request.user.last_name }}
+                </div>
+                <div>
+                  <strong>{% translate 'Note' %}</strong></br>
+                  {{ shifts.request.note|default_if_none:'' }}
                 </div>
               </div>
             {% endif %}
@@ -28,19 +32,11 @@
                 {% if shifts.start_date != shifts.end_date %}
                   <span>au {{ shifts.end_date|date:"d.m.Y" }}</span>
                 {% endif %}
-              </div>
-              <div>
                 {% if shifts.user_shifts.count > 2 %}
                   {{ form.flexibility.label }}
                   {{ form.flexibility }}
                 {% else %}
                   <input name="flexibility" type="hidden">
-                {% endif %}
-              </div>
-              <div>
-                {% if shifts.user_shifts.count == 1 %}
-                  <strong>{% translate 'Note' %}</strong></br>
-                  {{ shifts.request.note|default_if_none:'' }}
                 {% endif %}
               </div>
             </div>

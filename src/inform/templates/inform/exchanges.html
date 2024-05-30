@@ -27,15 +27,15 @@
         <strong>{% translate 'Note' %}</strong><br>
         {{ data.request.note|default_if_none:'' }}
       </div>
-      <div>
-        <strong>{% translate 'Congés en échange' %}</strong>
-        <form id="leave" action="exchanges/accept-leave/" method="POST">
-          {% csrf_token %}
-          {{ given_leaves|get_item:data.request.id }}
-          <button value="Accept" name="status" type="submit">{% translate 'Accepter' %}</button>
-          <button value="Decline" name="status" type="submit">{% translate 'Décliner' %}</button>
-        </form>
-      </div>
+    </div>
+    <div>
+      <strong>{% translate 'Congés en échange' %}</strong>
+      <form id="leave" action="exchanges/accept-leave/" method="POST">
+        {% csrf_token %}
+        {{ given_leaves|get_item:data.request.id }}
+        <button value="Accept" name="status" type="submit">{% translate 'Accepter' %}</button>
+        <button value="Decline" name="status" type="submit">{% translate 'Décliner' %}</button>
+      </form>
     </div>
   {% endfor %}
 {% endif %}

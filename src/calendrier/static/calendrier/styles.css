@@ -279,8 +279,9 @@ input[type='checkbox'] {
 
 .help-tendency {
   display: grid;
-  grid-template-columns: 2.5fr 1fr;
-  padding-bottom: 20px;
+  grid-template-columns: repeat(2, auto);
+  grid-gap: 5px;
+  padding-bottom: 5px;
 }
 
 .skill {
@@ -306,9 +307,8 @@ input[type='checkbox'] {
 .leave-wish, .schedule-wish, .helping-leave, .helping-schedule {
   display: grid;
   grid-template-columns: repeat(5, 20%);
-  border-bottom-style: dotted;
-  border-bottom-width: 1px;
   padding-top: 15px;
+  padding-bottom: 15px;
 }
 
 .final-possibility {padding-top: 15px;}

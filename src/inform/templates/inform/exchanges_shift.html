@@ -27,14 +27,14 @@
         <strong>{% translate 'Note' %}</strong></br>
         {{ shift.request.note|default_if_none:'' }}
       </div>
-      <div>
-        <form id="shift" action="exchanges/accept-shift/" method="POST">
-          {% csrf_token %}
-          {{ request_shifts_forms|get_item:shift.request.user_shift }}
-          <button value="Accept" name="status" type="submit">{% translate 'Accepter' %}</button>
-          <button value="Decline" name="status" type="submit">{% translate 'Décliner' %}</button>
-        </form>
-      </div>
+    </div>
+    <div>
+      <form id="shift" action="exchanges/accept-shift/" method="POST">
+        {% csrf_token %}
+        {{ request_shifts_forms|get_item:shift.request.user_shift }}
+        <button value="Accept" name="status" type="submit">{% translate 'Accepter' %}</button>
+        <button value="Decline" name="status" type="submit">{% translate 'Décliner' %}</button>
+      </form>
     </div>
     <div>
       {% with know=skills|get_item:shift.id %}
