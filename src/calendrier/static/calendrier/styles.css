@@ -304,6 +304,17 @@ input[type='checkbox'] {
   padding-top: 15px;
 }
 
+.final-possibility {padding-top: 15px;}
+.final-possibility-shifts {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+}
+
+.final-possibility-shifts-button {
+  grid-row-start: 1;
+  grid-column-start: 2;
+}
+
 .final-tendency, .final-tendency-shifts {
   display: grid;
   grid-template-columns: repeat(4, 160px);

@@ -7,15 +7,17 @@
           <strong>Possibilité</strong>
         </div>
       </div>
-      <div class="final-possibility-shits">
-        {% for shift in possibility.given_shifts.all %}
-          {% with firstname=shift.owner.first_name|add:' ' lastname=shift.owner.last_name %}
-            <div>
-              {{ shift.date|date:'d.m.Y' }} {{ firstname }} {{ lastname }}
-            </div>
-          {% endwith %}
-        {% endfor %}
+      <div class="final-possibility-shifts">
         <div>
+          {% for shift in possibility.given_shifts.all %}
+            {% with firstname=shift.owner.first_name|add:' ' lastname=shift.owner.last_name %}
+              <div>
+                {{ shift.date|date:'d.m.Y' }} {{ firstname }} {{ lastname }}
+              </div>
+            {% endwith %}
+          {% endfor %}
+        </div>
+        <div class="final-possibility-shifts-button">
           <form onclick="validate_tendency('{{ possibility.request.user.depot.all.0.short_term_planning }}', '{{ possibility.request.user.depot.all.0.long_term_planning }}', '{{ users|get_item:possibility.id }}', '{{ mails|get_item:possibility.id }}', this)" action="confirm_tendency/" method="POST">
             {% csrf_token %}
             {{ tendency_forms|get_item:possibility.id }}
