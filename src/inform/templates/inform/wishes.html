@@ -25,6 +25,11 @@
           </a>
         </div>
         <div>
+          {% if dates|get_item:leave.id %}
+            <a href="https://leaprint.sbb.ch" target="_blank">{% translate 'Vérifier le contenu des tours' %}</a>
+          {% endif %}
+        </div>
+        <div>
         {% if not leave.no_wished_dates %}
           <strong>{% translate 'Je travaille en échange' %}</strong>
         {% endif %}
@@ -37,11 +42,6 @@
               <span>{% translate "Vous n'avez pas congé quand votre collègue le souhaite. Veuillez le contacter pour trouver une autre date." %}</span>
             {% endif %}
           </form>
-        </div>
-        <div>
-          {% if dates|get_item:leave.id %}
-            <a href="https://leaprint.sbb.ch" target="_blank">{% translate 'Vérifier le contenu des tours' %}</a>
-          {% endif %}
         </div>
       </div>
     {% endwith %}
