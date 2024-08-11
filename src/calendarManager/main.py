@@ -79,7 +79,7 @@ def write_missing_data(today, shifts, user):
 
     # Fill the gap
     missed_shifts = [
-        Shift(shift_name=RES, start_hour=None, end_hour=None,
+        Shift(shift_name='200', start_hour=None, end_hour=None,
               owner=user, date=f'{i}') for i in missing_dates
     ]
     return missed_shifts
@@ -450,7 +450,7 @@ def rename_RES():
     """
     Shift 200 doesn't exist in sopre
     """
-    Shift.objects.filter(shift_name='200').update(shift_name='200')
+    Shift.objects.filter(shift_name='200').update(shift_name=RES)
 
 
 if __name__ == '__main__':
