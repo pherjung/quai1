@@ -18,7 +18,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.text import format_lazy
 from django.db.models import Q
 from django.db.utils import OperationalError
-from quai1.const import OUT
+from quai1.const import RES, OUT
 from quai1.notification import notify
 from login.models import CustomUser, Depot
 from calendrier.models import Shift
@@ -79,7 +79,7 @@ def write_missing_data(today, shifts, user):
 
     # Fill the gap
     missed_shifts = [
-        Shift(shift_name='200', start_hour=None, end_hour=None,
+        Shift(shift_name=RES, start_hour=None, end_hour=None,
               owner=user, date=f'{i}') for i in missing_dates
     ]
     return missed_shifts
