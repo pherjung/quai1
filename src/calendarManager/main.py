@@ -323,7 +323,7 @@ def update_tendency(user, request_tendency_logs):
                 difference = any([not_same_donor, not_same_date1])
                 if difference:
                     notify(give[0], channel_layer, give[2].id, 'tendency')
-                    notify_mail(give[0], give[2], 'tendency', give[1])
+                    notify_mail(give[0], give[2], log.user.get_full_name(), 'tendency', give[1])
 
 
         # Save new possibilities

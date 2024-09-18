@@ -182,7 +182,7 @@ def modify_shift(request):
                             difference = any([not_same_donor, not_same_date1])
                             if created and difference:
                                 notify(donation[0], channel_layer, donation[2].id, 'tendency')
-                                notify_mail(donation[0], donation[2], 'tendency', donation[1])
+                                notify_mail(donation[0], donation[2], log.user.get_full_name(), 'tendency', donation[1])
 
             except IntegrityError:
                 match wish:

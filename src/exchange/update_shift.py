@@ -123,7 +123,7 @@ def write_legal_leaves(user, log_id, user_shift):
         )
         if ask[1]:
             notify(log_id.date, channel_layer, give_it.owner.id, 'leave')
-            notify_mail(log_id.date, give_it.owner, 'leave')
+            notify_mail(log_id.date, give_it.owner, user_shift.owner.get_full_name(), 'leave')
             logger.info("Ask %s if he can swap his leave the %s with %s", give_it.owner,
                                                                           log_id.date,
                                                                           log_id.user)
@@ -266,7 +266,7 @@ def write_legal_shifts(user_shift, shifts, log):
         # Notify only if it has been created
         if ask[1]:
             notify(log.date, channel_layer, shift.owner.id, 'shift')
-            notify_mail(log.date, shift.owner, 'shift')
+            notify_mail(log.date, shift.owner, user_shift.owner.get_full_name(), 'shift')
             logger.info("Ask %s if he can swap his shift the %s with %s", shift.owner,
                                                                           log.date,
                                                                           log.user)

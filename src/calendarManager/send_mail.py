@@ -61,7 +61,7 @@ def default_mail_delete(date1, wish, mail, date2=None):
     )
 
 
-def notify_mail(date, contact, kind, end_date=None):
+def notify_mail(date, contact, receiver, kind, end_date=None):
     """
     Notify user that he can help if he haven't received an e-mail since his last connected
     """
@@ -70,7 +70,7 @@ def notify_mail(date, contact, kind, end_date=None):
     date_txt = date_clean.strftime('%d.%m.%Y')
     os.environ['LC_ALL'] = contact.language+'_CH.UTF-8'
     locale.setlocale(locale.LC_ALL, '')
-    subject = format_lazy("Vous pouvez dépanner un collègue le {date}", date=date_clean.strftime('%A %d.%m.%Y'))
+    subject = format_lazy("Vous pouvez dépanner {collegue} le {date}", collegue=receiver, date=date_clean.strftime('%A %d.%m.%Y'))
     date_diff = (date_clean-today).days
     usr = CustomUser.objects.filter(id=contact.id)
     can_send_mail = usr.first().send_mail
@@ -88,7 +88,7 @@ def notify_mail(date, contact, kind, end_date=None):
                 value = _("tendance du %(day1)s au %(day2)s.\r\n") % {"day1": date_txt, "day2": end_date_txt}
 
     if date_diff <= 60 and can_send_mail:
-        msg = _("Bonjour,\r\n\r\nVous pouvez dépanner un collègue pour un échange de")
+        msg = _("Bonjour,\r\n\r\nVous pouvez dépanner pour un échange de")
         msg2 = _("Veuillez vous connecter à lf-help.ch afin d'initialiser l'échange.")
         msg_end = _("L'équipe LF-help")
         send_mail(
