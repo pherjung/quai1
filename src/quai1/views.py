@@ -19,11 +19,11 @@ def public_wishes(request):
     last_view_raw = request.COOKIES.get('last_view')
     if not last_view_raw:
         if request.user.is_authenticated:
-            last_view = request.user.last_login
+            last_view = request.user.last_login.date()
         else:
-            last_view = datetime.now()
+            last_view = datetime.now().date()
     else:
-        last_view = datetime.strptime(last_view_raw, '%Y-%m-%d %H:%M:%S.%f')
+        last_view = datetime.strptime(last_view_raw, '%Y-%m-%d %H:%M:%S.%f').date()
 
     form = PublicWishes()
     context = {'depot': form}

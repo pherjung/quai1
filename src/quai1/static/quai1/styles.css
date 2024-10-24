@@ -30,30 +30,7 @@ details {
     background-color: lightgray;
 }
 
-.sparkle::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    opacity: 0;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background-color: #fff;
-    animation: sparkleAnime 3s infinite;
-}
-
-@keyframes sparkleAnime {
-    0% {
-      opacity: 0;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 1;
-      transform: scale(1.5);
-    }
-    100% {
-      opacity: 0;
-      transform: scale(1);
-    }
+.new {
+    border: 5px solid #eb0000;
+    padding-left: 0.5em;
 }

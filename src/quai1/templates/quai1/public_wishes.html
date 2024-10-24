@@ -30,60 +30,63 @@
         {% else %}
           <div>
         {% endif %}
-          <p>
-            {{ shift.date }} : Tour {{ shift.user_shift.shift_name }}
-            {% if last_view < shift.created_at %}
-              <span class="sparkle">&#x2728;</span>
-            {% endif %}
-            </br>
-            <strong>{{ shift.user_shift.start_hour|date:'H:i' }} - {{ shift.user_shift.end_hour|date:'H:i' }}</strong></br>
-            {% if user.is_authenticated %}
-              {{ shift.user.first_name }} {{ shift.user.last_name }}</br>
-              {{ shift.user.email }}
-              <a href="mailto:{{ shift.user.email }}">
-                <i class="fa-solid fa-envelope"></i>
-              </a>
+        {% if last_view <= shift.created_at.date %}
+          <div class="new">
+        {% else %}
+          <div>
+        {% endif %}
+            <p>
+              {{ shift.date }} : Tour {{ shift.user_shift.shift_name }}
               </br>
-              {{ shift.user.phone_nb }}
-              <a href="tel:{{ shift.user.phone_nb }}">
-                <i class="fa-solid fa-phone"></i>
-              </a>
-              </br>
-            {% else %}
-              Veuillez vous connectez pour afficher les informations privées</br>
-            {% endif %}
-            {% if shift.start_hour1 or shift.start_hour2 or shift.end_hour1 or shift.end_hour2 %}
-              Horaire souhaité :
-              <ul>
-                {% if shift.start_hour1 or shift.start_hour2 %}
-                  <li>
-                    {% translate 'Entrée de service : ' %}
-                    {{ shift.start_hour1|default_if_none:'' }}
-                    {% if shift.start_hour1 and shift.start_hour2 %}
-                      <span>-</span>
-                    {% endif %}
-                    {{ shift.start_hour2|default_if_none:'' }}
-                  </li>
-                {% endif %}
-                {% if shift.end_hour1 or shift.end_hour2 %}
-                  <li>
-                    {% translate 'Fin de service : ' %}
-                    {{ shift.end_hour1|default_if_none:'' }}
-                    {% if shift.end_hour1 and shift.end_hour2 %}
-                      <span>-</span>
-                    {% endif %}
-                    {{ shift.end_hour2|default_if_none:'' }}
-                  </li>
-                {% endif %}
-              </ul>
-            {% endif %}
-            {% translate 'Contenu du tour :' %}
-            {{ shift.shift_content }}</br>
-            {% if shift.note %}
-              {% translate 'Remarque :' %}
-              {{ shift.note }}</br>
-            {% endif %}
-          </p>
+              <strong>{{ shift.user_shift.start_hour|date:'H:i' }} - {{ shift.user_shift.end_hour|date:'H:i' }}</strong></br>
+              {% if user.is_authenticated %}
+                {{ shift.user.first_name }} {{ shift.user.last_name }}</br>
+                {{ shift.user.email }}
+                <a href="mailto:{{ shift.user.email }}">
+                  <i class="fa-solid fa-envelope"></i>
+                </a>
+                </br>
+                {{ shift.user.phone_nb }}
+                <a href="tel:{{ shift.user.phone_nb }}">
+                  <i class="fa-solid fa-phone"></i>
+                </a>
+                </br>
+              {% else %}
+                Veuillez vous connectez pour afficher les informations privées</br>
+              {% endif %}
+              {% if shift.start_hour1 or shift.start_hour2 or shift.end_hour1 or shift.end_hour2 %}
+                Horaire souhaité :
+                <ul>
+                  {% if shift.start_hour1 or shift.start_hour2 %}
+                    <li>
+                      {% translate 'Entrée de service : ' %}
+                      {{ shift.start_hour1|default_if_none:'' }}
+                      {% if shift.start_hour1 and shift.start_hour2 %}
+                        <span>-</span>
+                      {% endif %}
+                      {{ shift.start_hour2|default_if_none:'' }}
+                    </li>
+                  {% endif %}
+                  {% if shift.end_hour1 or shift.end_hour2 %}
+                    <li>
+                      {% translate 'Fin de service : ' %}
+                      {{ shift.end_hour1|default_if_none:'' }}
+                      {% if shift.end_hour1 and shift.end_hour2 %}
+                        <span>-</span>
+                      {% endif %}
+                      {{ shift.end_hour2|default_if_none:'' }}
+                    </li>
+                  {% endif %}
+                </ul>
+              {% endif %}
+              {% translate 'Contenu du tour :' %}
+              {{ shift.shift_content }}</br>
+              {% if shift.note %}
+                {% translate 'Remarque :' %}
+                {{ shift.note }}</br>
+              {% endif %}
+            </p>
+          </div>
         </div>
       {% endfor %}
     </details>
@@ -98,32 +101,35 @@
         {% else %}
           <div>
         {% endif %}
-          <p>
-            {{ leave.date }}, tour {{ leave.user_shift.shift_name }}</br>
-            <strong>{{ leave.user_shift.start_hour|date:'H:i' }} - {{ leave.user_shift.end_hour|date:'H:i' }}</strong>
-            {% if last_view < leave.created_at %}
-              <span class="sparkle">&#x2728;</span>
-            {% endif %}
-            </br>
-            {% if user.is_authenticated %}
-              {{ leave.user.first_name }} {{ leave.user.last_name }}<br>
-              {{ leave.user.email }}
-              <a href="mailto:{{ leave.user.email }}">
-                <i class="fa-solid fa-envelope"></i>
-              </a></br>
-              {{ leave.user.phone_nb }}
-              <a href="tel:{{ leave.user.phone_nb }}">
-                <i class="fa-solid fa-phone"></i>
-              </a></br>
-            {% else %}
-              Veuillez vous connectez pour afficher les informations privées</br>
-            {% endif %}
-            {% translate 'Contenu du tour :' %}
-            {{ leave.shift_content }}</br>
-            {% if leave.note %}
-              {{ leave.note }}</br>
-            {% endif %}
-          </p>
+        {% if last_view <= leave.created_at.date %}
+          <div class="new">
+        {% else %}
+          <div>
+        {% endif %}
+            <p>
+              {{ leave.date }}, tour {{ leave.user_shift.shift_name }}</br>
+              <strong>{{ leave.user_shift.start_hour|date:'H:i' }} - {{ leave.user_shift.end_hour|date:'H:i' }}</strong>
+              </br>
+              {% if user.is_authenticated %}
+                {{ leave.user.first_name }} {{ leave.user.last_name }}<br>
+                {{ leave.user.email }}
+                <a href="mailto:{{ leave.user.email }}">
+                  <i class="fa-solid fa-envelope"></i>
+                </a></br>
+                {{ leave.user.phone_nb }}
+                <a href="tel:{{ leave.user.phone_nb }}">
+                  <i class="fa-solid fa-phone"></i>
+                </a></br>
+              {% else %}
+                Veuillez vous connectez pour afficher les informations privées</br>
+              {% endif %}
+              {% translate 'Contenu du tour :' %}
+              {{ leave.shift_content }}</br>
+              {% if leave.note %}
+                {{ leave.note }}</br>
+              {% endif %}
+            </p>
+          </div>
         </div>
       {% endfor %}
     </details>
@@ -138,26 +144,29 @@
         {% else %}
           <div>
         {% endif %}
-          <p>
-            {{ gift.shift.date }}
-            {% if last_view < gift.created_at %}
-              <span class="sparkle">&#x2728;</span>
-            {% endif %}
-            <br>
-            {% if user.is_authenticated %}
-              {{ gift.shift.owner.first_name }} {{ gift.shift.owner.last_name }}</br>
-              {{ gift.shift.owner.email }}
-              <a href="mailto:{{ gift.shift.owner.email }}">
-                <i class="fa-solid fa-envelope"></i>
-              </a></br>
-              {{ gift.shift.owner.phone_nb }}
-              <a href="tel:{{ gift.shift.owner.phone_nb }}">
-                <i class="fa-solid fa-phone"></i>
-              </a></br>
-            {% else %}
-              Veuillez vous connectez pour afficher les informations privées</br>
-            {% endif %}
-          </p>
+        {% if last_view <= gift.created_at.date %}
+          <div class="new">
+        {% else %}
+          <div>
+        {% endif %}
+            <p>
+              {{ gift.shift.date }}
+              <br>
+              {% if user.is_authenticated %}
+                {{ gift.shift.owner.first_name }} {{ gift.shift.owner.last_name }}</br>
+                {{ gift.shift.owner.email }}
+                <a href="mailto:{{ gift.shift.owner.email }}">
+                  <i class="fa-solid fa-envelope"></i>
+                </a></br>
+                {{ gift.shift.owner.phone_nb }}
+                <a href="tel:{{ gift.shift.owner.phone_nb }}">
+                  <i class="fa-solid fa-phone"></i>
+                </a></br>
+              {% else %}
+                Veuillez vous connectez pour afficher les informations privées</br>
+              {% endif %}
+            </p>
+          </div>
         </div>
       {% endfor %}
     </details>
@@ -172,41 +181,44 @@
         {% else %}
           <div>
         {% endif %}
-        <p>
-          du {{ tendency.start_date }} au {{ tendency.end_date }}
-          {% if last_view < tendency.created_at %}
-            <span class="sparkle">&#x2728;</span>
-          {% endif %}
-          </br>
-          {% if tendency.tendency %}
-            <span>{% translate 'Recherche du soir' %}</span>
-          {% else %}
-            <span>{% translate 'Recherche du matin' %}</span>
-          {% endif %}
-          </br>
-          {% if user.is_authenticated %}
-            {{ tendency.user.first_name }} {{tendency.user.last_name }}<br>
-            {{ tendency.user.email }}
-            <a href="mailto:{{ tendency.user.email }}">
-              <i class="fa-solid fa-envelope"></i>
-            </a></br>
-            {{ tendency.user.phone_nb }}
-            <a href="tel:{{ tendency.user.phone_nb }}">
-              <i class="fa-solid fa-phone"></i>
-            </a></br>
-          {% else %}
-            Veuillez vous connectez pour afficher les informations privées</br>
-          {% endif %}
-          <ul>
-            {% for shift_td in tendency.user_shifts.all %}
-              <li>
-                {{ shift_td.date }} Tour {{ shift_td.shift_name }} de <strong>{{ shift_td.start_hour|date:'H:i' }} - {{ shift_td.end_hour|date:'H:i' }}</strong></li>
-            {% endfor %}
-          </ul>
-          {% if tendency.note %}
-            {{ tendency.note }}</br>
-          {% endif %}
-        </p>
+        {% if last_view <= tendency.created_at.date %}
+          <div class="new">
+        {% else %}
+          <div>
+        {% endif %}
+            <p>
+              du {{ tendency.start_date }} au {{ tendency.end_date }}
+              </br>
+              {% if tendency.tendency %}
+                <span>{% translate 'Recherche du soir' %}</span>
+              {% else %}
+                <span>{% translate 'Recherche du matin' %}</span>
+              {% endif %}
+              </br>
+              {% if user.is_authenticated %}
+                {{ tendency.user.first_name }} {{tendency.user.last_name }}<br>
+                {{ tendency.user.email }}
+                <a href="mailto:{{ tendency.user.email }}">
+                  <i class="fa-solid fa-envelope"></i>
+                </a></br>
+                {{ tendency.user.phone_nb }}
+                <a href="tel:{{ tendency.user.phone_nb }}">
+                  <i class="fa-solid fa-phone"></i>
+                </a></br>
+              {% else %}
+                Veuillez vous connectez pour afficher les informations privées</br>
+              {% endif %}
+              <ul>
+                {% for shift_td in tendency.user_shifts.all %}
+                  <li>
+                    {{ shift_td.date }} Tour {{ shift_td.shift_name }} de <strong>{{ shift_td.start_hour|date:'H:i' }} - {{ shift_td.end_hour|date:'H:i' }}</strong></li>
+                {% endfor %}
+              </ul>
+              {% if tendency.note %}
+                {{ tendency.note }}</br>
+              {% endif %}
+            </p>
+          </div>
         </div>
       {% endfor %}
     </details>
