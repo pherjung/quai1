@@ -1,4 +1,7 @@
 {% load i18n %}
+{% if accepted_leaves or return_leave or accepted_shifts or possibility %}
+  <h3>Échange effectué</h3>
+{% endif %}
 
 {% if accepted_leaves %}
   {% for accept in accepted_leaves %}

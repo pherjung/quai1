@@ -19,7 +19,7 @@
           {% endif %}
           <div class='sync {{ swaped }}'></div>
         </div>
-        <div class="middle {{ top_div }}">
+        <div class="middle {{ top_div|join:' ' }}">
           <strong>
             <span id="shift_{{ shifts.date|date:'Y-m-d' }}" class="{{ shifts.shift_name }}">{{ shifts.shift_name|truncatechars:5 }}</span>
           </strong>

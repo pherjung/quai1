@@ -574,6 +574,7 @@ def summary_received(request):
         Q(giver_shift__date=date) | Q(given_shift__date=date),
         request__user=request.user,
         accepted=True,
+        validated=True,
     ).values(
         'request__date',
         'giver_shift__owner__first_name',

@@ -62,13 +62,14 @@ def monthly_calendar(request):
     for week in month_days:
         week_events = []
         for day in week:
-            validated = icon_swap = swaped = top_div = tendency_line = None
+            validated = icon_swap = swaped = tendency_line = None
+            top_div = []
             bottom = []
             accepted = swaped_leave = swaped_shift = swaped_tendency = validated_tendency = validated_gift = validated_shift = validated_leave = False
             try:
                 shift = shifts.get(date=day)
                 if shift['date'].month == datum.month:
-                    top_div = 'default'
+                    top_div = ['default']
                     # User gift his leave
                     gifted = gifted_leaves.filter(shift__owner=request.user,
                                                   shift__date=day,
@@ -77,7 +78,7 @@ def monthly_calendar(request):
                                                       shift__date=day,
                                                       given=True)
                     if gifted:
-                        top_div = 'gift'
+                        top_div.append('gift')
                         icon_swap = 'fa-gift'
 
                     # User can get a leave
@@ -92,7 +93,7 @@ def monthly_calendar(request):
                     if given_gift:
                         accepted = 'fa-train-tram'
                         icon_swap = 'fa-arrow-right-arrow-left'
-                        top_div = 'received'
+                        top_div.append('received')
                         validated_gift = True
                         if given_gift.first().shift.shift_name not in LEAVES:
                             swaped = 'green'
@@ -103,7 +104,7 @@ def monthly_calendar(request):
                     if return_leave:
                         bottom.append('help_confirmed')
                         icon_swap = 'fa-train-tram'
-                        top_div = 'give'
+                        top_div.append('give')
                         validated_gift = True
                         if return_leave.first().shift.shift_name not in LEAVES:
                             swaped = 'green'
@@ -115,7 +116,7 @@ def monthly_calendar(request):
                     div_shift = asked_shifts.filter(date=day)
                     div_tendency = asked_tendencies.filter(start_date=day)
                     if div_leave or div_shift or div_tendency:
-                        top_div = 'wish'
+                        top_div.append('wish')
                     # User can help
                     swap_shift = work.filter(request__date=day,
                                              giver_shift__owner=request.user,
@@ -149,7 +150,7 @@ def monthly_calendar(request):
                     if len(ok_shift_giver) > 0:
                         icon_swap = 'fa-arrow-right-arrow-left'
                         if not ok_shift_giver.first()[0]:
-                            top_div = 'helping'
+                            top_div.append('helping')
                             bottom.insert(0, 'help_accepted')
                         else:
                             # TO-DO allow to help only if applied on SOPRE
@@ -158,7 +159,7 @@ def monthly_calendar(request):
                     # Mandatory because filter is used instead of get
                     if ok_shift_asker:
                         accepted = 'fa-envelope'
-                        top_div = 'wish_accepted'
+                        top_div.append('wish_accepted')
 
                     if ok_shift_asker or ok_shift_giver:
                         validated_shift = work.filter(request__date=day,
@@ -166,9 +167,9 @@ def monthly_calendar(request):
                         # Check if swap is applied
                         if validated_shift:
                             if ok_shift_giver:
-                                top_div = 'give'
+                                top_div.append('give')
                             else:
-                                top_div = 'received'
+                                top_div.append('received')
                                 accepted = 'fa-arrow-right-arrow-left'
                             # Disabled as it doesn't work
                             # hours = work.filter(request__date=day,
@@ -188,7 +189,7 @@ def monthly_calendar(request):
                     if len(ok_leave_giver) > 0:
                         icon_swap = 'fa-arrow-right-arrow-left'
                         if not ok_leave_giver.first()[0]:
-                            top_div = 'helping'
+                            top_div.append('helping')
                             bottom.insert(0, 'help_accepted')
                         else:
                             # TO-DO allow to help only if applied on SOPRE
@@ -197,7 +198,7 @@ def monthly_calendar(request):
                     # Mandatory because filter is used instead of get
                     if ok_leave_asker:
                         accepted = 'fa-envelope'
-                        top_div = 'wish_accepted'
+                        top_div.append('wish_accepted')
 
                     if ok_leave_asker or ok_leave_giver:
                         validated_leave = leaves.filter(request__date=day,
@@ -206,9 +207,9 @@ def monthly_calendar(request):
                         if validated_leave:
                             swaped_leave = validated_leave.first()[1] in LEAVES
                             if ok_leave_giver:
-                                top_div = 'give'
+                                top_div.append('give')
                             else:
-                                top_div = 'received'
+                                top_div.append('received')
                                 accepted = 'fa-arrow-right-arrow-left'
 
                             swaped = 'green' if swaped_leave else 'red'
@@ -228,7 +229,7 @@ def monthly_calendar(request):
                     if len(ok_tendency_giver.filter(start_date=day)) > 0:
                         icon_swap = 'fa-arrow-right-arrow-left'
                         if not ok_tendency_giver.values_list('confirmed', flat=True).first():
-                            top_div = 'helping'
+                            top_div.append('helping')
                             bottom.insert(0, 'help_accepted')
                             # accepted = 'fa-clock'
                         else:
@@ -237,7 +238,7 @@ def monthly_calendar(request):
 
                     if ok_tendency_asker.filter(request__start_date=day):
                         accepted = 'fa-envelope'
-                        top_div = 'wish_accepted'
+                        top_div.append('wish_accepted')
 
                     if ok_tendency_asker.filter(request__start_date=day) or ok_tendency_giver.filter(confirmed=True, start_date=day):
                         validated_tendency = tendencies.filter(
@@ -248,10 +249,10 @@ def monthly_calendar(request):
                         # Check if tendency is applied
                         if validated_tendency:
                             if asker:
-                                top_div = 'received'
+                                top_div.append('received')
                                 accepted = 'fa-arrow-right-arrow-left'
                             else:
-                                top_div = 'give'
+                                top_div.append('give')
                             # Find out who asked for help
                             # Disabled as it doesn't work
                             # if asker:
@@ -273,17 +274,17 @@ def monthly_calendar(request):
 
                     if len(ok_shift_giver) > 0:
                         if not ok_shift_giver.first()[0]:
-                            top_div = 'helping'
+                            top_div.append('helping')
                             accepted = 'fa-clock'
 
                     if len(ok_leave_giver) > 0:
                         if not ok_leave_giver.first()[0]:
-                            top_div = 'helping'
+                            top_div.append('helping')
                             accepted = 'fa-clock'
 
                     if len(ok_tendency_giver.filter(start_date=day)) > 0:
                         if not ok_tendency_giver.values_list('confirmed', flat=True).first():
-                            top_div = 'helping'
+                            top_div.append('helping')
                             accepted = 'fa-clock'
 
                     if ok_tendency_giver.filter(confirmed=None, giver_shifts__date=day).exclude(start_date=day):
