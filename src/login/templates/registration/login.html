@@ -7,6 +7,9 @@
 <div class="pageBox">
   <div class="centerBox">
     <h2>{% translate 'Connexion' %}</h2>
+    {% if form.non_field_errors %}
+      <div class="errorBox">{{ form.non_field_errors }}</div>
+    {% endif %}
     <form method="POST">
       {% csrf_token %}
       {% for i in form %}

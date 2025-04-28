@@ -75,6 +75,11 @@ main {
   line-height: inherit;
 }
 
+.errorBox {
+  width: 300px;
+  text-align: start;
+}
+
 .registerBox {
   display: flex;
   align-items: center;
