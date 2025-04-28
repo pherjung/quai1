@@ -19,7 +19,11 @@ class User(AuthenticationForm):
 class CustomUserCreationForm(UserCreationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['username'].widget.attrs.update({'placeholder': _('username')})
+        self.fields['username'].widget.attrs.update({
+            'placeholder': _('username'),
+            'autocorrect': "off",
+            'autocapitalize': "none",
+        })
         self.fields['username'].help_text=_("150 caractères maximum et uniquement des lettres, nombres et les caractères « @ », « . », « + », « - » et « \_ »")
         self.fields['username'].validators=[ASCIIUsernameValidator()]
         self.fields['first_name'].required = True
