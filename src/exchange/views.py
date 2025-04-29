@@ -110,7 +110,9 @@ def modify_shift(request):
                     case 'schedule_content':
                         if form.cleaned_data['content_hour'] == 'keep_horary' and user_shift.start_hour:
                             start_hour = user_shift.start_hour.time()
+                            tolerance_start = form.cleaned_data['tolerance_start']
                             end_hour = user_shift.end_hour.time()
+                            tolerance_end = form.cleaned_data['tolerance_end']
                         else:
                             start_hour, end_hour = None, None
 
