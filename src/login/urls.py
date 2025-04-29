@@ -5,6 +5,7 @@ from . import views
 
 urlpatterns = [
     path('signup/', views.sign_up_view, name='signup'),
+    path('password_reset/', views.PasswordResetView.as_view(), name="password_reset"),
     path('sopre', views.url_file),
     path('settings', views.update_account, name='settings'),
     path('password', views.ChangePasswordView.as_view(), name='password'),

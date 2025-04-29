@@ -7,6 +7,7 @@ from django.contrib.auth import logout, get_user_model, views as auth_views
 from django.urls import reverse, reverse_lazy
 from django.http import HttpResponseRedirect, FileResponse
 from django.contrib.auth import login
+from django.contrib.auth.views import PasswordResetView
 from django.shortcuts import render, redirect
 from django.utils.translation import get_language
 from quai1.settings import LANGUAGE_COOKIE_NAME
@@ -40,6 +41,10 @@ def url_file(request):
     file_lang = f'url_sopre_{get_language()}.pdf'
     file = os.path.join('login', 'static', 'login', file_lang)
     return FileResponse(open(file, 'rb'))
+
+
+class PasswordResetView(PasswordResetView):
+    email_template_name = 'login/reset_password.html'
 
 
 @login_required
