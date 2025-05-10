@@ -28,15 +28,20 @@
             {{ shifts.end_hour.time|default_if_none:"" }}
           </p>
         </div>
-        <div id="exchange_{{ shifts.date|date:'Y-m-d' }}" class="{{ bottom_div|join:' ' }}">
-          <div class="{{ tendency_line }}"></div>
+        <div id="exchange_{{ shifts.date|date:'Y-m-d' }}" class="exchange">
           {% if bottom_div.0 != 'default-swap' and bottom_div %}
             <div class="icon">
                 <i class="fa-solid {{ icon_swap }}"></i>
             </div>
           {% endif %}
-          {% if bottom_div.0.0 == 'h' and bottom_div|length > 1 %}
-            <div class="second_{{ bottom_div.0 }}"></div>
+          <div class="exchange-inform">
+            <div class="{{ bottom_div|join:' ' }}"></div>
+            {% if bottom_div.0.0 == 'h' and bottom_div|length > 1 %}
+              <div class="second_{{ bottom_div.0 }}"></div>
+            {% endif %}
+          </div>
+          {% if tendency_line %}
+            <div class="{{ tendency_line }}"></div>
           {% endif %}
         </div>
       </div>

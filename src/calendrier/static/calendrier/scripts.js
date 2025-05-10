@@ -24,29 +24,30 @@ socket.addEventListener("message", (event) => {
   const date = cell.id;
   if (cell) {
     if (data['message']['value'] === 'gift') {
-      const inform = cell.querySelector('.container.date');
+      const div_top = cell.querySelector('.container.date');
       const middle_cell = cell.querySelector('.middle');
       middle_cell.classList.replace('wish', 'wish_accepted');
       // Donor found. Allow Asker to close his wish
-      if (inform.querySelector('.swapped') === null) {
+      if (div_top.querySelector('.swapped') === null) {
         const div = appendIcon('top-icon', 'fa-envelope');
-        inform.querySelector('.sync').before(div);
+        div_top.querySelector('.sync').before(div);
       }
     }
     else if (data['message']['value'] === 'holiday') {
-      const inform = cell.querySelector('.container.date');
+      const div_top = cell.querySelector('.container.date');
       const div = appendIcon('day_number', 'fa-train-tram');
-      inform.appendChild(div);
+      div_top.appendChild(div);
     }
     // Wish deleted
     else if (data['message']['value'] === 'delete') {
       const div_top = cell.querySelector('.container.date');
       const icon_top = div_top.querySelector('.top_icon');
       if (icon_top) {div_top.removeChild(icon_top);}
-      const inform = cell.querySelector('#exchange_'+date);
-      const icon_bottom = inform.querySelector('.icon');
-      if (icon_bottom) {inform.removeChild(icon_bottom);}
-      inform.className = "default-swap";
+      const div_bottom = cell.querySelector(`#exchange_${date}`);
+      // here
+      const icon_bottom = div_bottom.querySelector('.icon');
+      if (icon_bottom) {icon_bottom.remove();}
+      div_bottom.querySelector('.exchange-inform > div').className = "default-swap";
     }
     // Gifted leave removed
     else if (data['message']['value'] === 'delete-holiday') {
@@ -54,10 +55,10 @@ socket.addEventListener("message", (event) => {
     }
     // Inform donor he can help
     else {
-      const inform = cell.querySelector('#exchange_'+date);
-      inform.className = data['message']['value'];
+      const div_bottom = cell.querySelector(`#exchange_${date} > div > div`);
+      div_bottom.className = data['message']['value'];
       const div = appendIcon('icon', 'fa-arrow-right-arrow-left');
-      inform.appendChild(div);
+      div_bottom.appendChild(div);
     }
   }
 });
@@ -349,7 +350,7 @@ function displayBlock(obj, id) {
       exchanges(full_date, '/calendar/gifts/');
     }
     // Donor may help
-    var swap = shift.closest('.day').querySelector('#exchange_'+full_date);
+    var swap = shift.closest('.day').querySelector(`#exchange_${full_date} > div > div`);
     var swap_array = swap.className.split(' ');
     if (swap_array[0] != 'default-swap') {
       for (let a = 0; a < swap_array.length; a++) {

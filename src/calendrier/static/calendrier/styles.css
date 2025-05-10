@@ -34,8 +34,9 @@
     height: 12px;
   }
   .middle {height: 60px;}
+  .exchange {height: 20px;}
   .default-swap, .shift, .leave, .tendency, .help_accepted, .help_confirmed {
-    height: 20px;
+    height: 100%;
   }
 }
 
@@ -69,8 +70,9 @@
   .middle {height: 90px;}
   .middle > p {height: 50px;}
 
+  .exchange {height: 30px;}
   .default-swap, .shift, .leave, .tendency, .help_accepted, .help_confirmed {
-    height: 30px;
+    height: 100%;
   }
 
   .detail-form.hidden {
@@ -160,7 +162,7 @@
   justify-content: center;
   align-items: center;
   height: 100%;
-  width: 30%;
+  width: 40%;
   background-color: white;
 }
 
@@ -174,11 +176,7 @@
   );
 }
 .wish_accepted {background-color: yellow;}
-
-.second_help_accepted {
-  height: 50%;
-  background-color: yellow;
-}
+.second_help_accepted {background-color: yellow;}
 
 .second_help_confirmed {
   height: 50%;
@@ -202,12 +200,16 @@
 .wish-bottom, .helping-bottom, .wish-bottom-confirmed {background-color: #FFFF58;}
 .wish-bottom-confirmed, .helping-bottom-confirmed {background-color: lightgreen;}
 
-.default-swap, .shift, .leave, .tendency {
-  grid-row: 3;
+.exchange {display: flex;}
+.exchange-inform {
+  display: grid;
+  width: 100%;
+}
+.default-swap {background-color: lightgrey;}
+.shift, .leave, .tendency {
   border-bottom-left-radius: 5px;
   border-bottom-right-radius: 5px;
 }
-.default-swap {background-color: lightgrey;}
 
 .info {
   margin-top: 10px;
