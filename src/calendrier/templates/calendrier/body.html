@@ -21,5 +21,8 @@
   </div>
   {% include 'exchange/dialog.html' %}
 
+  <a href="{% url 'info' %}">
+    <button class="btn">{% translate "Nouvelle offre payante. Votre avis m'intéresse !" %}</button>
+  </a>
   <button id="button" class='btn' onclick='next_month()'>{% translate 'Prochain mois' %}</button>
 {% endblock %}
