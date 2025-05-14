@@ -42,7 +42,8 @@ def gifts(request):
         given=False,
     ).values_list(
         'shift',
-        'shift__date')
+        'shift__date',
+        'note')
     if gifted_leaves:
         data = {
             'date': date.date(),

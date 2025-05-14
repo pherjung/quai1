@@ -167,7 +167,7 @@ function printForms(obj) {
     details.removeAttribute("open");
   }
 
-  if (['middle give', 'middle gift'].includes(class_div)) {
+  if (['middle default give', 'middle default gift'].includes(class_div)) {
     details.className = "detail-form hidden";
   } else {
     details.className = "detail-form";

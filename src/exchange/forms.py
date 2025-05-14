@@ -7,15 +7,18 @@ from django.core.exceptions import ValidationError
 
 class LeaveForms(forms.Form):
     # forms related to leave
-    OPTIONS = [('give_leave', _('Mettre le congé en concours'))]
+    OPTIONS = [('give_leave', _('Échanger son congé'))]
     give_leave = forms.ChoiceField(label=_('Souhait'),
                                    choices=OPTIONS,
                                    required=True)
-    public = forms.BooleanField(label="Rendre le souhait public",
+    public = forms.BooleanField(label="Rendre l'échange public",
                                 # initial will be removed once there are more users
                                 initial=True,
                                 required=False)
-    date = forms.CharField(widget=forms.HiddenInput())
+    note = forms.CharField(label=_('Note'),
+                           required=False,
+                           widget=forms.Textarea(attrs={'cols': 20, 'rows': 3}))
+    date = forms.DateField(widget=forms.HiddenInput())
 
 
 class ModifyLeaveForm(forms.Form):

@@ -162,6 +162,12 @@
                 <a href="tel:{{ gift.shift.owner.phone_nb }}">
                   <i class="fa-solid fa-phone"></i>
                 </a></br>
+                {% if gift.note %}
+                  <p>
+                  {% translate 'Remarque :' %}
+                  {{ gift.note }}
+                  </p>
+                {% endif %}
               {% else %}
                 Veuillez vous connectez pour afficher les informations privées</br>
               {% endif %}

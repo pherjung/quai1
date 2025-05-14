@@ -3,14 +3,20 @@
 {% if gifts_form %}
   <div class="gifted">
     <div>
-      <strong>{% translate 'Date' %}</strong><br>
-      {{ gifts.0.1 }}
-    </div>
-    <div>
       <strong>{% translate 'Souhait' %}</strong></br>
-      <span>Offrir son congé</span>
+      <span>Échanger son congé</span>
     </div>
     <div>
+      <strong>{% translate 'Note' %}</strong><br>
+      {{ gifts.0.2|default_if_none:'' }}
+    </div>
+    <div>
+      <form method="POST" onsubmit="modify_wish(event, this, 'gift/')">
+        {% csrf_token %}
+        {{ gifts_form }}
+        <input value="update-gift" name="shift" type="hidden">
+        <input value="{% translate 'Modifier' %}" name="update" type="submit"></input>
+      </form>
       <form action="wish/delete/" method="POST">
         {% csrf_token %}
         {{ gifts_form }}

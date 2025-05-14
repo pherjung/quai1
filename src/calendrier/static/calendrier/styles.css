@@ -8,6 +8,8 @@
 .box.responsive {
   display: block;
 }
+.detail-form.hidden {display: none;}
+
 
 @media screen and (max-width: 900px) {
   body {font-size: 13px;}
@@ -73,10 +75,6 @@
   .exchange {height: 30px;}
   .default-swap, .shift, .leave, .tendency, .help_accepted, .help_confirmed {
     height: 100%;
-  }
-
-  .detail-form.hidden {
-    display: none;
   }
 
   .xmark.responsive {

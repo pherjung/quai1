@@ -7,6 +7,8 @@ urlpatterns = [
     path('validate/', views.gift_leave, name='form'),
     path('validate_shift/', views.modify_shift, name='request_leave'),
     path('wish/delete/', views.delete_wish),
+    path('update-gift/', views.update_gift),
+    path('update-gift/save/', views.save_update_gift),
     path('update-leave/', views.update_leave),
     path('update-leave/save/', views.save_update_leave),
     path('update-shift/', views.update_shift),

@@ -7,6 +7,7 @@ class Give_leave(models.Model):
     created_at = models.DateTimeField(auto_now=True)
     shift = models.OneToOneField(Shift,
                                  on_delete=models.CASCADE)
+    note = models.TextField(null=True)
     given = models.BooleanField(default=False)
     public = models.BooleanField(default=False)
     who = models.ForeignKey(CustomUser,

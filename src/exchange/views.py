@@ -29,11 +29,11 @@ def gift_leave(request):
         form = forms.LeaveForms(request.POST)
         try:
             if form.is_valid():
-                cleaned_date = form.cleaned_data['date']
-                form_date = datetime.strptime(cleaned_date, "%Y-%m-%d")
+                form_date = form.cleaned_data['date']
                 give = Shift.objects.get(date=form_date, owner=request.user)
                 public = form.cleaned_data['public']
-                gift = md.Give_leave.objects.create(shift=give, public=public)
+                note = form.cleaned_data['note']
+                gift = md.Give_leave.objects.create(shift=give, public=public, note=note)
                 work = search_work(give)
                 objs = []
                 channel_layer = get_channel_layer()
@@ -43,14 +43,48 @@ def gift_leave(request):
 
                 md.TakeLeave.objects.bulk_create(objs)
                 # Notify each connected users
-                logger.info("%s gifted his leave from %s", request.user, cleaned_date)
+                logger.info("%s gifted his leave from %s", request.user, form_date)
         except IntegrityError:
-            logger.error("%s gifted twice his leave from %s", request.user, cleaned_date)
+            logger.error("%s gifted twice his leave from %s", request.user, form_date)
             logger.info("[TO-DO] Need to inform the user")
 
         url = f"{reverse('calendar')}?month={form_date.year}-{form_date.month}"
         return HttpResponseRedirect(url)
 
+
+@login_required
+def update_gift(request):
+    "Modify comment"
+    if request.method == 'POST':
+        form = forms.DeleteForm(request.POST)
+        if form.is_valid():
+            log = md.Give_leave.objects.get(shift__owner=request.user, shift=form.cleaned_data['leave'])
+            data = {
+                'date': form.cleaned_data['date'],
+                'leave': form.cleaned_data['leave'],
+                'note': log.note,
+            }
+            new_form = forms.LeaveForms(initial=data)
+            return render(request, 'exchange/update_gift.html', {'form': new_form})
+
+
+@login_required
+def save_update_gift(request):
+    "Save updated comment"
+    url = reverse('calendar')
+    if request.method == 'POST':
+        form = forms.LeaveForms(request.POST)
+        if form.is_valid():
+            date = form.cleaned_data['date']
+            url = f"{reverse('calendar')}?month={date.year}-{date.month}"
+            log = md.Give_leave.objects.filter(
+                shift__owner=request.user,
+                shift__date=date,
+            )
+            if 'save-leave' in request.POST:
+                log.update(note=form.cleaned_data['note'], public=form.cleaned_data['public'])
+
+    return HttpResponseRedirect(url)
 
 @login_required
 def modify_shift(request):
