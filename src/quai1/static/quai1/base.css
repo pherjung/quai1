@@ -23,6 +23,9 @@ body {
     background-color: #ddd;
     color: black;
 }
+#warn {
+  text-align: center;
+}
 
 @media screen and (max-width: 900px) {
   .topnav > a {

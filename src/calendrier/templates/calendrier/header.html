@@ -12,4 +12,10 @@
       <p>DEBUG ON {{ request.user }}</p>
     {% endif %}
   </div>
+  {% if user.url_working == False %}
+    <div id="warn">
+      <h1>{% translate "Veuillez générer une nouvelle URL sopre et l'insérer" %} <a href="{% url 'settings' %}#id_url">{% translate 'ici' %}</a></h1>
+    </div>
+  {% endif %}
+
 </header>
