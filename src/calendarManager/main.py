@@ -461,8 +461,8 @@ if __name__ == '__main__':
         # First update all calendars
         with concurrent.futures.ThreadPoolExecutor() as executor:
             executor.map(write_data, users, [True]*len(users))
-            executor.map(enable_users, disabled_users, [True]*len(disabled_users))
 
+        list(map(enable_users, disabled_users))
         # Then check if there are differences
         rename_RES()
         list(map(apply, users))
