@@ -53,6 +53,10 @@ def update_account(request):
         user_form = CustomUserChangeForm(request.POST, instance=request.user)
         if user_form.is_valid():
             logger.info("%s updated his account", request.user)
+            if 'url' in user_form.changed_data:
+                user_instance = user_form.save(commit=False)
+                user_instance.url_working = True
+                user_instance.save()
             user_form.save()
             response = redirect(to='settings')
             response.set_cookie(LANGUAGE_COOKIE_NAME, request.user.language)
